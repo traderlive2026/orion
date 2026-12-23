@@ -148,6 +148,24 @@ class VideoRealTest {
         assertTrue(tempos.none { it < 320 })
     }
 
+    /** 20 minutos ligado, trocando de canal às vezes: não pode parar nem ir enchendo a memória. */
+    @Test fun a8_maratona() {
+        fun mem(): Int { Runtime.getRuntime().gc(); Thread.sleep(500); return (android.os.Debug.getPss() / 1024).toInt() }
+        abriu(30_000)
+        val nomes = listOf("HLS H264", "TS H264", "HLS H265", "Extra 7", "TS H265")
+        val m = ArrayList<Int>(); var maior = 0L
+        for (min in 0 until 20) {
+            tocar(nomes[min % nomes.size])
+            assertTrue("não abriu no minuto $min", abriu(20_000) >= 0)
+            var falta = 0L
+            repeat(550) { if (naTela { a.rep.player.isPlaying }) falta = 0 else { falta += 100; maior = maxOf(maior, falta) }; Thread.sleep(100) }
+            m += mem()
+        }
+        contar("maratona de 20 min: maior parada $maior ms, memória por minuto em MB $m")
+        assertTrue("ficou parado $maior ms", maior < 8_000)
+        assertTrue("memória crescendo: $m", m.takeLast(5).average() < m.subList(3, 8).average() * 1.25 + 10)
+    }
+
     @Test fun a6_sairEVoltar() {
         abriu(30_000)
         repeat(4) {

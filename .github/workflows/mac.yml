@@ -3,7 +3,7 @@ on:
   push:
     branches: [teste]
   workflow_dispatch:
-    paths: ['mac/**', 'testes/**', '.github/workflows/mac.yml']
+    paths: ['mac/**', '.github/workflows/mac.yml']
 permissions:
   contents: write
 concurrency: { group: mac, cancel-in-progress: true }
