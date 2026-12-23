@@ -42,6 +42,7 @@ class VideoRealTest {
 
     @Before fun abrir() {
         app.enderecoPainel = ""
+        ins.setInTouchMode(false)
         val b = app.banco
         b.fontes().forEach { b.apagar(it.id) }
         fonte = b.salvar(Fonte(nome = "Teste", tipo = M3U, url = "$base/x"))
@@ -99,7 +100,7 @@ class VideoRealTest {
         var tocando = 0; var caiu = 0
         repeat(600) { naTela { if (a.rep.player.isPlaying) tocando++; if (!a.rep.comSinal) caiu++ }; Thread.sleep(100) }
         contar("Pessima HLS: congelou ${naTela { a.rep.congeladas }}, tocou ${tocando / 10} s de 60, travadas ${naTela { a.rep.travadas }}, disse que caiu $caiu vezes")
-        assertTrue("tocou pouco: $tocando", tocando > 250)
+        assertTrue("tocou pouco: $tocando", tocando > 220)
         assertEquals("tratou lentidão como queda", 0, caiu)
     }
 

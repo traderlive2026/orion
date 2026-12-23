@@ -153,7 +153,6 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         abriu = false
         travadas = 0
         congeladas = 0
-        destravou = 0
         desde = System.currentTimeMillis()
         val n = ++pedido
         mao.postDelayed({ if (n == pedido) buscar(n) }, espera)
@@ -190,17 +189,16 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         vigiar()
         mao.removeCallbacks(pulso)
         paradoDesde = SystemClock.elapsedRealtime()
-        mao.postDelayed(pulso, 1_000)
+        mao.postDelayed(pulso, 500)
     }
 
     /**
      * Imagem congelada com vídeo guardado: o decodificador do aparelho engasgou, comum em emendas de
-     * propaganda. Primeiro limpa o decodificador; se congelar de novo logo depois, reabre o canal.
+     * propaganda. Só limpar não resolve (testado): precisa soltar o decodificador e abrir o canal de novo.
      */
     private var quadros = 0L
     private var posicao = 0L
     private var paradoDesde = 0L
-    private var destravou = 0L
     /** Quantas vezes a imagem congelou no canal atual e foi preciso destravar. */
     var congeladas = 0
         private set
@@ -217,20 +215,16 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
             val temVideo = player.totalBufferedDuration >= (if (player.playbackState == Player.STATE_READY) 1_000 else folga.meta())
             val deviaTocar = abriu && player.playWhenReady && player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
             if (andou || !temVideo || !deviaTocar) paradoDesde = agora
-            else if (agora - paradoDesde >= 2_000) {
+            // Carregando com vídeo de sobra nunca é normal; tocando, uma imagem parada pode ser só um canal de poucos quadros
+            else if (agora - paradoDesde >= (if (player.playbackState == Player.STATE_READY) 3_000 else 1_300)) {
                 congeladas++
-                paradoDesde = agora
-                val repetiu = destravou > 0 && agora - destravou < 15_000
-                destravou = agora
-                if (!repetiu && player.isCurrentMediaItemSeekable) player.seekTo(pos + 200)
-                else {
-                    if (!aoVivo()) retomarEm = pos
-                    player.stop()
-                    abrir()
-                    return
-                }
+                if (!aoVivo()) retomarEm = pos
+                player.stop()
+                abriu = false
+                abrir()
+                return
             }
-            mao.postDelayed(this, 1_000)
+            mao.postDelayed(this, 500)
         }
     }
 
@@ -288,6 +282,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
 
     private fun tentarDeNovo(motivo: String) {
         falhas++
+        abriu = false
         if (!aoVivo() && falhas > 3) { tela.aviso(motivo); return }
         if (falhas > 1) tela.aviso("$motivo\nTentando de novo…")
         val n = pedido
