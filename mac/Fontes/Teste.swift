@@ -21,8 +21,8 @@ enum Teste {
         ok("adulto", ["Adultos", "XXX", "Filmes +18", "Erótico"].allSatisfy(Texto.adulto) && !["Adult Swim", "Canal 18", "Essex TV"].contains(where: Texto.adulto))
         do {
             try await loja.salvar(Fonte(nome: "Xt", tipo: .xtream, url: base, usuario: "eu", senha: "certa"))
-            ok("Xtream", loja.itens.map(\.adulto) == [false, true, true, false, false])
-            let s = loja.itens.last!
+            ok("Xtream: \(loja.itens.map { "\($0.nome) \($0.adulto)" })", loja.itens.map(\.adulto) == [false, true, true, false, false])
+            guard let s = loja.itens.last else { throw Aviso("lista vazia") }
             ok("episódios", try await Xtream(f: loja.fonte!).episodios(s).map(\.nome) == ["T1 E1  Piloto", "T2 E1  Volta"])
             do { try await loja.salvar(Fonte(nome: "X", tipo: .xtream, url: base, usuario: "eu", senha: "errada")); ok("senha errada", false) } catch { ok("senha errada", error.localizedDescription == "Usuário ou senha incorretos.") }
             try await loja.salvar(Fonte(nome: "Po", tipo: .portal, url: base + "/c/", mac: "00:1A:79:00:00:01"))
@@ -40,8 +40,10 @@ enum Teste {
             if a != nil { let ini = Date(); while Date().timeIntervalSince(ini) < seg { if t.estado != .tocando { parado += 0.1 }; try? await Task.sleep(nanoseconds: 100_000_000) } }
             ok("\(n): abriu em \(a.map { String(format: "%.1f s", $0) } ?? "nunca"), travadas \(t.travadas), parado \(String(format: "%.1f", parado)) s, \(t.usandoVLC ? "VLC" : "Apple"), \(t.detalhes), \(t.velocidade)", a != nil && t.travadas <= (n.hasPrefix("Rede") ? 4 : 0))
             foto(n)
+            if n == "HLS H264" { ok("troca para o VLC não fica presa no H.264", !t.usandoVLC) }
         }
-        loja.abrir(loja.itens.first { $0.nome == "Nao existe" }!)
+        guard let ne = loja.itens.first(where: { $0.nome == "Nao existe" }) else { conta("\(falhas) FALHAS"); exit(1) }
+        loja.abrir(ne)
         ok("canal que não existe avisa", await ate(25) { !t.comSinal } != nil)
         foto("sem sinal")
         loja.abrir(loja.itens[0])
@@ -56,9 +58,9 @@ enum Teste {
     }
 
     private static func foto(_ n: String) {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
-        p.arguments = ["-x", "/tmp/res/\(n).png"]
-        try? p.run(); p.waitUntilExit()
+        // O próprio app desenha a janela em um arquivo (o vídeo em si não aparece)
+        guard let v = NSApp.windows.first(where: { $0.isVisible })?.contentView?.superview, let r = v.bitmapImageRepForCachingDisplay(in: v.bounds) else { return }
+        v.cacheDisplay(in: v.bounds, to: r)
+        try? r.representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: "/tmp/res/\(n).png"))
     }
 }

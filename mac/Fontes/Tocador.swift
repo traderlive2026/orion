@@ -23,7 +23,10 @@ final class Tocador: NSObject, ObservableObject {
 
     let tela = TelaVideo()
     private let av = AVPlayer()
-    private let vlc = VLCMediaPlayer()
+    /** Como o VLC desenha o vídeo: "a" é o normal; os outros são para um Mac em que a imagem não apareça. */
+    static let modo = UserDefaults.standard.string(forKey: "modoImagem") ?? "a"
+    static func trocarModo() { UserDefaults.standard.set(["a": "b", "b": "c"][modo] ?? "a", forKey: "modoImagem") }
+    private let vlc = modo == "c" ? VLCMediaPlayer(options: ["--vout=caopengllayer"]) : VLCMediaPlayer()
     private var fonte: Fonte?
     private var trans: Transmissao?
     private var pedido = 0
@@ -39,6 +42,10 @@ final class Tocador: NSObject, ObservableObject {
     private var acordado: NSObjectProtocol?
     // O que funcionou em cada lista, para o próximo canal já abrir do jeito certo
     private var prefereReserva = Set<UUID>()
+    private var soVLC = Set<String>()
+    private var semImagem = 0
+    private var contada = true
+    private var trocas: [String: Int] = [:]
 
     var comSinal: Bool { if case .semSinal = estado { return false }; return falhas < 2 }
     var aoVivo: Bool { atual?.tipo == .canal }
@@ -89,7 +96,8 @@ final class Tocador: NSObject, ObservableObject {
         esperandoDesde = Date()
         bytes = nil
         let e = url.pathExtension.lowercased()
-        usandoVLC = forcarVLC || !["m3u8", "mp4", "mov", "m4v"].contains(e)
+        semImagem = 0
+        usandoVLC = forcarVLC || soVLC.contains(url.host ?? "") || !["m3u8", "mp4", "mov", "m4v"].contains(e)
         tela.mostrar(vlc: usandoVLC)
         if usandoVLC {
             let m = VLCMedia(url: url)
@@ -140,8 +148,7 @@ final class Tocador: NSObject, ObservableObject {
     }
 
     private func esperou() {
-        if abriu, estado == .tocando { travadas += 1 }
-        if esperandoDesde == nil { esperandoDesde = Date() }
+        if esperandoDesde == nil { esperandoDesde = Date(); contada = !abriu }
         if estado == .tocando { estado = .abrindo }
     }
 
@@ -154,6 +161,15 @@ final class Tocador: NSObject, ObservableObject {
         if !usandoVLC, !forcarVLC { forcarVLC = true; av.replaceCurrentItem(with: nil); abrir(); return }
         if !naReserva, trans?.reserva != nil { naReserva = true; forcarVLC = false; vlc.stop(); abrir(); return }
         tentarDeNovo("Sem sinal neste canal")
+    }
+
+    /** Guarda o servidor, para os próximos canais dele já abrirem direto no VLC. */
+    private func trocarParaVLC() {
+        if let u = trans.map({ naReserva ? $0.reserva ?? $0.url : $0.url }), let h = u.host { trocas[h, default: 0] += 1; if trocas[h]! >= 3 { soVLC.insert(h) } }
+        forcarVLC = true
+        av.replaceCurrentItem(with: nil)
+        estado = .abrindo
+        abrir()
     }
 
     private func tentarDeNovo(_ motivo: String) {
@@ -200,8 +216,17 @@ final class Tocador: NSObject, ObservableObject {
 
     private func medir() {
         guard atual != nil else { return }
-        // Servidor que aceita a conexão e não manda nada
-        if let d = esperandoDesde, Date().timeIntervalSince(d) > 20 { falhou(); return }
+        if let d = esperandoDesde {
+            let s = Date().timeIntervalSince(d)
+            // Oscilação de menos de um segundo não é travada
+            if !contada, s > 0.8 { contada = true; travadas += 1 }
+            // Servidor que aceita a conexão e não manda nada
+            if s > 15 { falhou(); return }
+            // H.265 em HLS comum: o reprodutor da Apple recebe o vídeo e nunca abre, sem dar erro
+            if !usandoVLC, !abriu, s > 7, (av.currentItem?.accessLog()?.events.reduce(0) { $0 + $1.numberOfBytesTransferred } ?? 0) > 500_000 { trocarParaVLC(); return }
+            // O VLC às vezes desiste sem avisar
+            if usandoVLC, s > 2, [.stopped, .ended, .error].contains(vlc.state) { falhou(); return }
+        }
         guard estado == .tocando else { return }
         var tam = CGSize.zero, codec = "", fps = 0.0, total = 0.0
         if usandoVLC {
@@ -224,6 +249,8 @@ final class Tocador: NSObject, ObservableObject {
             posicao = i.currentTime().seconds.isFinite ? i.currentTime().seconds : 0
             duracao = i.duration.seconds.isFinite && !aoVivo ? i.duration.seconds : 0
         }
+        // Som sem imagem no reprodutor da Apple: tenta o VLC
+        if !usandoVLC, tam.width == 0 { semImagem += 1; if semImagem >= 3 { trocarParaVLC(); return } }
         if tam.width > 0 {
             let w = Int(tam.width), h = Int(tam.height)
             qualidade = Texto.qualidade(w, h)
@@ -272,7 +299,7 @@ extension Tocador: VLCMediaPlayerDelegate {
 /** Área do vídeo, com as duas camadas; só uma aparece por vez. */
 final class TelaVideo: NSView {
     let camada = AVPlayerLayer()
-    let vlc = VLCVideoView()
+    let vlc: NSView = Tocador.modo == "a" ? VLCVideoView() : NSView()
     private let apple = NSView()
 
     init() {

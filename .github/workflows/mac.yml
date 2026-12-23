@@ -9,7 +9,7 @@ permissions:
 concurrency: { group: mac, cancel-in-progress: true }
 jobs:
   mac:
-    strategy: { fail-fast: false, matrix: { os: [macos-15-intel] } }
+    strategy: { fail-fast: false, matrix: { os: [macos-15-intel, macos-26-intel, macos-15, macos-26] } }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     steps:
@@ -26,12 +26,22 @@ jobs:
           for i in $(seq 1 60); do curl -s -m 5 -o /dev/null http://127.0.0.1:8900/canais.m3u && echo "servidor pronto em $i" && break; sleep 2; done; sleep 12
           curl -s -m 5 http://127.0.0.1:8900/hls/h264/index.m3u8 | head -5
           export ORION_TESTE=http://127.0.0.1:8900 ORION_SAIDA=/tmp/res/teste.txt ORION_PASTA=/tmp/orion-dados
-          perl -e 'alarm 600; exec @ARGV' /tmp/app/Orion.app/Contents/MacOS/Orion > /tmp/res/app.txt 2>&1 || echo "saiu com $?" >> /tmp/res/teste.txt
+          sw_vers > /tmp/res/sistema.txt
+          # Abre como uma pessoa abriria, pelo sistema
+          open -n --env ORION_TESTE=$ORION_TESTE --env ORION_SAIDA=$ORION_SAIDA --env ORION_PASTA=$ORION_PASTA --stdout /tmp/res/app.txt --stderr /tmp/res/app.txt /tmp/app/Orion.app
+          sleep 25; screencapture -x /tmp/res/aberto.png || true
+          [ -f /tmp/res/teste.txt ] || sample Orion 3 -file /tmp/res/parado.txt || true
+          for i in $(seq 1 120); do pgrep -x Orion > /dev/null || break; [ $((i % 5)) = 0 ] && screencapture -x /tmp/res/tela$i.png; sleep 5; done
+          if pgrep -x Orion > /dev/null; then sample Orion 3 -file /tmp/res/parado2.txt || true; screencapture -x /tmp/res/fim.png || true; echo "nao terminou" >> /tmp/res/teste.txt; pkill -x Orion; fi
           cp ~/Library/Logs/DiagnosticReports/Orion* /tmp/res/ 2>/dev/null || true; cat /tmp/res/teste.txt
       - name: Guardar
         if: always()
+        env: { GH_TOKEN: "${{ github.token }}", MSG: "${{ github.event.head_commit.message }}" }
         run: |
           cd /tmp/app 2>/dev/null && ditto -c -k --keepParent Orion.app /tmp/res/Orion-Mac.zip || true
+          if grep -q 'TUDO CERTO' /tmp/res/teste.txt && [[ "$MSG" == *"[publicar]"* ]]; then
+            v=mac-$(sed -n 1p $GITHUB_WORKSPACE/mac/versao.txt); gh release create $v /tmp/res/Orion-Mac.zip --repo $GITHUB_REPOSITORY --title "Orion para Mac ${v#mac-}" --notes "Orion para Mac" --latest=false && echo publicado >> /tmp/res/teste.txt || echo 'nao publicou' >> /tmp/res/teste.txt
+          fi
           cd /tmp/res; ls -la; [ -f Orion-Mac.zip ] && split -b 45m Orion-Mac.zip Orion-Mac.zip. && rm Orion-Mac.zip
           git init -q -b r; git config user.name teste; git config user.email teste@users.noreply.github.com; git add -A; git commit -qm "mac ${{ github.sha }}"
           git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" r:resultado-${{ matrix.os }}

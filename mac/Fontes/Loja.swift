@@ -89,15 +89,16 @@ final class Loja: ObservableObject {
         if f.tipo == .portal, !Portal.macValido(f.mac) { throw Aviso("O MAC precisa ter este formato: 00:1A:79:00:00:00") }
         let l = try await Catalogo.unico.importar(f)
         guardar(f, l)
-        usar(f)
+        usar(f, l)
     }
 
-    func usar(_ f: Fonte) {
+    /** [lista] já baixada: usa direto, sem depender da gravação em disco, que ainda pode estar no meio. */
+    func usar(_ f: Fonte, _ lista: [Item]? = nil) {
         ativa = f.id
         filtro = .todos; busca = ""; serie = nil
         gravarFontes()
         tocador.parar()
-        Task { await carregar(f, tocar: true) }
+        if let l = lista { itens = l; carregando = false; recontar(); tocarUltimo() } else { Task { await carregar(f, tocar: true) } }
     }
 
     func apagar(_ f: Fonte) {

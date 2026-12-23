@@ -25,6 +25,7 @@ struct OrionApp: App {
                 Button("Próximo canal") { loja.andar(1) }.keyboardShortcut(.downArrow, modifiers: .command)
                 Button("Canal anterior") { loja.andar(-1) }.keyboardShortcut(.upArrow, modifiers: .command)
                 Button("Pausar ou continuar") { loja.tocador.alternar() }.keyboardShortcut("p")
+                Button("Som sem imagem? Trocar o modo") { Tocador.trocarModo(); loja.recado = "Pronto. Feche o Órion e abra de novo." }
                 Divider()
                 Button("Favoritar canal") { if let i = loja.tocador.atual { loja.alternarFavorito(i) } }.keyboardShortcut("d")
             }

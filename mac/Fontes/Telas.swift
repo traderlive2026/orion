@@ -75,6 +75,8 @@ struct Principal: View {
         .alert("Órion", isPresented: Binding(get: { loja.recado != nil }, set: { if !$0 { loja.recado = nil } })) { Button("OK") {} } message: { Text(loja.recado ?? "") }
         .onAppear { Teclado.unico.ligar(tecla); if loja.fontes.isEmpty, !Painel.disponivel { nova = Fonte() } }
         .onReceive(pulso) { agora = $0 }
+        // A lista chegou pelo painel: não precisa mais do formulário de boas-vindas
+        .onChange(of: loja.fontes.isEmpty) { v in if !v { nova = nil } }
         .onChange(of: loja.tocador.atual) { _ in infoAte = Date().addingTimeInterval(6) }
         .onChange(of: loja.tocador.qualidade) { q in if !q.isEmpty { infoAte = Date().addingTimeInterval(5) } }
         .toolbar {
@@ -157,7 +159,8 @@ struct Vazio: View {
     @Binding var nova: Fonte?
     var body: some View {
         VStack(spacing: 14) {
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 128, height: 128)
+            // Lido do próprio app: pedir ao sistema pode segurar a abertura por vários segundos
+            Image(nsImage: Bundle.main.url(forResource: "Orion", withExtension: "icns").flatMap { NSImage(contentsOf: $0) } ?? NSImage()).resizable().frame(width: 128, height: 128)
             if loja.fontes.isEmpty {
                 Text("Bem-vindo ao Órion").font(.title.weight(.semibold))
                 Button("Adicionar lista") { nova = Fonte() }.buttonStyle(.borderedProminent).controlSize(.large)
