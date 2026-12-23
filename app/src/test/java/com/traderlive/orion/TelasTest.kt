@@ -1,0 +1,128 @@
+package com.traderlive.orion
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.os.Looper
+import android.view.KeyEvent
+import android.view.View
+import android.view.ViewGroup
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.util.concurrent.TimeUnit
+
+/** Usa o controle remoto nas telas de verdade e salva imagens em app/build/telas. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [35], qualifiers = "w960dp-h540dp-land-television-xhdpi")
+class TelasTest {
+    private val app get() = RuntimeEnvironment.getApplication() as App
+    private lateinit var a: MainActivity
+
+    private fun esperar(ms: Long = 0) {
+        repeat(6) { Thread.sleep(40); shadowOf(Looper.getMainLooper()).idle() }
+        if (ms > 0) shadowOf(Looper.getMainLooper()).idleFor(ms, TimeUnit.MILLISECONDS)
+    }
+
+    private fun tecla(k: Int, segurar: Long = 0) {
+        a.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, k))
+        esperar(segurar)
+        a.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, k))
+        esperar()
+    }
+
+    private fun foto(nome: String) {
+        val v = a.window.decorView
+        val b = Bitmap.createBitmap(v.width, v.height, Bitmap.Config.ARGB_8888)
+        v.draw(Canvas(b).apply { drawColor(0xFF31566B.toInt()) })
+        File("build/telas").apply { mkdirs() }.resolve("$nome.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun <T : View> achar(c: Class<T>, v: View = a.window.decorView): T? {
+        if (c.isInstance(v)) return c.cast(v)
+        if (v is ViewGroup) for (i in 0 until v.childCount) achar(c, v.getChildAt(i))?.let { return it }
+        return null
+    }
+
+    private fun preparar(): Long {
+        val b = app.banco
+        val id = b.salvar(Fonte(nome = "Casa", tipo = M3U, url = "http://x/l"))
+        val nomes = listOf("Canal Notícias", "Canal Esportes", "Canal Natureza", "Canal Cinema", "Canal Proibido", "Canal Infantil", "Canal Música", "Canal Cultura", "Canal Receitas", "Canal Viagem", "Canal História", "Canal Rural")
+        b.substituir(id) { add ->
+            nomes.forEachIndexed { i, n -> add(Item(chave = "c$i", nome = n, url = "http://127.0.0.1:9/$i", categoria = if (i == 4) "Adultos" else if (i % 2 == 0) "Abertos" else "Variedades")) }
+            add(Item(tipo = FILME, chave = "f", nome = "Um filme", url = "http://127.0.0.1:9/f.mp4", categoria = "Drama"))
+        }
+        b.marcar(b.itens(id, CANAL)[0], favorito = true)
+        app.ajustes.fonte = id
+        return id
+    }
+
+    private fun abrir(toque: Boolean = false) { androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(toque); a = Robolectric.buildActivity(MainActivity::class.java).setup().visible().get(); esperar() }
+
+    @Test fun primeiraVez() {
+        abrir()
+        assertTrue(achar(Formulario::class.java) != null)
+        foto("1-nova-lista")
+    }
+
+    @Test fun simplificado() {
+        val id = preparar()
+        app.ajustes.gravarUltimo(app.banco.itens(id, CANAL)[3])
+        abrir()
+        assertEquals("abre no último canal", "c3", a.rep.atual?.chave)
+        foto("2-ao-ligar")
+
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN)
+        assertEquals("pula o adulto", "c5", a.rep.atual?.chave)
+        assertEquals(View.VISIBLE, achar(ListaSimples::class.java)!!.visibility)
+        foto("3-lista-simples")
+
+        // Nada além de cima e baixo funciona
+        for (k in listOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_MEDIA_PAUSE)) {
+            tecla(k)
+            assertEquals("c5", a.rep.atual?.chave)
+            assertTrue(achar(MenuView::class.java) == null && achar(Navegador::class.java) == null && !a.isFinishing)
+        }
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER, 3_000)
+        assertTrue("3 segundos não abrem o menu", achar(MenuView::class.java) == null)
+
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER, 5_200)
+        assertTrue("5 segundos abrem", achar(MenuView::class.java) != null)
+        assertTrue("soltar o OK não escolhe nada", a.simples())
+        foto("4-menu")
+
+        achar(MenuView::class.java)!!.focar(4); esperar()
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER)
+        foto("5-ajustes")
+        tecla(KeyEvent.KEYCODE_BACK)
+        achar(MenuView::class.java)!!.focar(0); esperar()
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER)
+        esperar(500)
+        assertTrue(!a.simples() && achar(Navegador::class.java) != null)
+        foto("6-completo")
+
+        // Tocar o canal adulto não muda o canal guardado
+        a.tocar(app.banco.itens(id, CANAL)[4], app.banco.itens(id, CANAL))
+        esperar()
+        assertEquals("c4", a.rep.atual?.chave)
+        assertEquals("c5", app.ajustes.ultimo(id))
+    }
+
+    @Test @Config(sdk = [35], qualifiers = "w800dp-h1280dp-port-hdpi")
+    fun tablet() {
+        preparar()
+        app.ajustes.simplificado = false
+        abrir(toque = true)
+        a.abrirNavegador()
+        esperar(500)
+        foto("7-tablet")
+    }
+}

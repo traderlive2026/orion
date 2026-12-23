@@ -1,0 +1,203 @@
+package com.traderlive.orion
+
+import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.view.SurfaceView
+import androidx.media3.common.AudioAttributes
+import androidx.media3.common.C
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
+import androidx.media3.common.VideoSize
+import androidx.media3.common.text.CueGroup
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.DefaultRenderersFactory
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import java.util.concurrent.Executors
+
+/** Toca os canais usando o decodificador do próprio aparelho (H.264, H.265, até 4K). */
+@androidx.annotation.OptIn(UnstableApi::class)
+class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajustes: Ajustes, private val tela: Tela) {
+
+    interface Tela {
+        fun aviso(texto: String?)
+        fun qualidade(texto: String)
+        fun proporcao(largura: Int, altura: Int, pixel: Float)
+        fun legenda(c: CueGroup)
+        fun tocando(sim: Boolean)
+    }
+
+    private val mao = Handler(Looper.getMainLooper())
+    private val fundo = Executors.newSingleThreadExecutor()
+    private val http = DefaultHttpDataSource.Factory()
+        .setAllowCrossProtocolRedirects(true)
+        .setConnectTimeoutMs(12_000)
+        .setReadTimeoutMs(15_000)
+
+    val player: ExoPlayer = ExoPlayer.Builder(ctx)
+        .setRenderersFactory(DefaultRenderersFactory(ctx).setEnableDecoderFallback(true))
+        .setMediaSourceFactory(DefaultMediaSourceFactory(http))
+        .setLoadControl(
+            // Pouca memória e troca de canal rápida
+            DefaultLoadControl.Builder()
+                .setBufferDurationsMs(15_000, 30_000, 1_000, 2_500)
+                .setTargetBufferBytes(40 * 1024 * 1024)
+                .setPrioritizeTimeOverSizeThresholds(false)
+                .build(),
+        )
+        .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
+        .build()
+
+    var atual: Item? = null
+        private set
+    private var transmissao: Transmissao? = null
+    private var pedido = 0
+    private var falhas = 0
+    private var comoHls = false
+    private var naReserva = false
+    private var retomarEm = 0L
+
+    init {
+        aplicarQualidade()
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setPreferredAudioLanguages("pt", "por", "pt-BR")
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+            .build()
+        player.addListener(object : Player.Listener {
+            override fun onPlaybackStateChanged(s: Int) {
+                when (s) {
+                    Player.STATE_READY -> { falhas = 0; tela.aviso(null) }
+                    Player.STATE_ENDED -> if (aoVivo()) falhou(null) else tela.tocando(false)
+                    else -> Unit
+                }
+            }
+
+            override fun onIsPlayingChanged(p: Boolean) = tela.tocando(p)
+            override fun onPlayerError(e: PlaybackException) = falhou(e)
+            override fun onCues(c: CueGroup) = tela.legenda(c)
+            override fun onVideoSizeChanged(v: VideoSize) {
+                if (v.width == 0) return
+                tela.proporcao(v.width, v.height, v.pixelWidthHeightRatio)
+                tela.qualidade(nomeQualidade(v.width, v.height))
+            }
+        })
+    }
+
+    fun superficie(s: SurfaceView) = player.setVideoSurfaceView(s)
+
+    fun aoVivo() = atual?.tipo == CANAL
+
+    /** [espera] evita abrir todos os canais do caminho quando a pessoa segura a seta. */
+    fun tocar(i: Item, espera: Long = 0) {
+        atual = i
+        falhas = 0
+        comoHls = false
+        naReserva = false
+        retomarEm = 0
+        mao.removeCallbacksAndMessages(null)
+        player.stop()
+        player.clearMediaItems()
+        tela.qualidade("")
+        tela.aviso(null)
+        val n = ++pedido
+        mao.postDelayed({ if (n == pedido) buscar(n) }, espera)
+    }
+
+    private fun buscar(n: Int) {
+        val i = atual ?: return
+        fundo.execute {
+            val r = runCatching { catalogo.transmissao(i) }
+            mao.post {
+                if (n != pedido) return@post
+                r.onSuccess { transmissao = it; abrir() }
+                    .onFailure { tentarDeNovo(Catalogo.explicar(it)) }
+            }
+        }
+    }
+
+    private fun abrir() {
+        val t = transmissao ?: return
+        val url = if (naReserva) t.reserva ?: t.url else t.url
+        val agente = t.cabecalhos.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value ?: Rede.AGENTE
+        http.setUserAgent(agente)
+        http.setDefaultRequestProperties(t.cabecalhos.filterKeys { !it.equals("User-Agent", true) })
+        val m = MediaItem.Builder().setUri(url)
+        if (comoHls || ".m3u8" in url) m.setMimeType(MimeTypes.APPLICATION_M3U8)
+        if (retomarEm > 0) player.setMediaItem(m.build(), retomarEm) else player.setMediaItem(m.build())
+        player.prepare()
+        player.playWhenReady = true
+    }
+
+    private fun falhou(e: PlaybackException?) {
+        when (e?.errorCode) {
+            PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> { player.seekToDefaultPosition(); player.prepare(); return }
+            PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ->
+                // Endereço sem extensão pode ser HLS
+                if (!comoHls) { comoHls = true; abrir(); return }
+            PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> { tela.aviso("Este aparelho não consegue abrir esse vídeo."); return }
+        }
+        if (!naReserva && transmissao?.reserva != null && falhas >= 1) { naReserva = true; abrir(); return }
+        tentarDeNovo("Sem sinal neste canal")
+    }
+
+    private fun tentarDeNovo(motivo: String) {
+        falhas++
+        if (!aoVivo() && falhas > 3) { tela.aviso(motivo); return }
+        if (falhas > 1) tela.aviso("$motivo\nTentando de novo…")
+        val n = pedido
+        if (!aoVivo() && player.currentPosition > 0) retomarEm = player.currentPosition
+        mao.postDelayed({
+            if (n != pedido) return@postDelayed
+            naReserva = false
+            comoHls = false
+            buscar(n)
+        }, minOf(1000L shl minOf(falhas, 5), 20_000L))
+    }
+
+    fun parar() {
+        pedido++
+        mao.removeCallbacksAndMessages(null)
+        player.stop()
+    }
+
+    fun retomar() { atual?.let { if (aoVivo()) tocar(it) else { player.prepare(); player.play() } } }
+
+    fun esquecer() { parar(); atual = null }
+
+    fun liberar() { parar(); fundo.shutdown(); player.release() }
+
+    fun aplicarQualidade() {
+        val q = ajustes.qualidade
+        val b = player.trackSelectionParameters.buildUpon().clearVideoSizeConstraints().setForceHighestSupportedBitrate(q == 1)
+        if (q > 1) b.setMaxVideoSize(Int.MAX_VALUE, q)
+        player.trackSelectionParameters = b.build()
+    }
+
+    // ---- áudio e legenda ----
+
+    fun faixas(tipo: Int): List<Pair<Tracks.Group, Int>> = player.currentTracks.groups.filter { it.type == tipo }
+        .flatMap { g -> (0 until g.length).filter { g.isTrackSupported(it) }.map { g to it } }
+
+    fun escolher(tipo: Int, faixa: Pair<Tracks.Group, Int>?) {
+        val b = player.trackSelectionParameters.buildUpon().clearOverridesOfType(tipo).setTrackTypeDisabled(tipo, faixa == null)
+        if (faixa != null) b.setOverrideForType(TrackSelectionOverride(faixa.first.mediaTrackGroup, faixa.second))
+        player.trackSelectionParameters = b.build()
+    }
+
+    companion object {
+        fun nomeQualidade(w: Int, h: Int) = when {
+            w >= 3200 || h >= 2000 -> "4K"
+            w >= 1800 || h >= 1000 -> "Full HD"
+            w >= 1200 || h >= 700 -> "HD"
+            else -> "SD"
+        }
+    }
+}

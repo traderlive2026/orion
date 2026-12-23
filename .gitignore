@@ -1,0 +1,10 @@
+.gradle/
+build/
+.idea/
+*.iml
+local.properties
+.DS_Store
+# A chave de assinatura nunca vai para o GitHub
+chave/
+.kotlin/
+_to_delete/

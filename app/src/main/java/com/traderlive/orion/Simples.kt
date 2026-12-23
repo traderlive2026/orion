@@ -1,0 +1,109 @@
+package com.traderlive.orion
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.widget.LinearLayout
+import android.widget.TextView
+
+/**
+ * Lista do modo simplificado: só número e nome, no meio da tela.
+ * São sempre no máximo 8 linhas reaproveitadas, mesmo com milhares de canais.
+ */
+@SuppressLint("ViewConstructor")
+class ListaSimples(c: Context, private val escolher: (Int) -> Unit) : LinearLayout(c) {
+    private val linhas = List(8) { criarLinha() }
+    private var primeiro = 0
+
+    init {
+        orientation = VERTICAL
+        background = caixa(Cor.JANELA, dp(16).toFloat(), 0x33FFFFFF, dp(1))
+        setPadding(dp(12), dp(12), dp(12), dp(10))
+        isClickable = true
+        linhas.forEach { addView(it, lp(MATCH_PARENT, dp(52)).apply { bottomMargin = dp(2) }) }
+        visibility = GONE
+    }
+
+    private fun criarLinha() = linha(context).apply {
+        setPadding(dp(18), 0, dp(18), 0)
+        addView(context.texto(tam = 24f), lp(dp(86)))
+        addView(context.texto(tam = 24f).umaLinha(), lp(0, peso = 1f))
+        setOnClickListener { v -> escolher(primeiro + indexOfChild(v)) }
+    }
+
+    fun mostrar(canais: List<Item>, sel: Int) {
+        primeiro = (sel - 3).coerceIn(0, (canais.size - linhas.size).coerceAtLeast(0))
+        linhas.forEachIndexed { k, l ->
+            val i = primeiro + k
+            l.visibility = if (i < canais.size) VISIBLE else GONE
+            if (i >= canais.size) return@forEachIndexed
+            val on = i == sel
+            l.background = caixa(if (on) Cor.AZUL else Color.TRANSPARENT, dp(10).toFloat())
+            (l.getChildAt(0) as TextView).apply { text = numero(i + 1); typeface = if (on) Letra.forte else Letra.normal }
+            (l.getChildAt(1) as TextView).apply { text = canais[i].nome; typeface = if (on) Letra.forte else Letra.normal }
+        }
+        visibility = VISIBLE
+    }
+
+    companion object {
+        fun numero(n: Int) = n.toString().padStart(3, '0')
+    }
+}
+
+/** Os 3 pontinhos. Só abrem segurando por 5 segundos; o anel mostra o progresso. */
+class Pontinhos(c: Context) : View(c) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
+    var progresso = 0f
+        set(v) { field = v; invalidate() }
+
+    init { contentDescription = "Menu. Segure por 5 segundos" }
+
+    override fun onDraw(g: Canvas) {
+        val m = width / 2f
+        p.style = Paint.Style.FILL
+        p.color = Cor.JANELA
+        g.drawCircle(m, m, m, p)
+        p.color = if (progresso > 0) Color.WHITE else Cor.SUAVE
+        for (k in -1..1) g.drawCircle(m, m + k * dp(8), dp(2.5f).toFloat(), p)
+        if (progresso > 0) {
+            p.style = Paint.Style.STROKE
+            p.strokeWidth = dp(3).toFloat()
+            p.color = 0xFF4DA3FF.toInt()
+            val d = dp(3).toFloat()
+            g.drawArc(d, d, width - d, height - d, -90f, 360 * progresso, false, p)
+        }
+    }
+}
+
+/** Faixa com número, nome e qualidade, que aparece ao trocar de canal. */
+class Faixa(c: Context) : LinearLayout(c) {
+    private val num = c.texto(tam = 36f, forte = true)
+    private val nome = c.texto(tam = 22f, forte = true).umaLinha()
+    private val selo = c.texto(tam = 13f, forte = true)
+
+    init {
+        gravity = Gravity.CENTER_VERTICAL
+        background = caixa(Cor.JANELA, dp(14).toFloat(), 0x33FFFFFF, dp(1))
+        setPadding(dp(20), dp(14), dp(20), dp(14))
+        addView(num, lp())
+        addView(nome, lp(0, peso = 1f, esq = dp(18)))
+        selo.background = caixa(Cor.CONTROLE, dp(5).toFloat())
+        selo.setPadding(dp(8), dp(5), dp(8), dp(5))
+        addView(selo, lp(esq = dp(14)))
+        visibility = GONE
+    }
+
+    fun mostrar(n: String, t: String) {
+        num.text = n
+        num.visibility = if (n.isEmpty()) GONE else VISIBLE
+        nome.text = t
+        visibility = VISIBLE
+    }
+
+    fun qualidade(q: String) { selo.text = q; selo.visibility = if (q.isEmpty()) GONE else VISIBLE }
+}

@@ -1,0 +1,626 @@
+package com.traderlive.orion
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
+import android.view.GestureDetector
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.MotionEvent
+import android.view.SurfaceView
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.WindowManager
+import android.widget.FrameLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.text.CueGroup
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.ui.AspectRatioFrameLayout
+import androidx.media3.ui.SubtitleView
+import java.util.concurrent.Executors
+import kotlin.math.abs
+
+private const val SEGURAR_MENU = 5_000L
+private const val SEGURAR_OPCOES = 700L
+private const val SOME_LISTA = 4_000L
+
+/** Uma tela só: o vídeo fica atrás e as janelas abrem por cima. */
+@OptIn(UnstableApi::class)
+class MainActivity : Activity(), Reprodutor.Tela {
+    val app get() = application as App
+    lateinit var rep: Reprodutor
+    private val mao = Handler(Looper.getMainLooper())
+    private val exec = Executors.newFixedThreadPool(2)
+
+    private lateinit var raiz: FrameLayout
+    private lateinit var quadro: AspectRatioFrameLayout
+    private lateinit var legendas: SubtitleView
+    private lateinit var avisoView: TextView
+    private lateinit var lista: ListaSimples
+    private lateinit var pontos: Pontinhos
+    private lateinit var faixa: Faixa
+    private lateinit var barra: TextView
+    private lateinit var janelas: FrameLayout
+
+    private val pilha = ArrayList<View>()
+    private val focos = ArrayList<View?>()
+
+    /** Canais percorridos por cima/baixo. No simplificado: todos os não adultos (ou só favoritos). */
+    private var fila: List<Item> = emptyList()
+    private var pos = 0
+    private var fonte: Fonte? = null
+    private var novaVersao: Versao? = null
+    private var ultimoVoltar = 0L
+    private var engolir = false
+
+    // ------------------------------------------------------------ montagem
+
+    override fun onCreate(b: Bundle?) {
+        super.onCreate(b)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        rep = Reprodutor(this, app.catalogo, app.ajustes, this)
+        montar()
+        setContentView(raiz)
+        carregar(inicio = true)
+        procurarAtualizacao(avisar = false)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun montar() {
+        raiz = FrameLayout(this).apply { isFocusable = true; isFocusableInTouchMode = true }
+        quadro = AspectRatioFrameLayout(this)
+        val sup = SurfaceView(this).apply { isFocusable = false }
+        quadro.addView(sup, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        raiz.addView(quadro, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.CENTER))
+        rep.superficie(sup)
+
+        legendas = SubtitleView(this).apply { setUserDefaultStyle(); setUserDefaultTextSize() }
+        raiz.addView(legendas, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
+        avisoView = texto(tam = 20f).apply {
+            gravity = Gravity.CENTER
+            setLineSpacing(dp(6).toFloat(), 1f)
+            background = caixa(Cor.JANELA, dp(14).toFloat())
+            setPadding(dp(26), dp(18), dp(26), dp(18))
+            visibility = View.GONE
+        }
+        raiz.addView(avisoView, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = dp(36) })
+
+        val margem = dp(28)
+        val larg = resources.displayMetrics.widthPixels
+        faixa = Faixa(this)
+        raiz.addView(faixa, FrameLayout.LayoutParams(minOf(dp(480), larg - 2 * margem), WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(margem, 0, 0, margem) })
+
+        barra = texto(tam = 18f, forte = true).apply {
+            background = caixa(Cor.JANELA, dp(12).toFloat())
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+            visibility = View.GONE
+        }
+        raiz.addView(barra, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(110) })
+
+        lista = ListaSimples(this) { irPara(it) }
+        raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(500), larg - 2 * margem), WRAP_CONTENT, Gravity.CENTER))
+
+        pontos = Pontinhos(this).apply { visibility = View.GONE }
+        raiz.addView(pontos, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, margem, margem, 0) })
+        pontos.setOnTouchListener { _, e ->
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> comecarSegurar(if (simples()) SEGURAR_MENU else 0L)
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> pararSegurar()
+            }
+            true
+        }
+
+        janelas = FrameLayout(this)
+        raiz.addView(janelas, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
+        val gestos = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDown(e: MotionEvent) = true
+            override fun onSingleTapUp(e: MotionEvent): Boolean {
+                if (simples()) mostrarLista() else abrirNavegador()
+                return true
+            }
+
+            override fun onFling(a: MotionEvent?, b: MotionEvent, vx: Float, vy: Float): Boolean {
+                if (a == null || abs(b.y - a.y) < dp(60) || abs(vy) < abs(vx)) return false
+                andar(if (b.y < a.y) 1 else -1)
+                return true
+            }
+
+            override fun onLongPress(e: MotionEvent) { if (!simples()) menuCanal() }
+        })
+        raiz.setOnTouchListener { _, e -> gestos.onTouchEvent(e) }
+    }
+
+    override fun onWindowFocusChanged(f: Boolean) {
+        super.onWindowFocusChanged(f)
+        @Suppress("DEPRECATION")
+        if (f) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or View.SYSTEM_UI_FLAG_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+            View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+    }
+
+    private var parado = false
+    override fun onStop() { super.onStop(); parado = true; rep.parar() }
+    override fun onStart() {
+        super.onStart()
+        if (!parado) return
+        parado = false
+        // Se o app voltar depois de ter ficado em um canal adulto, também não reabre nele
+        val i = rep.atual ?: return
+        if (i.adulto) { rep.esquecer(); carregar(inicio = true) } else rep.retomar()
+    }
+
+    override fun onDestroy() {
+        mao.removeCallbacksAndMessages(null)
+        exec.shutdown()
+        rep.liberar()
+        super.onDestroy()
+    }
+
+    fun simples() = app.ajustes.simplificado
+
+    /** Faz [tarefa] fora da tela e entrega o resultado na tela. */
+    fun <T> fundo(tarefa: () -> T, erro: (String) -> Unit = {}, fim: (T) -> Unit) {
+        if (exec.isShutdown) return
+        exec.execute {
+            val r = runCatching(tarefa)
+            mao.post { if (!isDestroyed) r.onSuccess(fim).onFailure { erro(Catalogo.explicar(it)) } }
+        }
+    }
+
+    // ------------------------------------------------------------ canais
+
+    /** Lê a lista ativa. Com [inicio], abre direto no último canal não adulto. */
+    private fun carregar(inicio: Boolean) {
+        val b = app.banco
+        val aj = app.ajustes
+        fundo({
+            val fs = b.fontes()
+            val f = fs.firstOrNull { it.id == aj.fonte } ?: fs.firstOrNull()
+            var l = emptyList<Item>()
+            if (f != null) {
+                if (aj.simplificado && aj.soFavoritos) l = b.itens(f.id, CANAL, soFavoritos = true, semAdultos = true)
+                if (l.isEmpty()) l = b.itens(f.id, CANAL, semAdultos = true)
+            }
+            f to l
+        }) { (f, l) ->
+            fonte = f
+            if (f == null) { if (pilha.isEmpty()) abrirFormulario(null); return@fundo }
+            fila = l
+            val atual = rep.atual
+            pos = l.indexOfFirst { it.chave == (atual?.chave ?: aj.ultimo(f.id)) }.coerceAtLeast(0)
+            // Trocar para o simplificado durante um canal adulto (ou filme) volta ao último canal normal
+            if (inicio || atual == null || (simples() && (atual.adulto || atual.tipo != CANAL))) {
+                if (atual != null) pos = l.indexOfFirst { it.chave == aj.ultimo(f.id) }.coerceAtLeast(0)
+                if (l.isEmpty()) aviso("Esta lista não tem canais para mostrar.") else tocarPosicao(0)
+            }
+            if (inicio && System.currentTimeMillis() - f.atualizada > 12 * 3_600_000L) atualizarCalado(f)
+        }
+    }
+
+    private fun atualizarCalado(f: Fonte) = fundo({ app.catalogo.atualizar(f) }) { carregar(inicio = false) }
+
+    fun usarFonte(id: Long) {
+        app.ajustes.fonte = id
+        fecharTudo()
+        rep.esquecer()
+        carregar(inicio = true)
+    }
+
+    fun tocar(i: Item, daLista: List<Item>) {
+        fila = daLista
+        pos = daLista.indexOfFirst { it.chave == i.chave }.coerceAtLeast(0)
+        tocarPosicao(0)
+    }
+
+    private fun tocarPosicao(espera: Long) {
+        val i = fila.getOrNull(pos) ?: return
+        app.ajustes.gravarUltimo(i)
+        rep.tocar(i, espera)
+        mostrarFaixa()
+    }
+
+    private fun andar(passo: Int) {
+        if (fila.isEmpty()) return
+        pos = Math.floorMod(pos + passo, fila.size)
+        tocarPosicao(450)
+        if (simples()) mostrarLista()
+    }
+
+    private fun irPara(p: Int) {
+        if (p !in fila.indices) return
+        pos = p
+        tocarPosicao(0)
+        if (simples()) mostrarLista()
+    }
+
+    fun marcado(i: Item) {
+        fila = fila.map { if (it.chave == i.chave) i else it }
+        // Marcou como adulto o canal que estava guardado: escolhe outro para a próxima vez
+        if (i.adulto && app.ajustes.ultimo(i.fonte) == i.chave)
+            fila.firstOrNull { !it.adulto && it.tipo == CANAL }?.let { app.ajustes.gravarUltimo(it) }
+    }
+
+    private val sumirLista = Runnable { lista.visibility = View.GONE; faixa.visibility = View.GONE; if (pilha.isEmpty()) pontos.visibility = View.GONE }
+
+    private fun mostrarLista() {
+        if (fila.isEmpty()) return
+        lista.mostrar(fila, pos)
+        faixa.visibility = View.GONE
+        pontos.visibility = View.VISIBLE
+        mao.removeCallbacks(sumirLista)
+        mao.postDelayed(sumirLista, SOME_LISTA)
+    }
+
+    private fun mostrarFaixa() {
+        val i = fila.getOrNull(pos) ?: return
+        val n = if (i.tipo != CANAL) "" else ListaSimples.numero(if (simples()) pos + 1 else i.num)
+        faixa.mostrar(n, i.nome)
+        pontos.visibility = View.VISIBLE
+        mao.removeCallbacks(sumirLista)
+        mao.postDelayed(sumirLista, SOME_LISTA)
+    }
+
+    // ------------------------------------------------------------ controle remoto
+
+    private fun ok(k: Int) = k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER || k == KeyEvent.KEYCODE_BUTTON_A
+
+    /** Teclas que são do aparelho, não do app. */
+    private fun doSistema(k: Int) = k == KeyEvent.KEYCODE_VOLUME_UP || k == KeyEvent.KEYCODE_VOLUME_DOWN || k == KeyEvent.KEYCODE_VOLUME_MUTE ||
+        k == KeyEvent.KEYCODE_POWER || k == KeyEvent.KEYCODE_HOME || k == KeyEvent.KEYCODE_TV_INPUT || k == KeyEvent.KEYCODE_BRIGHTNESS_UP || k == KeyEvent.KEYCODE_BRIGHTNESS_DOWN
+
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        val k = e.keyCode
+        if (doSistema(k)) return super.dispatchKeyEvent(e)
+        // O OK que abriu o menu ainda está apertado: não pode clicar na primeira opção
+        if (engolir && ok(k)) { if (e.action == KeyEvent.ACTION_UP) engolir = false; return true }
+        if (pilha.isNotEmpty()) {
+            if (k == KeyEvent.KEYCODE_BACK) { if (e.action == KeyEvent.ACTION_UP) voltar(); return true }
+            return super.dispatchKeyEvent(e)
+        }
+        val desceu = e.action == KeyEvent.ACTION_DOWN
+        if (ok(k)) {
+            if (desceu && e.repeatCount == 0) comecarSegurar(if (simples()) SEGURAR_MENU else SEGURAR_OPCOES)
+            if (!desceu && pararSegurar() && !simples()) okCurto()
+            return true
+        }
+        if (desceu) when (k) {
+            KeyEvent.KEYCODE_DPAD_UP -> if (podeAndar()) andar(-1) else if (!simples()) menuCanal()
+            KeyEvent.KEYCODE_DPAD_DOWN -> if (podeAndar()) andar(1) else if (!simples()) abrirNavegador()
+            KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP -> if (podeAndar()) andar(1)
+            KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> if (podeAndar()) andar(-1)
+            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> if (podeAndar() && e.repeatCount == 0) digito(k - KeyEvent.KEYCODE_0)
+            else -> if (!simples()) return teclaCompleto(e) || super.dispatchKeyEvent(e)
+        } else if (k == KeyEvent.KEYCODE_BACK && !simples()) voltar()
+        // No simplificado, laterais, voltar, pausa e o resto não fazem nada
+        return true
+    }
+
+    private fun podeAndar() = simples() || rep.atual == null || rep.aoVivo()
+
+    private fun teclaCompleto(e: KeyEvent): Boolean {
+        val vod = rep.atual != null && !rep.aoVivo()
+        when (e.keyCode) {
+            KeyEvent.KEYCODE_BACK -> Unit
+            KeyEvent.KEYCODE_MENU -> menuCanal()
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_MEDIA_REWIND -> if (vod) pular(-10_000L * (1 + e.repeatCount / 10)) else abrirNavegador()
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> if (vod) pular(10_000L * (1 + e.repeatCount / 10)) else menuCanal()
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> pausar()
+            else -> return false
+        }
+        return true
+    }
+
+    private fun okCurto() { if (rep.atual != null && !rep.aoVivo()) pausar() else abrirNavegador() }
+
+    private fun pausar() {
+        if (rep.player.isPlaying) rep.player.pause() else rep.player.play()
+        mostrarTempo()
+    }
+
+    private fun pular(ms: Long) {
+        val p = rep.player
+        val fim = p.duration.takeIf { it > 0 } ?: return
+        p.seekTo((p.currentPosition + ms).coerceIn(0, fim))
+        mostrarTempo()
+    }
+
+    private val sumirBarra = Runnable { barra.visibility = View.GONE }
+    private fun mostrarTempo() {
+        fun t(ms: Long) = (ms.coerceAtLeast(0) / 1000).let { "%d:%02d:%02d".format(it / 3600, it / 60 % 60, it % 60) }
+        val p = rep.player
+        barra.text = (if (p.playWhenReady) "" else "Pausado   ") + t(p.currentPosition) + " / " + t(p.duration)
+        mostrarBarra(3_000)
+    }
+
+    private fun mostrarBarra(ms: Long) {
+        barra.visibility = View.VISIBLE
+        mao.removeCallbacks(sumirBarra)
+        mao.postDelayed(sumirBarra, ms)
+    }
+
+    // Número digitado no controle
+    private var digitado = ""
+    private val confirmarNumero = Runnable {
+        val n = digitado.toIntOrNull() ?: 0
+        digitado = ""
+        irPara(if (simples()) n - 1 else fila.indexOfFirst { it.num == n })
+    }
+
+    private fun digito(d: Int) {
+        digitado = (digitado + d).takeLast(5)
+        barra.text = digitado
+        mostrarBarra(1_500)
+        mao.removeCallbacks(confirmarNumero)
+        mao.postDelayed(confirmarNumero, 1_500)
+    }
+
+    // ---- segurar OK (ou os pontinhos, no toque)
+
+    private var segurandoDesde = 0L
+    private var tempoSegurar = 0L
+    private val girar = object : Runnable {
+        override fun run() {
+            val t = SystemClock.uptimeMillis() - segurandoDesde
+            if (t >= tempoSegurar) {
+                segurandoDesde = 0
+                pontos.progresso = 0f
+                engolir = tempoSegurar > 0 && !toque
+                if (simples() || tempoSegurar == 0L) menuPontos() else menuCanal()
+                return
+            }
+            if (simples() && t > 700) {
+                pontos.visibility = View.VISIBLE
+                pontos.progresso = t / tempoSegurar.toFloat()
+                mao.removeCallbacks(sumirLista)
+            }
+            mao.postDelayed(this, 50)
+        }
+    }
+    private var toque = false
+
+    private fun comecarSegurar(tempo: Long) {
+        segurandoDesde = SystemClock.uptimeMillis()
+        tempoSegurar = tempo
+        mao.removeCallbacks(girar)
+        mao.post(girar)
+    }
+
+    /** @return verdadeiro se soltou antes de completar o tempo. */
+    private fun pararSegurar(): Boolean {
+        mao.removeCallbacks(girar)
+        val antes = segurandoDesde > 0
+        segurandoDesde = 0
+        pontos.progresso = 0f
+        mao.removeCallbacks(sumirLista)
+        mao.postDelayed(sumirLista, 1_500)
+        return antes
+    }
+
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean { toque = true; return super.dispatchTouchEvent(e).also { if (e.actionMasked == MotionEvent.ACTION_UP) toque = false } }
+
+    // ------------------------------------------------------------ janelas
+
+    private fun abrir(v: View, lp: FrameLayout.LayoutParams) {
+        mao.removeCallbacks(sumirLista)
+        sumirLista.run()
+        focos += currentFocus
+        (pilha.lastOrNull() as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
+        // Um menu aberto por outro toma o lugar dele, em vez de ficar por cima
+        (pilha.lastOrNull() as? MenuView)?.visibility = View.INVISIBLE
+        raiz.isFocusable = false
+        pilha += v
+        // Fundo que segura o toque fora da janela; tocar fora fecha
+        val fundo = FrameLayout(this).apply { isClickable = true; isFocusable = false; setOnClickListener { voltar() } }
+        fundo.addView(v, lp)
+        janelas.addView(fundo, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+    }
+
+    fun fecharTopo() {
+        if (pilha.isEmpty()) return
+        janelas.removeViewAt(janelas.childCount - 1)
+        pilha.removeAt(pilha.size - 1)
+        val foco = focos.removeAt(focos.size - 1)
+        (pilha.lastOrNull() as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+        pilha.lastOrNull()?.visibility = View.VISIBLE
+        if (pilha.isEmpty()) { raiz.isFocusable = true; raiz.isFocusableInTouchMode = true; raiz.requestFocus() } else foco?.requestFocus()
+    }
+
+    fun fecharTudo() { while (pilha.isNotEmpty()) fecharTopo() }
+
+    fun voltar() {
+        val topo = pilha.lastOrNull()
+        if (topo is Navegador && topo.voltar()) return
+        if (topo != null && !(pilha.size == 1 && fonte == null)) { fecharTopo(); return }
+        val agora = SystemClock.uptimeMillis()
+        if (agora - ultimoVoltar < 2_000) { rep.parar(); finish() } else {
+            ultimoVoltar = agora
+            Toast.makeText(this, "Aperte Voltar de novo para sair", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    fun abrirNavegador() {
+        val f = fonte ?: return abrirFormulario(null)
+        val v = dp(24)
+        abrir(Navegador(this, f), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT).apply { setMargins(v, v, v, v) })
+    }
+
+    private fun abrirFormulario(f: Fonte?) =
+        abrir(Formulario(this, f), FrameLayout.LayoutParams(minOf(dp(560), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, Gravity.CENTER).apply { setMargins(0, dp(12), 0, dp(12)) })
+
+    fun abrirMenu(titulo: String?, ops: List<Opcao>, canto: Boolean = false, foco: Int = 0) {
+        val v = MenuView(this, titulo, ops) { fecharTopo() }
+        val lp = FrameLayout.LayoutParams(minOf(dp(420), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, if (canto) Gravity.TOP or Gravity.END else Gravity.CENTER)
+        lp.setMargins(dp(28), dp(if (canto) 28 else 16), dp(28), dp(16))
+        abrir(v, lp)
+        v.focar(foco)
+    }
+
+    /** Reabre o menu com os valores novos, mantendo a opção em foco. */
+    private fun refazer(abrirDeNovo: (Int) -> Unit) {
+        val i = (pilha.lastOrNull() as? MenuView)?.indiceFocado() ?: 0
+        fecharTopo()
+        abrirDeNovo(i)
+    }
+
+    fun menuPontos(foco: Int = 0) {
+        val ops = ArrayList<Opcao>()
+        ops += if (simples()) Opcao("Ir para o modo completo", detalhe = "Categorias, busca, filmes e séries") { trocarModo(false) }
+        else Opcao("Voltar ao modo simplificado", detalhe = "Só a lista numerada de canais") { trocarModo(true) }
+        ops += Opcao("Minhas listas", fonte?.nome.orEmpty()) { menuListas() }
+        ops += Opcao("Áudio") { menuFaixas(C.TRACK_TYPE_AUDIO) }
+        ops += Opcao("Legenda") { menuFaixas(C.TRACK_TYPE_TEXT) }
+        ops += Opcao("Ajustes") { menuAjustes() }
+        novaVersao?.let { v -> ops += Opcao("Atualizar o app", v.nome, "Versão nova disponível") { atualizarApp(v) } }
+        abrirMenu("Menu", ops, canto = true, foco = foco)
+    }
+
+    private fun trocarModo(simplificado: Boolean) {
+        app.ajustes.simplificado = simplificado
+        fecharTudo()
+        carregar(inicio = false)
+        if (!simplificado) abrirNavegador() else mostrarFaixa()
+    }
+
+    private fun nomeQualidade() = when (app.ajustes.qualidade) { 0 -> "Automática"; 1 -> "Sempre a máxima"; else -> "Até ${app.ajustes.qualidade}p" }
+
+    private fun menuAjustes(foco: Int = 0) {
+        val aj = app.ajustes
+        abrirMenu(
+            "Ajustes",
+            listOf(
+                Opcao("Modo do app", if (aj.simplificado) "Simplificado" else "Completo", "O simplificado esconde os canais adultos") {
+                    trocarModo(!aj.simplificado)
+                },
+                Opcao("Canais do simplificado", if (aj.soFavoritos) "Só favoritos" else "Todos", "Favorite no modo completo para montar uma lista curta") {
+                    aj.soFavoritos = !aj.soFavoritos
+                    carregar(inicio = false)
+                    refazer(::menuAjustes)
+                },
+                Opcao("Qualidade do vídeo", nomeQualidade(), "Vale para canais com mais de uma qualidade") {
+                    aj.qualidade = when (aj.qualidade) { 0 -> 1; 1 -> 1080; 1080 -> 720; else -> 0 }
+                    rep.aplicarQualidade()
+                    refazer(::menuAjustes)
+                },
+                Opcao("Procurar atualização", "Versão ${BuildConfig.VERSION_NAME}") { procurarAtualizacao(avisar = true) },
+                Opcao("Sair do app") { rep.parar(); finish() },
+            ),
+            foco = foco,
+        )
+    }
+
+    private fun menuListas() = fundo({ app.banco.fontes() }) { fs ->
+        val tipos = listOf("M3U", "Xtream Codes", "Portal / MAC")
+        abrirMenu("Minhas listas", fs.map { f -> Opcao(f.nome, if (f.id == fonte?.id) "Em uso" else "", tipos[f.tipo]) { menuLista(f) } } +
+            Opcao("Adicionar lista") { abrirFormulario(null) })
+    }
+
+    private fun menuLista(f: Fonte) = abrirMenu(
+        f.nome,
+        listOf(
+            Opcao("Usar esta lista") { usarFonte(f.id) },
+            Opcao("Atualizar canais") {
+                fecharTudo()
+                aviso("Atualizando ${f.nome}…")
+                fundo({ app.catalogo.atualizar(f) }, { aviso(null); recado(it) }) { n ->
+                    aviso(null); recado("$n itens atualizados"); if (f.id == fonte?.id) carregar(inicio = false)
+                }
+            },
+            Opcao("Editar") { abrirFormulario(f) },
+            Opcao("Apagar") {
+                abrirMenu("Apagar ${f.nome}?", listOf(
+                    Opcao("Cancelar") { fecharTopo() },
+                    Opcao("Apagar", detalhe = "Os favoritos dela também somem") {
+                        fecharTudo()
+                        rep.esquecer()
+                        fundo({ app.banco.apagar(f.id) }) { carregar(inicio = true) }
+                    },
+                ))
+            },
+        ),
+    )
+
+    private fun menuCanal() {
+        val i = rep.atual ?: return menuPontos()
+        val formatos = listOf("Normal", "Preencher a tela", "Aproximar")
+        abrirMenu(i.nome, listOfNotNull(
+            Opcao(if (i.favorito) "Tirar dos favoritos" else "Favoritar") {
+                val novo = app.banco.marcar(fila.firstOrNull { it.chave == i.chave } ?: i, favorito = !i.favorito)
+                marcado(novo); fecharTopo(); recado(if (novo.favorito) "Adicionado aos favoritos" else "Tirado dos favoritos")
+            }.takeIf { !i.chave.startsWith("ep:") },
+            Opcao("Áudio") { menuFaixas(C.TRACK_TYPE_AUDIO) },
+            Opcao("Legenda") { menuFaixas(C.TRACK_TYPE_TEXT) },
+            Opcao("Formato", formatos[formato]) {
+                formato = (formato + 1) % 3
+                quadro.resizeMode = intArrayOf(AspectRatioFrameLayout.RESIZE_MODE_FIT, AspectRatioFrameLayout.RESIZE_MODE_FILL, AspectRatioFrameLayout.RESIZE_MODE_ZOOM)[formato]
+                fecharTopo(); recado("Formato: ${formatos[formato]}")
+            },
+            Opcao("Menu do app") { fecharTopo(); menuPontos() },
+        ))
+    }
+
+    private var formato = 0
+
+    private fun menuFaixas(tipo: Int) {
+        val fs = rep.faixas(tipo)
+        val audio = tipo == C.TRACK_TYPE_AUDIO
+        val ops = ArrayList<Opcao>()
+        if (!audio) ops += Opcao("Sem legenda", if (fs.none { it.first.isTrackSelected(it.second) }) "Em uso" else "") { rep.escolher(tipo, null); fecharTopo() }
+        fs.forEachIndexed { n, f ->
+            val fmt = f.first.getTrackFormat(f.second)
+            val nome = fmt.label ?: fmt.language?.takeIf { it != "und" }?.let { java.util.Locale.forLanguageTag(it).getDisplayLanguage(java.util.Locale("pt", "BR")).replaceFirstChar(Char::uppercase) } ?: "Faixa ${n + 1}"
+            ops += Opcao(nome, if (f.first.isTrackSelected(f.second)) "Em uso" else "") { rep.escolher(tipo, f); fecharTopo() }
+        }
+        if (ops.isEmpty()) ops += Opcao("Nenhum áudio disponível neste canal") { fecharTopo() }
+        abrirMenu(if (audio) "Áudio" else "Legenda", ops)
+    }
+
+    fun recado(t: String) = Toast.makeText(this, t, Toast.LENGTH_LONG).show()
+
+    // ------------------------------------------------------------ atualização do app
+
+    private fun procurarAtualizacao(avisar: Boolean) {
+        fundo({ Atualizador.procurar() }, { if (avisar) recado("Não consegui procurar atualização agora.") }) { v ->
+            novaVersao = v
+            when {
+                v == null -> if (avisar) recado("Você já tem a versão mais nova.")
+                // No simplificado o aviso fica só dentro do menu, para não atrapalhar
+                avisar || (!simples() && pilha.isEmpty()) -> abrirMenu("Versão ${v.nome} disponível", listOf(
+                    Opcao("Atualizar agora", detalhe = v.novidades) { atualizarApp(v) },
+                    Opcao("Depois") { fecharTopo() },
+                ))
+            }
+        }
+    }
+
+    private fun atualizarApp(v: Versao) {
+        if (!Atualizador.podeInstalar(this) && Atualizador.pedirPermissao(this)) {
+            recado("Permita que o Órion instale atualizações e tente de novo.")
+            return
+        }
+        fecharTudo()
+        aviso("Baixando a versão ${v.nome}…")
+        fundo({ Atualizador.instalar(this, Atualizador.baixar(this, v)) }, { aviso(null); recado(it) }) { aviso(null) }
+    }
+
+    // ------------------------------------------------------------ avisos do reprodutor
+
+    override fun aviso(texto: String?) {
+        avisoView.text = texto.orEmpty()
+        avisoView.visibility = if (texto == null) View.GONE else View.VISIBLE
+    }
+
+    override fun qualidade(texto: String) = faixa.qualidade(texto)
+    override fun proporcao(largura: Int, altura: Int, pixel: Float) = quadro.setAspectRatio(largura * pixel / altura)
+    override fun legenda(c: CueGroup) = legendas.setCues(c.cues)
+    override fun tocando(sim: Boolean) = Unit
+}

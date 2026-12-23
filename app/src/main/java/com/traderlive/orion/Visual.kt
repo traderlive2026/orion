@@ -1,0 +1,259 @@
+package com.traderlive.orion
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.StateListDrawable
+import android.text.InputType
+import android.text.TextUtils
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.inputmethod.EditorInfo
+import android.widget.EditText
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+
+/** Cores e peças no estilo macOS (escuro). Sem desfoque real, que pesaria em TV Box fraca. */
+object Cor {
+    const val JANELA = 0xF2242426.toInt()
+    const val LATERAL = 0xFF2E2E31.toInt()
+    const val LINHA = 0x24FFFFFF
+    const val CONTROLE = 0x1FFFFFFF
+    const val AZUL = 0xFF0A6CDB.toInt()
+    const val TEXTO = 0xFFF5F5F7.toInt()
+    const val SUAVE = 0xFFB4B4BA.toInt()
+    const val VERMELHO = 0xFFFF5F57.toInt()
+    const val AMARELO = 0xFFFEBC2E.toInt()
+    const val VERDE = 0xFF28C840.toInt()
+}
+
+object Letra {
+    lateinit var normal: Typeface
+    lateinit var forte: Typeface
+    fun iniciar(c: Context) {
+        normal = runCatching { fonte(c, R.font.inter_regular) }.getOrDefault(Typeface.DEFAULT)
+        forte = runCatching { fonte(c, R.font.inter_semibold) }.getOrDefault(Typeface.DEFAULT_BOLD)
+    }
+
+    private fun fonte(c: Context, id: Int): Typeface =
+        androidx.core.content.res.ResourcesCompat.getFont(c, id)!!
+}
+
+fun Context.dp(v: Number): Int = (v.toFloat() * resources.displayMetrics.density + 0.5f).toInt()
+fun View.dp(v: Number): Int = context.dp(v)
+
+fun caixa(cor: Int, raio: Float, borda: Int = 0, larguraBorda: Int = 1): GradientDrawable = GradientDrawable().apply {
+    setColor(cor)
+    cornerRadius = raio
+    if (borda != 0) setStroke(larguraBorda, borda)
+}
+
+fun View.fundoFoco(normal: Int, foco: Int = Cor.AZUL, raio: Int = 7) {
+    background = StateListDrawable().apply {
+        val r = dp(raio).toFloat()
+        addState(intArrayOf(android.R.attr.state_focused), caixa(foco, r))
+        addState(intArrayOf(android.R.attr.state_pressed), caixa(foco, r))
+        addState(intArrayOf(), caixa(normal, r))
+    }
+}
+
+fun Context.texto(t: CharSequence = "", tam: Float = 15f, cor: Int = Cor.TEXTO, forte: Boolean = false) = TextView(this).apply {
+    text = t
+    textSize = tam
+    setTextColor(cor)
+    typeface = if (forte) Letra.forte else Letra.normal
+    includeFontPadding = false
+}
+
+fun TextView.umaLinha() = apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
+
+fun Context.botao(t: String, principal: Boolean = false, clique: () -> Unit) = texto(t, 15f, Cor.TEXTO, principal).apply {
+    gravity = Gravity.CENTER
+    setPadding(dp(16), 0, dp(16), 0)
+    minHeight = dp(40)
+    isFocusable = true
+    isClickable = true
+    // Foco sempre visível: contorno branco por cima do azul
+    background = StateListDrawable().apply {
+        val r = dp(7).toFloat()
+        val base = if (principal) Cor.AZUL else Cor.CONTROLE
+        addState(intArrayOf(android.R.attr.state_focused), caixa(Cor.AZUL, r, Color.WHITE, dp(2)))
+        addState(intArrayOf(android.R.attr.state_pressed), caixa(Cor.AZUL, r))
+        addState(intArrayOf(), caixa(base, r))
+    }
+    setOnClickListener { clique() }
+}
+
+fun coluna(c: Context) = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL }
+fun linha(c: Context) = LinearLayout(c).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+
+fun lp(w: Int = WRAP_CONTENT, h: Int = WRAP_CONTENT, peso: Float = 0f, topo: Int = 0, esq: Int = 0) =
+    LinearLayout.LayoutParams(w, h, peso).apply { topMargin = topo; leftMargin = esq }
+
+fun Context.campo(dica: String, senha: Boolean = false, valor: String = "") = EditText(this).apply {
+    hint = dica
+    setText(valor)
+    textSize = 15f
+    setTextColor(Cor.TEXTO)
+    setHintTextColor(0xFF9A9AA0.toInt())
+    setSingleLine()
+    inputType = if (senha) InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+    else InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS or InputType.TYPE_TEXT_VARIATION_URI
+    typeface = Letra.normal
+    imeOptions = EditorInfo.IME_ACTION_NEXT or EditorInfo.IME_FLAG_NO_EXTRACT_UI
+    setPadding(dp(12), 0, dp(12), 0)
+    minHeight = dp(40)
+    background = StateListDrawable().apply {
+        val r = dp(7).toFloat()
+        addState(intArrayOf(android.R.attr.state_focused), caixa(0xFF1B1B1D.toInt(), r, Cor.AZUL, dp(2)))
+        addState(intArrayOf(), caixa(0xFF1B1B1D.toInt(), r, Cor.LINHA, dp(1)))
+    }
+}
+
+/** Barra de título com os três botões coloridos. No toque, o vermelho fecha. */
+fun Context.barraTitulo(titulo: String, fechar: () -> Unit) = linha(this).apply {
+    setPadding(dp(16), 0, dp(12), 0)
+    for (c in intArrayOf(Cor.VERMELHO, Cor.AMARELO, Cor.VERDE)) {
+        val bola = View(context).apply { background = caixa(c, dp(7).toFloat()) }
+        if (c == Cor.VERMELHO) {
+            // Área de toque maior que o círculo; fora do caminho do controle remoto
+            val area = FrameLayout(context).apply {
+                addView(bola, FrameLayout.LayoutParams(dp(13), dp(13), Gravity.CENTER))
+                contentDescription = "Fechar"
+                isFocusable = false
+                setOnClickListener { fechar() }
+            }
+            addView(area, lp(dp(24), dp(44)))
+        } else addView(bola, lp(dp(13), dp(13), esq = dp(if (c == Cor.AMARELO) 2 else 8)))
+    }
+    addView(texto(titulo, 15f, forte = true).umaLinha(), lp(esq = dp(14)))
+}
+
+fun Context.janela() = coluna(this).apply {
+    background = caixa(Cor.JANELA, dp(14).toFloat(), 0x33FFFFFF, dp(1))
+    clipToOutline = true
+    isClickable = true
+    elevation = dp(12).toFloat()
+}
+
+/** Lista reciclada simples: só desenha as linhas que aparecem na tela. */
+@SuppressLint("ViewConstructor")
+class ListaView(c: Context) : RecyclerView(c) {
+    init {
+        layoutManager = LinearLayoutManager(c)
+        itemAnimator = null
+        setHasFixedSize(true)
+        isFocusable = false
+        descendantFocusability = FOCUS_AFTER_DESCENDANTS
+        clipToPadding = false
+    }
+
+    fun focar(pos: Int) {
+        val lm = layoutManager as LinearLayoutManager
+        val alvo = pos.coerceIn(0, ((adapter?.itemCount ?: 1) - 1).coerceAtLeast(0))
+        lm.scrollToPositionWithOffset(alvo, height / 3)
+        post { findViewHolderForAdapterPosition(alvo)?.itemView?.requestFocus() ?: requestFocus() }
+    }
+
+    fun posicaoFocada(): Int = focusedChild?.let { getChildAdapterPosition(it) } ?: NO_POSITION
+}
+
+class Linhas<T>(
+    private val altura: Int,
+    private val criar: (Context) -> View,
+    private val ligar: (View, T, Int) -> Unit,
+    private val clique: (T, Int) -> Unit,
+    private val longo: ((T, Int) -> Unit)? = null,
+) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    var dados: List<T> = emptyList()
+        @SuppressLint("NotifyDataSetChanged")
+        set(v) { field = v; notifyDataSetChanged() }
+
+    override fun getItemCount() = dados.size
+
+    override fun onCreateViewHolder(p: ViewGroup, t: Int): RecyclerView.ViewHolder {
+        val v = criar(p.context)
+        v.layoutParams = RecyclerView.LayoutParams(MATCH_PARENT, p.dp(altura)).apply { bottomMargin = p.dp(2) }
+        val h = object : RecyclerView.ViewHolder(v) {}
+        v.setOnClickListener { h.bindingAdapterPosition.let { if (it in dados.indices) clique(dados[it], it) } }
+        if (longo != null) v.setOnLongClickListener {
+            h.bindingAdapterPosition.let { if (it in dados.indices) longo.invoke(dados[it], it) }; true
+        }
+        return h
+    }
+
+    override fun onBindViewHolder(h: RecyclerView.ViewHolder, pos: Int) = ligar(h.itemView, dados[pos], pos)
+}
+
+/** Linha padrão: texto à esquerda, detalhe à direita. */
+class LinhaView(c: Context, comNumero: Boolean) : LinearLayout(c) {
+    val numero = c.texto(tam = 14f, cor = Cor.SUAVE)
+    val nome = c.texto(tam = 16f).umaLinha()
+    val detalhe = c.texto(tam = 13f, cor = Cor.SUAVE).umaLinha()
+
+    init {
+        orientation = HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        isFocusable = true
+        setPadding(dp(12), 0, dp(12), 0)
+        if (comNumero) addView(numero, lp(dp(54)))
+        addView(nome, lp(0, peso = 1f))
+        addView(detalhe, lp(esq = dp(8)))
+        fundoFoco(Color.TRANSPARENT)
+        setOnFocusChangeListener { _, f -> cores(f) }
+    }
+
+    fun cores(foco: Boolean) {
+        val s = if (foco) Color.WHITE else Cor.SUAVE
+        numero.setTextColor(s)
+        detalhe.setTextColor(s)
+    }
+}
+
+/** Uma opção de menu: título, valor atual e o que fazer ao escolher. */
+class Opcao(val titulo: String, val valor: String = "", val detalhe: String = "", val acao: () -> Unit)
+
+/** Menu no estilo macOS, usado para tudo: 3 pontinhos, ajustes, áudio, legenda... */
+class MenuView(c: Context, titulo: String?, opcoes: List<Opcao>, fechar: () -> Unit) : FrameLayout(c) {
+    private val col = coluna(c)
+
+    init {
+        val j = c.janela()
+        if (titulo != null) j.addView(c.barraTitulo(titulo, fechar), lp(MATCH_PARENT, dp(44)))
+        col.setPadding(dp(8), if (titulo == null) dp(8) else 0, dp(8), dp(8))
+        opcoes.forEach { o ->
+            val l = linha(c).apply {
+                isFocusable = true
+                isClickable = true
+                minimumHeight = dp(46)
+                setPadding(dp(12), dp(7), dp(12), dp(7))
+                fundoFoco(Color.TRANSPARENT)
+                setOnClickListener { o.acao() }
+            }
+            val t = coluna(c)
+            t.addView(c.texto(o.titulo, 16f), lp())
+            val d = c.texto(o.detalhe, 13f, Cor.SUAVE)
+            if (o.detalhe.isNotEmpty()) t.addView(d, lp(topo = dp(4)))
+            val v = c.texto(o.valor, 14f, Cor.SUAVE).umaLinha()
+            l.addView(t, lp(0, peso = 1f))
+            l.addView(v, lp(esq = dp(12)))
+            l.setOnFocusChangeListener { _, f -> (if (f) Color.WHITE else Cor.SUAVE).let { d.setTextColor(it); v.setTextColor(it) } }
+            col.addView(l, lp(MATCH_PARENT))
+        }
+        val rolagem = android.widget.ScrollView(c).apply { addView(col); isFocusable = false; isVerticalScrollBarEnabled = false }
+        j.addView(rolagem, lp(MATCH_PARENT))
+        addView(j, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+    }
+
+    fun focar(i: Int = 0) { post { col.getChildAt(i.coerceIn(0, (col.childCount - 1).coerceAtLeast(0)))?.requestFocus() } }
+    fun indiceFocado(): Int = col.focusedChild?.let { col.indexOfChild(it) } ?: 0
+}
