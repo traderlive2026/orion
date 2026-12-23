@@ -22,7 +22,9 @@ class TelaAtualizacao(private val m: MainActivity, pronta: Versao?, comecar: Boo
     }
     private var acao: () -> Unit = {}
     private val botao = m.botao("", principal = true) { acao() }
-    private val depois = m.botao("Depois") { m.fecharTopo() }
+    private val depois = m.botao("Depois") { if (System.currentTimeMillis() > travadoAte) m.fecharTopo() }
+    /** Apertar OK duas vezes sem querer não pode cancelar o download que acabou de começar. */
+    private var travadoAte = 0L
 
     private var versao = pronta
     private var esperandoPermissao = false
@@ -97,6 +99,7 @@ class TelaAtualizacao(private val m: MainActivity, pronta: Versao?, comecar: Boo
         // O vídeo para enquanto baixa: a internet fica toda para a atualização
         if (!pausou) { pausou = true; m.pausarVideo() }
         mostrar("Baixando a versão ${v.nome}", "Começando…", 0, outro = "Cancelar")
+        travadoAte = System.currentTimeMillis() + 1_200
         m.fundo({
             val apk = Atualizador.baixar(m, v) { feito, total ->
                 if (fechada) throw ErroLista("Cancelado")

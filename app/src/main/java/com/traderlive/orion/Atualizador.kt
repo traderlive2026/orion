@@ -94,7 +94,8 @@ object Atualizador {
         ctx.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
     }.isSuccess
 
-    fun podeInstalar(ctx: Context) = Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
+    fun podeInstalar(ctx: Context) = if (Build.VERSION.SDK_INT >= 26) ctx.packageManager.canRequestPackageInstalls()
+    else @Suppress("DEPRECATION") (runCatching { Settings.Secure.getInt(ctx.contentResolver, Settings.Secure.INSTALL_NON_MARKET_APPS) }.getOrDefault(1) == 1)
 
     /**
      * O Android 12 ou mais novo deixa o app se atualizar sem confirmação, desde que a versão
@@ -105,8 +106,8 @@ object Atualizador {
     }.getOrDefault(false)
 
     /** Abre a tela do Android onde se permite que este app instale atualizações. */
-    fun pedirPermissao(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 26 && runCatching {
-        ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
+    fun pedirPermissao(ctx: Context): Boolean = runCatching {
+        ctx.startActivity(if (Build.VERSION.SDK_INT >= 26) Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")) else Intent(Settings.ACTION_SECURITY_SETTINGS))
     }.isSuccess
 
     /** Com [sozinha] maior que zero, é a versão instalada em silêncio: se o Android pedir confirmação, desiste. */

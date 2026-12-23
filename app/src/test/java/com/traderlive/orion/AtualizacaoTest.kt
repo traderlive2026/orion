@@ -180,9 +180,13 @@ class AtualizacaoTest {
         shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
         a.abrirAtualizacao()
         esperar { "disponível" in textos() }
+        quedas = 9
         clicar("Atualizar agora")
         clicar("Cancelar")
-        repeat(30) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(30) }
+        assertTrue("OK apertado duas vezes não cancela", "Baixando" in textos())
+        Thread.sleep(1_300)
+        clicar("Cancelar")
+        repeat(90) { shadowOf(Looper.getMainLooper()).idle(); Thread.sleep(30) }
         assertEquals(0, app.packageManager.packageInstaller.mySessions.size)
         assertFalse("Atualização do Órion" in textos())
     }
