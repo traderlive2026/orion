@@ -42,6 +42,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private lateinit var raiz: FrameLayout
     private lateinit var quadro: AspectRatioFrameLayout
+    /** Cobre a imagem do canal anterior até a do novo chegar. */
+    private lateinit var cortina: View
     private lateinit var legendas: SubtitleView
     private lateinit var avisoView: TextView
     private lateinit var lista: ListaSimples
@@ -134,7 +136,20 @@ class MainActivity : Activity(), Reprodutor.Tela {
             .put("lista", fonte?.nome.orEmpty()).put("modo", aj.simplificado).put("sf", aj.soFavoritos)
             .put("tempo", aj.tempoInfo).put("qual", aj.qualidade)
             .put("auto", aj.atualizarSozinho && podeSozinho)
+            .put("canais", fila.size).put("num", if (rep.atual?.tipo == CANAL && fila.getOrNull(pos)?.chave == rep.atual?.chave) pos + 1 else 0)
+        if (rep.atual != null) {
+            val agora = SystemClock.elapsedRealtime()
+            val b = rep.bytesRecebidos()
+            if (contadoEm > 0 && agora - contadoEm > 5_000) velMedia = Reprodutor.velocidade((b - contados) * 8000 / (agora - contadoEm))
+            if (agora - contadoEm > 5_000) { contadoEm = agora; contados = b }
+            pn.info.put("video", rep.detalhes()).put("vel", velMedia).put("trav", rep.travadas).put("desde", rep.desde)
+        }
+        runCatching { Aparelho.medidas(this, pn.info) }
     }
+
+    private var contadoEm = 0L
+    private var contados = 0L
+    private var velMedia = ""
 
     private fun aplicarAjustes(j: org.json.JSONObject) {
         val aj = app.ajustes
@@ -189,6 +204,9 @@ class MainActivity : Activity(), Reprodutor.Tela {
         raiz.addView(quadro, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.CENTER))
         rep.superficie(sup)
 
+        cortina = View(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
+        raiz.addView(cortina, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+
         legendas = SubtitleView(this).apply { setUserDefaultStyle(); setUserDefaultTextSize() }
         raiz.addView(legendas, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
@@ -204,14 +222,14 @@ class MainActivity : Activity(), Reprodutor.Tela {
         val margem = dp(28)
         val larg = resources.displayMetrics.widthPixels
         faixa = Faixa(this)
-        raiz.addView(faixa, FrameLayout.LayoutParams(minOf(dp(560), larg - 2 * margem), WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(margem, 0, 0, margem) })
+        raiz.addView(faixa, FrameLayout.LayoutParams(minOf(dp(560), larg - 2 * margem), WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = margem })
 
         barra = texto(tam = 18f, forte = true).apply {
             background = caixa(Cor.JANELA, dp(12).toFloat())
             setPadding(dp(20), dp(12), dp(20), dp(12))
             visibility = View.GONE
         }
-        raiz.addView(barra, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(110) })
+        raiz.addView(barra, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(136) })
 
         lista = ListaSimples(this) { irPara(it) }
         raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(500), larg - 2 * margem), WRAP_CONTENT, Gravity.CENTER))
@@ -394,7 +412,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
             val (t0, b0) = amostras.first()
             val (t1, b1) = amostras.last()
             val vel = if (t1 - t0 >= 900) Reprodutor.velocidade((b1 - b0) * 8000 / (t1 - t0)) else null
-            faixa.detalhe(listOf(rep.detalhes(), vel.orEmpty()).filter { it.isNotEmpty() }.joinToString("  ·  ").ifEmpty { "Carregando…" })
+            faixa.detalhe(if (!rep.comSinal) "Sem sinal, tentando de novo" else listOf(rep.detalhes(), vel.orEmpty()).filter { it.isNotEmpty() }.joinToString("  ·  ").ifEmpty { "Carregando…" })
             mao.postDelayed(this, 1_000)
         }
     }
@@ -861,4 +879,5 @@ class MainActivity : Activity(), Reprodutor.Tela {
     override fun proporcao(largura: Int, altura: Int, pixel: Float) = quadro.setAspectRatio(largura * pixel / altura)
     override fun legenda(c: CueGroup) = legendas.setCues(c.cues)
     override fun tocando(sim: Boolean) = Unit
+    override fun imagem(sim: Boolean) { cortina.visibility = if (sim) View.GONE else View.VISIBLE }
 }

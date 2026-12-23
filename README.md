@@ -32,7 +32,7 @@ O rodapé mostra resolução, codec e velocidade ao entrar em um canal. O tempo 
 ## Painel
 
 Painel privado no Cloudflare para enviar listas às TVs. A TV aparece sozinha no painel quando o app é aberto e só recebe algo depois que o dono clica em **Aceitar**.
-Para publicar ou trocar a senha, abra `painel/instalar.command` no Mac. As senhas ficam só no Cloudflare.
+Para publicar uma versão nova do painel, abra `painel/atualizar.command`; para trocar de conta ou de senha, `painel/instalar.command`. As senhas ficam só no Cloudflare.
 
 ## Atualização automática
 

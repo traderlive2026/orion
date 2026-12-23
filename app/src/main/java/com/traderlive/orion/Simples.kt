@@ -87,25 +87,29 @@ class Pontinhos(c: Context) : View(c) {
     }
 }
 
-/** Rodapé com número, nome, resolução e velocidade, que aparece ao entrar em um canal. */
+/** Rodapé centralizado com número, nome, resolução e velocidade, que aparece ao entrar em um canal. */
 class Faixa(c: Context) : LinearLayout(c) {
-    private val detalhe = c.texto(tam = 15f, cor = Cor.SUAVE).umaLinha()
-    private val num = c.texto(tam = 36f, forte = true)
-    private val nome = c.texto(tam = 22f, forte = true).umaLinha()
+    private val num = c.texto(tam = 30f, forte = true)
+    private val nome = c.texto(tam = 24f, forte = true).umaLinha()
     private val selo = c.texto(tam = 13f, forte = true)
+    private val detalhe = c.texto(tam = 15f, cor = Cor.SUAVE).umaLinha().apply { gravity = Gravity.CENTER }
 
     init {
-        gravity = Gravity.CENTER_VERTICAL
+        orientation = VERTICAL
+        gravity = Gravity.CENTER
         background = caixa(Cor.JANELA, dp(14).toFloat(), 0x33FFFFFF, dp(1))
-        setPadding(dp(20), dp(14), dp(20), dp(14))
-        addView(num, lp())
-        val textos = coluna(c)
-        textos.addView(nome, lp())
-        textos.addView(detalhe, lp(topo = dp(6)))
-        addView(textos, lp(0, peso = 1f, esq = dp(18)))
+        setPadding(dp(24), dp(14), dp(24), dp(14))
+        val l = linha(c).apply { gravity = Gravity.CENTER }
+        l.addView(num, lp())
+        // Nome comprido encolhe com reticências, sem empurrar o número nem o selo
+        l.addView(nome, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0f).apply { leftMargin = dp(14) })
+        nome.maxWidth = dp(360)
         selo.background = caixa(Cor.CONTROLE, dp(5).toFloat())
         selo.setPadding(dp(8), dp(5), dp(8), dp(5))
-        addView(selo, lp(esq = dp(14)))
+        selo.visibility = GONE
+        l.addView(selo, lp(esq = dp(14)))
+        addView(l, lp(MATCH_PARENT))
+        addView(detalhe, lp(MATCH_PARENT, topo = dp(7)))
         visibility = GONE
     }
 

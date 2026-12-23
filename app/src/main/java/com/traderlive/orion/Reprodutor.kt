@@ -35,6 +35,8 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         fun proporcao(largura: Int, altura: Int, pixel: Float)
         fun legenda(c: CueGroup)
         fun tocando(sim: Boolean)
+        /** Falso ao trocar de canal, verdadeiro quando a primeira imagem do novo aparece. */
+        fun imagem(sim: Boolean)
     }
 
     private val mao = Handler(Looper.getMainLooper())
@@ -79,6 +81,13 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     private var comoHls = false
     private var naReserva = false
     private var retomarEm = 0L
+    private var abriu = false
+
+    /** Quantas vezes o canal atual parou para carregar, e desde quando ele está aberto. */
+    var travadas = 0
+        private set
+    var desde = 0L
+        private set
 
     // O que funcionou em cada servidor, para o próximo canal já abrir do jeito certo
     private val usaReserva = HashSet<Long>()
@@ -94,12 +103,14 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(s: Int) {
                 when (s) {
-                    Player.STATE_READY -> { falhas = 0; tela.aviso(null); lembrar() }
+                    Player.STATE_READY -> { falhas = 0; tela.aviso(null); lembrar(); abriu = true }
+                    Player.STATE_BUFFERING -> if (abriu) travadas++
                     Player.STATE_ENDED -> if (aoVivo()) falhou(null) else tela.tocando(false)
                     else -> Unit
                 }
             }
 
+            override fun onRenderedFirstFrame() = tela.imagem(true)
             override fun onIsPlayingChanged(p: Boolean) = tela.tocando(p)
             override fun onPlayerError(e: PlaybackException) = falhou(e)
             override fun onCues(c: CueGroup) = tela.legenda(c)
@@ -142,6 +153,10 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         if (player.mediaItemCount > 0) { player.stop(); player.clearMediaItems() }
         tela.qualidade("")
         tela.aviso(null)
+        tela.imagem(false)
+        abriu = false
+        travadas = 0
+        desde = System.currentTimeMillis()
         val n = ++pedido
         mao.postDelayed({ if (n == pedido) buscar(n) }, espera)
     }

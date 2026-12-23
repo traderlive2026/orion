@@ -6,7 +6,7 @@ export const PAGINA = `<!doctype html>
 *{box-sizing:border-box}
 html{background:#0d0f16}
 body{margin:0;min-height:100vh;background:linear-gradient(#343e58,#0d0f16) fixed;color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;padding:24px 16px}
-main{max-width:820px;margin:0 auto;display:grid;gap:20px}
+main{max-width:920px;margin:0 auto;display:grid;gap:20px}
 .jan{background:var(--jan);border:1px solid var(--lin);border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0006}
 .barra{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--lin);font-weight:600}
 .barra span{flex:1}
@@ -26,6 +26,10 @@ form{display:grid;gap:14px}.linha{display:flex;gap:10px;flex-wrap:wrap}
 fieldset{border:1px solid var(--lin);border-radius:8px;margin:0;padding:10px 12px}legend{color:var(--sua);font-size:14px;padding:0 6px}
 fieldset label{display:flex;align-items:center;gap:10px;color:var(--txt);font-size:16px;min-height:40px}fieldset input{width:20px;min-height:20px;height:20px}
 .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}label .linha{flex-wrap:nowrap}label .linha button{white-space:nowrap}#fCtl{border-bottom:1px solid var(--lin);padding-bottom:18px;margin-bottom:6px}#fCtl b{font-size:19px}#fCtl>small{color:var(--sua)}
+.item.tv{display:block}.item.tv .topo{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.item.tv .topo>div{flex:1 1 200px;min-width:0}
+.item b{font-size:18px}.dados{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,46%),1fr));gap:10px;margin:12px 0 2px}.dados div{background:var(--lat);border-radius:9px;padding:9px 12px;min-width:0}
+.dados span{display:block;color:var(--sua);font-size:13px}.dados strong{display:block;font-weight:600;font-size:15px;overflow-wrap:anywhere}.dados .ruim{color:#ffb3ae}.apagada .dados{opacity:.55}
+#geral{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}#geral div{background:var(--jan);border:1px solid var(--lin);border-radius:12px;padding:14px 16px}#geral strong{display:block;font-size:26px;line-height:1.2}#geral span{color:var(--sua);font-size:14px}#geral .ruim{color:#ffb3ae}
 .vazio{color:var(--sua);margin:6px 0}
 #aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;border:1px solid var(--lin);border-radius:10px;padding:12px 20px;max-width:90vw}
 @media(max-width:560px){.item button{padding:9px 12px}.item select{flex:1 1 100%}#aviso{width:88vw}}
@@ -35,6 +39,7 @@ fieldset label{display:flex;align-items:center;gap:10px;color:var(--txt);font-si
 <main id="login" hidden><section class="jan"><div class="barra"><span>Painel do Órion</span></div><div class="corpo">
 <form id="fLogin"><label>Senha do painel<input type="password" id="senha" autocomplete="current-password" required></label><button class="p">Entrar</button></form></div></section></main>
 <main id="tudo" hidden>
+<div id="geral"></div>
 <section class="jan"><div class="barra"><span>Aparelhos <em id="conta"></em></span><button id="bLigar">Usar código</button></div><div class="corpo">
 <div id="novas"></div>
 <form id="fLigar" hidden><label>Código que aparece na TV<input id="codigo" maxlength="9" autocomplete="off" required></label>
@@ -69,6 +74,7 @@ const j=await r.json().catch(()=>({}));if(r.status===401&&c!=="/api/entrar"){$("
 const faz=f=>async e=>{e?.preventDefault?.();const b=e?.submitter;if(b)b.disabled=true;try{await f(e)}catch(x){aviso(x.message)}finally{if(b)b.disabled=false}};
 function el(t,o={},...f){const e=Object.assign(document.createElement(t),o);e.append(...f);return e}
 const ligada=a=>a.visto&&D.agora-a.visto<18e4;
+const tempo=ms=>{const m=Math.max(0,Math.round(ms/6e4));return m<1?"menos de 1 min":m<60?m+" min":Math.floor(m/60)+" h "+m%60+" min"};
 function quando(a){const v=a.visto;if(!v)return"Ainda não abriu o app";const m=Math.round((D.agora-v)/6e4);return ligada(a)?"Ligada agora":m<60?"Visto há "+m+" min":m<1440?"Visto há "+Math.round(m/60)+" h":"Visto há "+Math.round(m/1440)+" dia(s)"}
 function opcoes(s,v){s.replaceChildren(el("option",{value:"",textContent:"Sem lista"}),...D.listas.map(l=>el("option",{value:l.id,textContent:l.nome})));s.value=v||""}
 async function carregar(){D=await api("GET","/api/tudo");$("login").hidden=true;$("tudo").hidden=false;desenhar()}
@@ -86,15 +92,19 @@ $("novas").replaceChildren(...D.novas.map(a=>{const n=el("input",{value:v[a.id]?
 return el("div",{className:"nova"},el("div",{},el("b",{textContent:"TV nova: "+(a.info.nome||a.modelo)}),el("br"),el("small",{className:"vazio",textContent:[a.modelo,a.info.android&&"Android "+a.info.android,"código "+a.codigo,"aguardando você aceitar"].filter(Boolean).join(" · ")})),
 el("div",{className:"duas"},el("label",{},"Nome",n),el("label",{},"Lista",s)),el("div",{className:"linha"},el("button",{className:"p",textContent:"Aceitar",onclick:faz(async()=>{await api("POST","/api/aceitar",{id:a.id,nome:n.value,lista:s.value});aviso("TV aceita. Ela recebe a lista em até 1 minuto.");n.blur();await carregar()})}),
 el("button",{className:"x",textContent:"Recusar",onclick:faz(async()=>{if(confirm("Recusar essa TV? Ela não aparece mais, a não ser que peça de novo.")){await api("POST","/api/recusar",{id:a.id});await carregar()}})})))}))}
-function desenhar(){desenharNovas();resumo();const n=D.aparelhos.filter(ligada).length;$("conta").textContent=D.aparelhos.length?n+" de "+D.aparelhos.length+(n===1?" ligada":" ligadas"):"";
+function geral(){const L=D.aparelhos.filter(ligada),c=(n,t,r)=>el("div",{},el("strong",{className:r?"ruim":"",textContent:n}),el("span",{textContent:t})),mal=L.filter(a=>a.canal&&!a.sinal).length,v=D.ultima?D.aparelhos.filter(a=>a.app&&novo(a.app)).length:0;
+$("geral").replaceChildren(c(L.length+" de "+D.aparelhos.length,"TVs ligadas agora"),c(mal,"sem sinal",mal),c(D.novas.length,"TVs novas esperando"),c(D.listas.length,"listas cadastradas"),c(D.ultima||"?",v?v+" TV(s) para atualizar":"versão mais nova do Órion"))}
+function desenhar(){geral();desenharNovas();resumo();const n=D.aparelhos.filter(ligada).length;$("conta").textContent=D.aparelhos.length?n+" de "+D.aparelhos.length+(n===1?" ligada":" ligadas"):"";
 
 $("aps").replaceChildren(...(D.aparelhos.length?D.aparelhos.map(a=>{const s=el("select");s.setAttribute("aria-label","Lista de "+a.nome);opcoes(s,a.lista);
 s.onchange=faz(async()=>{await api("PUT","/api/aparelho/"+a.id,{nome:a.nome,lista:s.value});aviso("Lista enviada. A TV recebe em até 1 minuto, se estiver ligada, ou ao abrir o app.");await carregar()});
 const ruim=a.estado&&a.estado!=="ok";
-return el("div",{className:"item"},el("div",{},el("b",{},el("span",{className:"luz"+(ligada(a)?a.canal&&!a.sinal||ruim?" mal":" on":"")}),a.nome),...(ligada(a)&&a.canal?[el("small",{className:a.sinal?"":"ruim",textContent:a.sinal?"Assistindo: "+a.canal:"Sem sinal: "+a.canal}),el("br")]:[]),el("small",{textContent:[quando(a),a.info.nome,a.info.nome!==a.modelo&&a.modelo,a.info.android&&"Android "+a.info.android,a.app&&"versão "+a.app+(D.ultima&&novo(a.app)?" (tem a "+D.ultima+")":"")].filter(Boolean).join(" · ")}),
-...(!a.lista&&a.info.lista?[el("br"),el("small",{textContent:"Lista cadastrada na TV: "+a.info.lista})]:[]),...(a.lista?[el("br"),el("small",{className:ruim?"ruim":"",textContent:ruim?"Erro na lista: "+a.estado:a.estado?"Lista recebida":"Aguardando a TV receber"})]:[])),s,
-el("button",{textContent:"Controlar",onclick:()=>controlar(a)}))}):[el("p",{className:"vazio",textContent:"Nenhuma TV ainda. Instale o Órion 1.5 em uma TV, abra o app, e ela aparece aqui."})]));
-$("ls").replaceChildren(...(D.listas.length?D.listas.map(l=>el("div",{className:"item"},el("div",{},el("b",{textContent:l.nome}),el("small",{textContent:TIPOS[l.tipo]+(l.temArquivo?" · arquivo enviado":l.url?" · "+l.url:"")})),
+const i=a.info,on=ligada(a),mal=on&&a.canal&&!a.sinal,q=(t,v,r)=>v===undefined||v===null||v===""?null:el("div",{},el("span",{textContent:t}),el("strong",{className:r?"ruim":"",textContent:v}));
+return el("div",{className:"item tv"+(on?"":" apagada")},el("div",{className:"topo"},el("div",{},el("b",{},el("span",{className:"luz"+(on?mal||ruim?" mal":" on":"")}),a.nome),el("small",{textContent:quando(a)})),s,el("button",{textContent:"Controlar",onclick:()=>controlar(a)})),
+el("div",{className:"dados"},...[q(on?"Assistindo":"Último canal",a.canal&&(i.num?i.num+" · ":"")+a.canal),on&&a.canal?q("Sinal",a.sinal?"Bom":"Sem sinal",!a.sinal):null,on?q("Neste canal há",i.desde&&tempo(D.agora-i.desde)):null,q("Vídeo",i.video),on?q("Velocidade",i.vel):null,on&&i.trav!==undefined?q("Travadas neste canal",i.trav,i.trav>5):null,
+q("Lista",a.lista?ruim?"Erro: "+a.estado:a.estado?"Recebida":"Aguardando a TV":i.lista?i.lista+" (cadastrada na TV)":"Sem lista",ruim),q("Canais",i.canais),q("Modo",i.modo===undefined?null:i.modo?"Simplificado":"Completo"),q("Rede",i.rede),q("Memória livre",i.mem),q("Espaço livre",i.disco),q("Tela",i.tela),q("Aparelho",[i.nome,i.nome!==a.modelo&&a.modelo].filter(Boolean).join(" · ")||a.modelo),q("Android",i.android),
+q("Órion",a.app&&a.app+(D.ultima&&novo(a.app)?" (tem a "+D.ultima+")":""),D.ultima&&a.app&&novo(a.app))].filter(Boolean)))}):[el("p",{className:"vazio",textContent:"Nenhuma TV ainda. Instale o Órion 1.5 em uma TV, abra o app, e ela aparece aqui."})]));
+$("ls").replaceChildren(...(D.listas.length?D.listas.map(l=>el("div",{className:"item"},el("div",{},el("b",{textContent:l.nome}),el("small",{textContent:[TIPOS[l.tipo],l.temArquivo?"arquivo enviado":l.url,(n=>n?"em uso em "+n+(n>1?" TVs":" TV"):"nenhuma TV usando")(D.aparelhos.filter(a=>a.lista===l.id||a.extras.includes(l.id)).length),"alterada em "+new Date(l.mudou).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})].filter(Boolean).join(" · ")})),
 ...(D.aparelhos.length>1?[el("button",{textContent:"Usar em todas",onclick:faz(async()=>{if(confirm("Colocar a lista "+l.nome+" em todas as "+D.aparelhos.length+" TVs?")){await api("POST","/api/lista/"+l.id+"/todas");aviso("Lista enviada para todas as TVs.");await carregar()}})})]:[]),el("button",{textContent:"Editar",onclick:()=>formLista(l)}),el("button",{className:"x",textContent:"Apagar",onclick:faz(async()=>{if(confirm("Apagar a lista "+l.nome+"?")){await api("DELETE","/api/lista/"+l.id);await carregar()}})}))):[el("p",{className:"vazio",textContent:"Nenhuma lista ainda."})]))}
 function campos(){const t=+$("lTipo").value,ed=editando&&editando.tipo===t;$("cArq").hidden=t!==0;$("cUsu").hidden=$("cSen").hidden=t!==1;$("cMac").hidden=t!==2;
 $("cUrl").firstElementChild.textContent=["Link da lista","Servidor","Endereço do portal"][t];$("lUrl").placeholder=ed&&t===0?"Em branco mantém a lista atual":["http://exemplo.com/lista.m3u","http://exemplo.com:8080","http://exemplo.com/c/"][t];

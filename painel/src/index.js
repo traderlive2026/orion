@@ -263,7 +263,7 @@ async function tv(req, env, url) {
   const cab = (n) => { try { return decodeURIComponent(req.headers.get(n) || ""); } catch { return ""; } };
   if (url.pathname === "/tv/lista" && req.headers.has("x-info")) {
     let d = {};
-    try { for (const [k, v] of Object.entries(JSON.parse(cab("x-info"))).slice(0, 15)) d[k.slice(0, 12)] = typeof v === "string" ? v.slice(0, 120) : typeof v === "number" || typeof v === "boolean" ? v : null; } catch {}
+    try { for (const [k, v] of Object.entries(JSON.parse(cab("x-info"))).slice(0, 32)) d[k.slice(0, 12)] = typeof v === "string" ? v.slice(0, 120) : typeof v === "number" || typeof v === "boolean" ? v : null; } catch {}
     const novo = JSON.stringify(d);
     const { dados } = (await bd.prepare("SELECT dados FROM info WHERE id=?").bind(ap.id).first()) || {};
     if (dados !== novo) await bd.prepare("INSERT INTO info(id,dados) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET dados=excluded.dados").bind(ap.id, novo).run();

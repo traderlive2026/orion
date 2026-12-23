@@ -1,7 +1,7 @@
 {
-  "codigo": 7,
-  "nome": "1.6.0",
+  "codigo": 8,
+  "nome": "1.7.0",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "a90d1408ed98bc91fe64b1412b5d962c26bf60086c3e3dc7244e4d443dada177",
-  "novidades": "Abre mais rápido, não trava ao baixar listas e menu mais fácil de abrir"
+  "sha256": "5a49b4fbe279afd05bbae8f0b3e317472113da4be0c7e637c0fee5d44df19f64",
+  "novidades": "Informações do canal centralizadas e mais dados no painel"
 }
