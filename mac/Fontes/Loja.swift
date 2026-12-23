@@ -151,7 +151,46 @@ final class Loja: ObservableObject {
         if filtro == .favoritos { filtrar() }
     }
 
+    /** Digitou a senha: vale até fechar o app. */
+    private var liberado = false
+    private var senha: String { UserDefaults.standard.string(forKey: "senhaAdultos") ?? "0000" }
+
+    private func perguntar(_ titulo: String, _ frase: String) -> String? {
+        let a = NSAlert(), c = NSSecureTextField(frame: NSRect(x: 0, y: 0, width: 220, height: 24))
+        a.messageText = titulo; a.informativeText = frase; a.accessoryView = c
+        a.addButton(withTitle: "OK"); a.addButton(withTitle: "Cancelar")
+        a.window.initialFirstResponder = c
+        return a.runModal() == .alertFirstButtonReturn ? c.stringValue : nil
+    }
+
+    private func comSenha(sempre: Bool = false) -> Bool {
+        if liberado && !sempre { return true }
+        var frase = "Digite a senha de 4 números."
+        while let s = perguntar("Conteúdo adulto", frase) {
+            if s == senha { liberado = true; return true }
+            frase = "Senha errada. Tente de novo."
+        }
+        return false
+    }
+
+    func trocarSenha() {
+        guard comSenha(sempre: true) else { return }
+        guard let n = perguntar("Senha nova", "Digite 4 números.") else { return }
+        guard n.count == 4, n.allSatisfy({ ("0"..."9").contains($0) }) else { recado = "A senha precisa ter 4 números. Nada mudou."; return }
+        guard let r = perguntar("Senha nova", "Digite de novo para confirmar.") else { return }
+        if r == n { UserDefaults.standard.set(n, forKey: "senhaAdultos"); recado = "Senha trocada." } else { recado = "As duas ficaram diferentes. Nada mudou." }
+    }
+
+    func exibirAdultos(_ v: Bool) {
+        if v { if comSenha(sempre: true) { mostrarAdultos = true }; return }
+        mostrarAdultos = false
+        liberado = false
+        fila = fila.filter { !adulto($0) }
+        if let a = tocador.atual, adulto(a) { tocador.parar(); tocarUltimo() }
+    }
+
     func alternarAdulto(_ i: Item) {
+        if adulto(i), !comSenha() { return }
         marcas[i.chave] = !adulto(i)
         UserDefaults.standard.set(marcas, forKey: "adultos")
         recontar()
@@ -169,6 +208,7 @@ final class Loja: ObservableObject {
 
     func abrir(_ i: Item) {
         guard let f = fonte else { return }
+        if adulto(i), !comSenha() { return }
         if i.tipo == .serie, i.chave.hasPrefix("series:") {
             carregando = true
             Task {
@@ -193,8 +233,12 @@ final class Loja: ObservableObject {
 
     func andar(_ passo: Int) {
         guard !fila.isEmpty else { return }
-        let p = posicaoNaFila ?? 0
-        tocar(fila[((p + passo) % fila.count + fila.count) % fila.count], 0.3)
+        var p = posicaoNaFila ?? 0
+        // Sem a senha, as setas passam por cima dos adultos
+        for _ in fila.indices {
+            p = ((p + passo) % fila.count + fila.count) % fila.count
+            if liberado || !adulto(fila[p]) { tocar(fila[p], 0.3); return }
+        }
     }
 
     // MARK: painel

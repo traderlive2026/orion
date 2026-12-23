@@ -1,7 +1,7 @@
 {
-  "codigo": 3,
-  "nome": "1.0.2",
-  "zip": "https://github.com/traderlive2026/orion/releases/download/mac-1.0.2/Orion-Mac.zip",
-  "sha256": "7ed7866adafa00616fe379295faa4304dfcdba20d1e1a9c6415ba924b87fa764",
-  "novidades": "Se a imagem congelar, o canal abre de novo sozinho."
+  "codigo": 4,
+  "nome": "1.0.3",
+  "zip": "https://github.com/traderlive2026/orion/releases/download/mac-1.0.3/Orion-Mac.zip",
+  "sha256": "f35be9a1095186886e06056d56e535b0c47f4efe7e56820dfc3c54e129afde46",
+  "novidades": "Canais adultos vêm escondidos e pedem senha (0000)."
 }

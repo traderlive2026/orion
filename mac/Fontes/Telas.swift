@@ -276,7 +276,8 @@ struct Lateral: View {
                     Button("Apagar \(f.nome)", role: .destructive) { loja.apagar(f) }
                 }
                 Divider()
-                Toggle("Mostrar canais adultos", isOn: $loja.mostrarAdultos)
+                Toggle("Exibir canais adultos", isOn: Binding(get: { loja.mostrarAdultos }, set: { loja.exibirAdultos($0) }))
+                Button("Trocar a senha dos adultos…") { loja.trocarSenha() }
                 if Painel.disponivel { Text(loja.painel.nome.isEmpty ? "Painel: código \(loja.painel.codigo)" : "No painel como \(loja.painel.nome)") }
             } label: { Label(loja.fonte?.nome ?? "Nenhuma lista", systemImage: "list.bullet.rectangle") }
                 .menuStyle(.borderlessButton).padding(10)
