@@ -31,6 +31,8 @@ import kotlin.math.abs
 private const val SEGURAR_MENU = 3_000L
 private const val SEGURAR_OPCOES = 700L
 private const val SOME_LISTA = 4_000L
+/** Aumentar quando [Adulto] mudar. */
+private const val REGRA_ADULTOS = 1
 
 /** Uma tela só: o vídeo fica atrás e as janelas abrem por cima. */
 @OptIn(UnstableApi::class)
@@ -176,7 +178,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
         when (o.getString("tipo")) {
             "canal" -> {
                 val i = procurarCanal(o.getString("valor"))
-                if (i < 0) responder("Não achei o canal ${o.getString("valor")}") else { fecharTudo(); irPara(i); responder("Mudou para ${fila[i].nome}") }
+                if (i < 0) responder("Não achei o canal ${o.getString("valor")}") else if (fila[i].adulto) responder("Canal adulto só abre na TV, com a senha")
+                else { fecharTudo(); irPara(i); responder("Mudou para ${fila[i].nome}") }
             }
             "recarregar" -> {
                 val f = fonte ?: return responder("Esta TV está sem lista")
@@ -284,7 +287,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     private var parado = false
-    override fun onStop() { super.onStop(); parado = true; mao.removeCallbacks(verPainel); rep.parar(); instalarAoSair() }
+    override fun onStop() { super.onStop(); parado = true; liberado = false; mao.removeCallbacks(verPainel); mao.removeCallbacks(pedirAdulto); rep.parar(); instalarAoSair() }
     override fun onStart() {
         super.onStart()
         if (!parado) return
@@ -330,8 +333,9 @@ class MainActivity : Activity(), Reprodutor.Tela {
             val f = fs.firstOrNull { it.id == aj.fonte } ?: fs.firstOrNull()
             var l = emptyList<Item>()
             if (f != null) {
-                if (aj.simplificado && aj.soFavoritos) l = b.itens(f.id, CANAL, soFavoritos = true, semAdultos = true)
-                if (l.isEmpty()) l = b.itens(f.id, CANAL, semAdultos = true)
+                val sem = !aj.mostrarAdultos
+                if (aj.simplificado && aj.soFavoritos) l = b.itens(f.id, CANAL, soFavoritos = true, semAdultos = sem)
+                if (l.isEmpty()) l = b.itens(f.id, CANAL, semAdultos = sem)
             }
             f to l
         }) { (f, l) ->
@@ -343,16 +347,18 @@ class MainActivity : Activity(), Reprodutor.Tela {
             // Trocar para o simplificado durante um canal adulto (ou filme) volta ao último canal normal
             val jaAberto = inicio && atual != null && l.getOrNull(pos)?.chave == atual.chave
             if (jaAberto) mostrarFaixa()
-            else if (inicio || atual == null || (simples() && (atual.adulto || atual.tipo != CANAL))) {
+            else if (inicio || atual == null || (atual.adulto && !(aj.mostrarAdultos && liberado)) || (simples() && atual.tipo != CANAL)) {
                 if (atual != null) pos = l.indexOfFirst { it.chave == aj.ultimo(f.id) }.coerceAtLeast(0)
+                // Nunca começa em um adulto
+                if (l.getOrNull(pos)?.adulto == true) pos = l.indexOfFirst { !it.adulto }.coerceAtLeast(0)
                 if (l.isEmpty()) aviso("Esta lista não tem canais para mostrar.") else tocarPosicao(0)
             }
             // Espera o canal estar estável antes de baixar a lista de novo
-            if (inicio && System.currentTimeMillis() - f.atualizada > 12 * 3_600_000L) mao.postDelayed({ if (!parado) atualizarCalado(f) }, if (f.atualizada == 0L) 12_000 else 90_000)
+            if (inicio && (System.currentTimeMillis() - f.atualizada > 12 * 3_600_000L || aj.regraAdultos < REGRA_ADULTOS)) mao.postDelayed({ if (!parado) atualizarCalado(f) }, if (f.atualizada == 0L) 12_000 else 90_000)
         }
     }
 
-    private fun atualizarCalado(f: Fonte) = fundo({ app.catalogo.atualizar(f) }) { carregar(inicio = false) }
+    private fun atualizarCalado(f: Fonte) = fundo({ app.catalogo.atualizar(f) }) { app.ajustes.regraAdultos = REGRA_ADULTOS; carregar(inicio = false) }
 
     fun usarFonte(id: Long) {
         app.ajustes.fonte = id
@@ -362,13 +368,80 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     fun tocar(i: Item, daLista: List<Item>) {
+        passo = 0
         fila = daLista
         pos = daLista.indexOfFirst { it.chave == i.chave }.coerceAtLeast(0)
         tocarPosicao(0)
     }
 
+    // ---- canais adultos: a senha vale até o app sair da tela
+
+    private var liberado = false
+    private var passo = 0
+
+    /** Faz [certo] depois da senha dos adultos. [sempre]: pede mesmo que já tenha sido digitada. */
+    fun comSenha(sempre: Boolean = false, desistir: () -> Unit = {}, certo: () -> Unit) {
+        if (liberado && !sempre) return certo()
+        pedirSenha("Conteúdo adulto", "Digite a senha", { s ->
+            if (s != app.ajustes.senhaAdultos) "Senha errada. Tente de novo."
+            else { liberado = true; fecharTopo(); certo(); null }
+        }, desistir)
+    }
+
+    private fun pedirSenha(titulo: String, frase: String, digitou: (String) -> String?, desistir: () -> Unit = {}) {
+        val v = TelaSenha(this, titulo, frase, digitou, desistir)
+        abrir(v, FrameLayout.LayoutParams(minOf(dp(380), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, Gravity.CENTER))
+        v.focar()
+    }
+
+    /** Parou em um canal adulto. Sem a senha, segue para o próximo que não é, ou volta ao que estava tocando. */
+    private val pedirAdulto: Runnable = Runnable {
+        if (parado || pilha.isNotEmpty() || fila.getOrNull(pos)?.adulto != true) return@Runnable
+        val p = passo
+        comSenha(desistir = {
+            if (!isFinishing && !isDestroyed && !parado) {
+                var n = pos
+                if (p != 0) for (k in fila.indices) { n = Math.floorMod(n + p, fila.size); if (!fila[n].adulto) break }
+                else n = fila.indexOfFirst { it.chave == rep.atual?.chave }
+                if (fila.getOrNull(n)?.adulto == false) { pos = n; if (fila[n].chave != rep.atual?.chave) mao.post { tocarPosicao(0) } }
+            }
+        }) { tocarPosicao(0) }
+    }
+
+    private fun trocarSenha() = comSenha(sempre = true) {
+        pedirSenha("Senha nova", "Digite 4 números", { nova ->
+            fecharTopo()
+            pedirSenha("Senha nova", "Digite de novo para confirmar", { s ->
+                if (s != nova) "Ficou diferente da primeira. Tente de novo."
+                else { app.ajustes.senhaAdultos = nova; fecharTopo(); recado("Senha trocada"); null }
+            })
+            null
+        })
+    }
+
+    private fun alternarAdultos(reabrir: (Int) -> Unit) {
+        val aj = app.ajustes
+        fun mudar(v: Boolean) {
+            aj.mostrarAdultos = v
+            if (!v) liberado = false
+            pilha.filterIsInstance<Navegador>().forEach { it.recarregar() }
+            carregar(inicio = false)
+            refazer(reabrir)
+        }
+        if (aj.mostrarAdultos) mudar(false) else comSenha(sempre = true) { mudar(true) }
+    }
+
+    private fun opcaoAdultos(reabrir: (Int) -> Unit) =
+        Opcao("Canais adultos", if (app.ajustes.mostrarAdultos) "Exibir" else "Não exibir", "Protegidos por senha") { alternarAdultos(reabrir) }
+
     private fun tocarPosicao(espera: Long) {
         val i = fila.getOrNull(pos) ?: return
+        mao.removeCallbacks(pedirAdulto)
+        if (i.adulto && !liberado) {
+            // Passando depressa por cima dele, nem pergunta
+            mao.postDelayed(pedirAdulto, if (espera > 0) 700 else 0)
+            return
+        }
         rep.tocar(i, espera)
         // Segurando a seta, só grava o canal em que parou
         mao.removeCallbacks(guardarUltimo)
@@ -380,6 +453,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private fun andar(passo: Int) {
         if (fila.isEmpty()) return
+        this.passo = passo
         pos = Math.floorMod(pos + passo, fila.size)
         tocarPosicao(300)
         if (simples()) mostrarLista()
@@ -387,6 +461,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private fun irPara(p: Int) {
         if (p !in fila.indices) return
+        passo = 0
         pos = p
         tocarPosicao(0)
         if (simples()) mostrarLista()
@@ -400,6 +475,11 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     fun marcado(i: Item) {
         fila = fila.map { if (it.chave == i.chave) i else it }
+        if (i.adulto && !app.ajustes.mostrarAdultos) {
+            val atual = fila.getOrNull(pos)?.chave
+            fila = fila.filter { !it.adulto }
+            pos = fila.indexOfFirst { it.chave == atual }.coerceAtLeast(0)
+        }
         // Marcou como adulto o canal que estava guardado: escolhe outro para a próxima vez
         if (i.adulto && app.ajustes.ultimo(i.fonte) == i.chave)
             fila.firstOrNull { !it.adulto && it.tipo == CANAL }?.let { app.ajustes.gravarUltimo(it) }
@@ -654,7 +734,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         mao.removeCallbacks(sumirLista)
         sumirLista.run()
         sumirInfo.run()
-        focos += currentFocus
+        focos += window.decorView.findFocus()
         (pilha.lastOrNull() as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         // Um menu aberto por outro toma o lugar dele, em vez de ficar por cima
         pilha.lastOrNull()?.takeIf { it is MenuView || it is Formulario }?.visibility = View.INVISIBLE
@@ -726,6 +806,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         ops += Opcao("Minhas listas", fonte?.nome.orEmpty()) { menuListas() }
         ops += Opcao("Áudio") { menuFaixas(C.TRACK_TYPE_AUDIO) }
         ops += Opcao("Legenda") { menuFaixas(C.TRACK_TYPE_TEXT) }
+        ops += opcaoAdultos(::menuPontos)
         ops += Opcao("Ajustes") { menuAjustes() }
         ops += Opcao("Atualizar o app", novaVersao?.nome ?: BuildConfig.VERSION_NAME, if (novaVersao != null) "Versão nova disponível" else "Procurar versão nova") { abrirAtualizacao() }
         abrirMenu("Menu", ops, canto = true, foco = foco)
@@ -747,7 +828,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         abrirMenu(
             "Ajustes",
             listOf(
-                Opcao("Modo do app", if (aj.simplificado) "Simplificado" else "Completo", "O simplificado esconde os canais adultos") {
+                Opcao("Modo do app", if (aj.simplificado) "Simplificado" else "Completo", "O simplificado tem só a lista de canais") {
                     trocarModo(!aj.simplificado)
                 },
                 Opcao("Canais do simplificado", if (aj.soFavoritos) "Só favoritos" else "Todos", "Favorite no modo completo para montar uma lista curta") {
@@ -765,6 +846,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
                     rep.aplicarQualidade()
                     refazer(::menuAjustes)
                 },
+                opcaoAdultos(::menuAjustes),
+                Opcao("Senha dos canais adultos", detalhe = "Trocar os 4 números") { trocarSenha() },
                 Opcao("Atualizar sozinho", if (aj.atualizarSozinho) "Ligado" else "Desligado",
                     if (Atualizador.podeSozinho(this)) "Instala quando você sai do app" else if (android.os.Build.VERSION.SDK_INT < 31) "Este aparelho sempre pede confirmação" else "Começa depois da próxima atualização pelo menu") {
                     aj.atualizarSozinho = !aj.atualizarSozinho

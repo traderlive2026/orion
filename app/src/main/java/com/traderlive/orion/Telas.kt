@@ -95,7 +95,8 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
             b.typeface = if (i == t) Letra.forte else Letra.normal
         }
         val b = m.app.banco
-        m.fundo({ b.categorias(fonte.id, t) }) { l ->
+        val sem = !m.app.ajustes.mostrarAdultos
+        m.fundo({ b.categorias(fonte.id, t, sem) }) { l ->
             if (tipo != t) return@fundo
             cats.dados = listOf(Cat("Todos", null, false, l.sumOf { it.second }), Cat("Favoritos", null, true, null)) +
                 l.map { Cat(it.first, it.first, false, it.second) }
@@ -125,9 +126,10 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
             val q = busca.text.toString()
             val b = m.app.banco
             val t = tipo
+            val sem = !m.app.ajustes.mostrarAdultos
             m.fundo({
-                if (q.isNotBlank()) b.itens(fonte.id, t, busca = q)
-                else b.itens(fonte.id, t, c?.valor, soFavoritos = c?.fav == true)
+                if (q.isNotBlank()) b.itens(fonte.id, t, semAdultos = sem, busca = q)
+                else b.itens(fonte.id, t, c?.valor, soFavoritos = c?.fav == true, semAdultos = sem)
             }) { l ->
                 if (n != pedido) return@fundo
                 itens.dados = l
@@ -147,7 +149,12 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
         }, espera)
     }
 
-    private fun abrirItem(i: Item) {
+    /** Mudou o que pode aparecer (canais adultos): lê tudo de novo. */
+    fun recarregar() = trocarTipo(tipo)
+
+    private fun abrirItem(i: Item) { if (i.adulto) m.comSenha { abrirLiberado(i) } else abrirLiberado(i) }
+
+    private fun abrirLiberado(i: Item) {
         if (i.tipo == SERIE && i.chave.startsWith("series:")) {
             vazio.text = "Carregando episódios…"
             itens.dados = emptyList()
@@ -168,10 +175,11 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
     private fun opcoes(i: Item, pos: Int) {
         if (serie != null) return
         fun trocar(novo: Item) {
-            itens.dados = itens.dados.toMutableList().also { it[pos] = novo }
+            val some = novo.adulto && !m.app.ajustes.mostrarAdultos
+            itens.dados = itens.dados.toMutableList().also { if (some) it.removeAt(pos) else it[pos] = novo }
             m.marcado(novo)
             m.fecharTopo()
-            itensView.focar(pos)
+            if (itens.dados.isNotEmpty()) itensView.focar(minOf(pos, itens.dados.size - 1)) else catsView.focar(0)
         }
         m.abrirMenu(
             i.nome,
@@ -179,8 +187,8 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
                 Opcao(if (i.favorito) "Tirar dos favoritos" else "Favoritar") { trocar(m.marcar(i, favorito = !i.favorito)) },
                 Opcao(
                     if (i.adulto) "Não é canal adulto" else "Marcar como adulto",
-                    detalhe = if (i.adulto) "Volta a aparecer no modo simplificado" else "Some do modo simplificado e nunca abre ao ligar",
-                ) { trocar(m.marcar(i, adulto = !i.adulto)) },
+                    detalhe = if (i.adulto) "Deixa de pedir senha" else if (m.app.ajustes.mostrarAdultos) "Passa a pedir senha" else "Some das listas",
+                ) { if (i.adulto) m.comSenha { trocar(m.marcar(i, adulto = false)) } else trocar(m.marcar(i, adulto = true)) },
             ),
         )
     }

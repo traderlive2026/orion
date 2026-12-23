@@ -50,13 +50,13 @@ object Nome {
 /** Reconhece conteúdo adulto pelo nome da categoria ou do canal. */
 object Adulto {
     private val palavras = Regex(
-        """(\badult(o|os|a|as|s)?\b|\bxxx\b|\+\s?18|\b18\s?\+|porn|er[oó]tic|\bsex(y|o|ual)?\b|\bplayboy\b|\bhentai\b|\bonlyfans\b)""",
+        """(\badult(o|os|a|as|s)?\b|\bxxx\b|\+\s?18|\b18\s?\+|porn|er[oó]tic|\bsex(y|o|ual)?\b|\bplayboy\b|\bhentai\b|\bonlyfans\b|\bbrasileirinhas\b|\bbrazzers\b|\bhustler\b|\bpenthouse\b|\bdorcel\b|\bsextreme\b|\bsexprive\b|\bredlight\b|\bxvideos\b)""",
         RegexOption.IGNORE_CASE,
     )
     private val excecoes = Regex("""adult\s*swim""", RegexOption.IGNORE_CASE)
 
     // Quase nenhum canal tem estes pedaços: evita rodar a busca completa em listas de dezenas de milhares
-    private val pistas = arrayOf("adult", "xxx", "18", "porn", "tic", "sex", "playboy", "hentai", "onlyfans")
+    private val pistas = arrayOf("adult", "xxx", "18", "porn", "tic", "sex", "playboy", "hentai", "onlyfans", "brasileirinhas", "brazzers", "hustler", "penthouse", "dorcel", "redlight", "xvideos")
 
     private fun tem(t: String) = pistas.any { t.contains(it, ignoreCase = true) } && palavras.containsMatchIn(excecoes.replace(t, ""))
 
@@ -189,8 +189,13 @@ class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 3) {
 
     // ---- itens ----
 
-    fun categorias(fonte: Long, tipo: Int): List<Pair<String, Int>> = comLote(fonte) { lote ->
-        readableDatabase.rawQuery(
+    fun categorias(fonte: Long, tipo: Int, semAdultos: Boolean = false): List<Pair<String, Int>> = comLote(fonte) { lote ->
+        if (semAdultos) readableDatabase.rawQuery(
+            "SELECT i.categoria, COUNT(*) FROM item i LEFT JOIN marca m ON m.fonte=? AND m.chave=i.chave " +
+                "WHERE i.fonte=? AND i.tipo=? AND COALESCE(m.adulto,i.adulto)=0 GROUP BY i.categoria ORDER BY MIN(i.num)",
+            arrayOf("$fonte", lote, "$tipo"),
+        ).lista { it.getString(0) to it.getInt(1) }
+        else readableDatabase.rawQuery(
             "SELECT categoria, COUNT(*) FROM item WHERE fonte=? AND tipo=? GROUP BY categoria ORDER BY MIN(num)",
             arrayOf(lote, "$tipo"),
         ).lista { it.getString(0) to it.getInt(1) }
@@ -279,6 +284,20 @@ class Ajustes(ctx: Context) {
     var soFavoritos: Boolean
         get() = p.getBoolean("soFavoritos", false)
         set(v) = p.edit().putBoolean("soFavoritos", v).apply()
+
+    /** Canais, filmes e séries adultos: escondidos até alguém ligar, com a senha. */
+    var mostrarAdultos: Boolean
+        get() = p.getBoolean("mostrarAdultos", false)
+        set(v) = p.edit().putBoolean("mostrarAdultos", v).apply()
+
+    var senhaAdultos: String
+        get() = p.getString("senhaAdultos", null) ?: "0000"
+        set(v) = p.edit().putString("senhaAdultos", v).apply()
+
+    /** Muda quando o app aprende a reconhecer mais canais adultos: a lista guardada precisa ser lida de novo. */
+    var regraAdultos: Int
+        get() = p.getInt("regraAdultos", 0)
+        set(v) = p.edit().putInt("regraAdultos", v).apply()
 
     /** 0 = automática, 1 = sempre a máxima, ou a altura limite (1080, 720). */
     var qualidade: Int

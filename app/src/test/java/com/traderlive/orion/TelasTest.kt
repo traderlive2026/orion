@@ -6,6 +6,7 @@ import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.TextView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -204,7 +205,7 @@ class TelasTest {
         assertTrue("soltar o OK não escolhe nada", a.simples())
         foto("4-menu")
 
-        achar(MenuView::class.java)!!.focar(4); esperar()
+        achar(MenuView::class.java)!!.focar(5); esperar()
         tecla(KeyEvent.KEYCODE_DPAD_CENTER)
         foto("5-ajustes")
         tecla(KeyEvent.KEYCODE_BACK)
@@ -214,11 +215,78 @@ class TelasTest {
         assertTrue(!a.simples() && achar(Navegador::class.java) != null)
         foto("6-completo")
 
-        // Tocar o canal adulto não muda o canal guardado
+        // Tocar o canal adulto pede a senha e não muda o canal guardado
+        a.fecharTudo()
         a.tocar(app.banco.itens(id, CANAL)[4], app.banco.itens(id, CANAL))
         esperar()
+        assertEquals("sem senha não toca", "c5", a.rep.atual?.chave)
+        senha("0000")
         assertEquals("c4", a.rep.atual?.chave)
         assertEquals("c5", app.ajustes.ultimo(id))
+    }
+
+    private fun senha(s: String) { assertTrue("pede a senha", achar(TelaSenha::class.java) != null); s.forEach { tecla(KeyEvent.KEYCODE_0 + (it - '0')) }; esperar(300) }
+
+    @Test fun adultos() {
+        val id = preparar()
+        TelaSenha.zerar()
+        app.ajustes.gravarUltimo(app.banco.itens(id, CANAL)[3])
+        abrir()
+        esperar(2_000)
+        val total = app.banco.itens(id, CANAL).size
+        // Escondido de fábrica: nem na lista, nem por número, nem no modo completo
+        repeat(total + 2) { tecla(KeyEvent.KEYCODE_DPAD_DOWN); esperar(800); assertTrue(a.rep.atual?.adulto == false && achar(TelaSenha::class.java) == null) }
+        assertTrue(app.banco.categorias(id, CANAL, semAdultos = true).none { it.first == "Adultos" })
+        assertEquals(total - 1, app.banco.categorias(id, CANAL, semAdultos = true).sumOf { it.second })
+
+        // Ligar pede a senha; errada não liga, voltar também não
+        a.menuPontos(); achar(MenuView::class.java)!!.focar(4); esperar()
+        foto("16-menu-adultos")
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER)
+        foto("17-senha")
+        senha("1234")
+        assertTrue(!app.ajustes.mostrarAdultos && achar(TelaSenha::class.java) != null)
+        tecla(KeyEvent.KEYCODE_BACK)
+        assertTrue(!app.ajustes.mostrarAdultos && achar(TelaSenha::class.java) == null && achar(MenuView::class.java) != null)
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER)
+        senha("0000")
+        assertTrue(app.ajustes.mostrarAdultos && achar(MenuView::class.java) != null)
+        a.fecharTudo()
+
+        // Saiu do app e voltou: a senha volta a ser pedida
+        val ctl = org.robolectric.util.ReflectionHelpers.getField<Boolean>(a, "liberado")
+        assertTrue(ctl)
+        org.robolectric.util.ReflectionHelpers.setField(a, "liberado", false)
+        fun ir(n: String) { n.forEach { tecla(KeyEvent.KEYCODE_0 + (it - '0')) }; esperar(1_600); esperar(800) }
+        ir("4")
+        assertEquals("c3", a.rep.atual?.chave)
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN); esperar(300)
+        assertTrue("passando depressa não pergunta", achar(TelaSenha::class.java) == null)
+        esperar(800)
+        assertEquals("o canal de antes continua", "c3", a.rep.atual?.chave)
+        assertTrue(achar(TelaSenha::class.java) != null)
+        tecla(KeyEvent.KEYCODE_BACK); esperar(300)
+        assertEquals("sem senha pula o adulto", "c5", a.rep.atual?.chave)
+        ir("5")
+        tecla(KeyEvent.KEYCODE_BACK); esperar(300)
+        assertEquals("digitou o número e desistiu: fica onde estava", "c5", a.rep.atual?.chave)
+        ir("5")
+        senha("9999"); assertEquals("c5", a.rep.atual?.chave)
+        senha("0000"); assertEquals("c4", a.rep.atual?.chave)
+
+        // Esconder de novo tira do ar na hora
+        a.menuPontos(); achar(MenuView::class.java)!!.focar(4); esperar(); tecla(KeyEvent.KEYCODE_DPAD_CENTER); esperar(500)
+        assertTrue(!app.ajustes.mostrarAdultos && a.rep.atual?.adulto == false)
+        a.fecharTudo()
+
+        // Cinco erros seguidos: espera
+        a.menuPontos(); achar(MenuView::class.java)!!.focar(4); esperar(); tecla(KeyEvent.KEYCODE_DPAD_CENTER)
+        repeat(5) { senha("1111") }
+        senha("0000")
+        assertTrue("bloqueado por 30 segundos", !app.ajustes.mostrarAdultos)
+        esperar(31_000)
+        senha("0000")
+        assertTrue(app.ajustes.mostrarAdultos)
     }
 
     @Test @Config(sdk = [35], qualifiers = "w800dp-h1280dp-port-hdpi")
