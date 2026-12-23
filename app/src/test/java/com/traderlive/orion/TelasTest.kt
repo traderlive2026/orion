@@ -106,8 +106,8 @@ class TelasTest {
         assertEquals("480 kb/s", Reprodutor.velocidade(480_000))
         assertEquals("H.265", Reprodutor.nomeCodec("video/hevc"))
         abrir()
-        val f = Faixa(a).apply { mostrar("003", Item(chave = "n", nome = "Canal Natureza", url = "")); qualidade("4K"); detalhe("3840 × 2160  ·  H.265  ·  50 fps  ·  18,4 Mb/s") }
-        (a.window.decorView as ViewGroup).apply { removeAllViews(); addView(f, android.widget.FrameLayout.LayoutParams(1080, -2, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 56 }) }
+        val f = Faixa(a).apply { mostrar("003", Item(chave = "n", nome = "Canal Natureza", url = "")); margem(0, 1920); detalhe("3840 × 2160  ·  H.265  ·  50 fps  ·  18,4 Mb/s") }
+        (a.window.decorView as ViewGroup).apply { removeAllViews(); addView(f, android.widget.FrameLayout.LayoutParams(-1, 284, android.view.Gravity.BOTTOM)) }
         esperar()
         foto("10-rodape")
     }

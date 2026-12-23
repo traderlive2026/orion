@@ -228,10 +228,10 @@ class MainActivity : Activity(), Reprodutor.Tela {
         }
         raiz.addView(avisoView, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER_HORIZONTAL or Gravity.TOP).apply { topMargin = dp(36) })
 
-        val margem = dp(28)
+        val margem = dp(ListaSimples.BORDA)
         val larg = resources.displayMetrics.widthPixels
         faixa = Faixa(this)
-        raiz.addView(faixa, FrameLayout.LayoutParams(minOf(dp(540), larg - 2 * dp(20)), WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(24) })
+        raiz.addView(faixa, FrameLayout.LayoutParams(MATCH_PARENT, dp(142), Gravity.BOTTOM))
 
         barra = texto(tam = 18f, forte = true).apply {
             background = caixa(Cor.JANELA, dp(12).toFloat())
@@ -241,7 +241,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
         raiz.addView(barra, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(136) })
 
         lista = ListaSimples(this) { irPara(it) }
-        raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(330), larg), MATCH_PARENT, Gravity.START))
+        raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(ListaSimples.LARGURA), larg - 2 * margem), MATCH_PARENT, Gravity.START).apply { setMargins(margem, margem, 0, margem) })
+        arrumarFaixa()
 
         pontos = Pontinhos(this).apply { visibility = View.GONE }
         raiz.addView(pontos, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, margem, margem, 0) })
@@ -456,20 +457,10 @@ class MainActivity : Activity(), Reprodutor.Tela {
         mao.postDelayed(sumirLista, SOME_LISTA)
     }
 
-    /** Com a lista na lateral, o rodapé fica no centro do espaço que sobra. Em tela estreita, só a lista. */
-    private fun arrumarFaixa() {
-        val larg = raiz.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
-        val esq = if (lista.visibility == View.VISIBLE) lista.layoutParams.width else 0
-        val cabe = larg - esq - 2 * dp(20)
-        faixa.alpha = if (cabe >= dp(300)) 1f else 0f
-        val lp = faixa.layoutParams as FrameLayout.LayoutParams
-        val w = minOf(dp(540), maxOf(cabe, dp(300)))
-        // Centralizado com margem: o Android soma a margem inteira, então metade dela já centraliza no que sobra
-        if (lp.leftMargin == esq / 2 && lp.width == w) return
-        lp.leftMargin = esq / 2
-        lp.width = w
-        faixa.layoutParams = lp
-    }
+    /** O rodapé fica sempre no meio da tela, com ou sem a lista. */
+    private fun arrumarFaixa() = faixa.margem(
+        if (lista.visibility == View.VISIBLE) dp(ListaSimples.BORDA) + lista.layoutParams.width else 0,
+        raiz.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels)
 
     private fun mostrarFaixa() {
         mostrarInfo()
@@ -901,7 +892,6 @@ class MainActivity : Activity(), Reprodutor.Tela {
     private fun mostrarAviso() { avisoView.visibility = if (avisoView.text.isEmpty() || pilha.isNotEmpty()) View.GONE else View.VISIBLE }
 
     override fun qualidade(texto: String) {
-        faixa.qualidade(texto)
         // Canal que demora a abrir: o tempo só começa a contar quando a imagem chega
         if (texto.isNotEmpty() && faixa.visibility == View.VISIBLE) contarInfo()
     }
