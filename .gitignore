@@ -12,3 +12,5 @@ painel/wrangler.toml
 painel/.wrangler/
 painel/.publicacao.log
 painel/.dev.vars
+mac/.vlc/
+mac/saida/

@@ -2,6 +2,24 @@
 import http.server, subprocess, sys, threading, time, os, queue, urllib.parse
 PASTA, PORTA = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 8900
 
+def xtream(q):
+    if "password=certa" not in q: return '{"user_info":{"auth":0}}'
+    for k, v in (("get_live_categories", '[{"category_id":"1","category_name":"Abertos"},{"category_id":"9","category_name":"Adultos"}]'),
+        ("get_live_streams", '[{"num":1,"name":"Um HD","stream_id":10,"category_id":"1","is_adult":"0"},{"name":"Noite","stream_id":11,"category_id":"9"},{"name":"Dois","stream_id":12,"category_id":1,"is_adult":1}]'),
+        ("get_vod_categories", '[{"category_id":"3","category_name":"Drama"}]'), ("get_vod_streams", '[{"name":"Filme A","stream_id":77,"category_id":"3","container_extension":"mkv","rating":null}]'),
+        ("get_series_categories", "[]"), ("get_series_info", '{"episodes":{"1":[{"id":"501","episode_num":1,"title":"Piloto","season":1}],"2":[{"id":"502","episode_num":1,"title":"Volta","container_extension":"mkv","season":2}]}}'),
+        ("get_series", '[{"name":"Serie S","series_id":5,"category_id":"4"}]')):
+        if k in q: return v
+    return '{"user_info":{"auth":1,"status":"Active"}}'
+
+def portal(q, auth):
+    if "handshake" in q: return '{"js":{"token":"ABC"}}'
+    if auth != "Bearer ABC": return "Authorization failed."
+    for k, v in (("get_genres", '{"js":[{"id":"1","title":"Notícias"}]}'), ("get_all_channels", '{"js":{"data":[{"id":"1","name":"Canal P","cmd":"ffmpeg http://localhost/ch/1_","tv_genre_id":"1","censored":0},{"id":"2","name":"Canal Q","cmd":"x","tv_genre_id":"1","censored":1}]}}'),
+        ("create_link", '{"js":{"cmd":"ffmpeg http://srv/live/1.ts?play_token=z"}}')):
+        if k in q: return v
+    return '{"js":[]}'
+
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     def log_message(self, *a): pass
@@ -12,6 +30,11 @@ class H(http.server.BaseHTTPRequestHandler):
             if p.startswith("/ts/"): return self.ts(p.split("/")[2], q)
             if p == "/mudo.ts":
                 self.cab("video/mp2t"); time.sleep(120); return
+            if p == "/canais.m3u":
+                b = "http://" + self.headers["Host"]; c = [("HLS H264", "/hls/h264/index.m3u8"), ("HLS H265", "/hls/h265/index.m3u8"), ("TS H264", "/ts/h264/a.ts"), ("TS H265", "/ts/h265/a.ts"), ("Rede fraca HLS", "/hls/fraca/index.m3u8"), ("Rede falha TS", "/ts/h264/b.ts?pausa=4&cada=18"), ("Nao existe", "/nada.m3u8")] + [(f"Extra {i}", f"/hls/h264/index.m3u8?{i}") for i in range(60)]
+                return self.dados(("#EXTM3U\n" + "".join(f'#EXTINF:-1 group-title="A" tvg-logo="{b}/logo/{i}.png",{n}\n{b}{u}\n' for i, (n, u) in enumerate(c))).encode(), "audio/x-mpegurl")
+            if p == "/player_api.php": return self.dados(xtream(u.query).encode(), "application/json")
+            if p == "/portal.php": return self.dados(portal(u.query, self.headers.get("Authorization")).encode(), "application/json")
             if p.startswith("/logo/"):
                 return self.dados(open(os.path.join(PASTA, "logo.png"), "rb").read(), "image/png")
             self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
