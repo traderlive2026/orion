@@ -1,7 +1,7 @@
 {
-  "codigo": 2,
-  "nome": "1.1.0",
+  "codigo": 3,
+  "nome": "1.2.0",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "da969c164176cab876a9a321cf056deed9057a718f1f4ded080ceb94c4cd6c54",
-  "novidades": "Receba suas listas pelo painel, do celular ou computador"
+  "sha256": "c444f7ec1a124a3f1ea63c9a0a0fa0e462135fd073ad4bffbc964113dbce6b2c",
+  "novidades": "Rodapé com resolução e velocidade do canal, com tempo ajustável"
 }

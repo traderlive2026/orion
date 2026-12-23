@@ -80,8 +80,9 @@ class Pontinhos(c: Context) : View(c) {
     }
 }
 
-/** Faixa com número, nome e qualidade, que aparece ao trocar de canal. */
+/** Rodapé com número, nome, resolução e velocidade, que aparece ao entrar em um canal. */
 class Faixa(c: Context) : LinearLayout(c) {
+    private val detalhe = c.texto(tam = 15f, cor = Cor.SUAVE).umaLinha()
     private val num = c.texto(tam = 36f, forte = true)
     private val nome = c.texto(tam = 22f, forte = true).umaLinha()
     private val selo = c.texto(tam = 13f, forte = true)
@@ -91,7 +92,10 @@ class Faixa(c: Context) : LinearLayout(c) {
         background = caixa(Cor.JANELA, dp(14).toFloat(), 0x33FFFFFF, dp(1))
         setPadding(dp(20), dp(14), dp(20), dp(14))
         addView(num, lp())
-        addView(nome, lp(0, peso = 1f, esq = dp(18)))
+        val textos = coluna(c)
+        textos.addView(nome, lp())
+        textos.addView(detalhe, lp(topo = dp(6)))
+        addView(textos, lp(0, peso = 1f, esq = dp(18)))
         selo.background = caixa(Cor.CONTROLE, dp(5).toFloat())
         selo.setPadding(dp(8), dp(5), dp(8), dp(5))
         addView(selo, lp(esq = dp(14)))
@@ -104,6 +108,8 @@ class Faixa(c: Context) : LinearLayout(c) {
         nome.text = t
         visibility = VISIBLE
     }
+
+    fun detalhe(t: String) { detalhe.text = t }
 
     fun qualidade(q: String) { selo.text = q; selo.visibility = if (q.isEmpty()) GONE else VISIBLE }
 }

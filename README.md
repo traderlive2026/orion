@@ -20,6 +20,8 @@ Para abrir o menu, segure **OK por 5 segundos** (no tablet, segure os 3 pontinho
 | Segurar OK | Favoritar, áudio, legenda e formato |
 | Segurar OK em um canal da lista | Favoritar ou marcar como adulto |
 
+O rodapé mostra resolução, codec e velocidade ao entrar em um canal. O tempo é escolhido em **Ajustes > Informações do canal**.
+
 ## Painel
 
 Painel privado no Cloudflare para enviar listas às TVs. Na TV: **Minhas listas > Receber do painel**; no painel: **Ligar aparelho**.

@@ -67,6 +67,17 @@ class TelasTest {
 
     private fun abrir(toque: Boolean = false) { androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(toque); a = Robolectric.buildActivity(MainActivity::class.java).setup().visible().get(); esperar() }
 
+    @Test fun textosDoRodape() {
+        assertEquals("6,2 Mb/s", Reprodutor.velocidade(6_200_000))
+        assertEquals("480 kb/s", Reprodutor.velocidade(480_000))
+        assertEquals("H.265", Reprodutor.nomeCodec("video/hevc"))
+        abrir()
+        val f = Faixa(a).apply { mostrar("003", "Canal Natureza"); qualidade("4K"); detalhe("3840 × 2160  ·  H.265  ·  50 fps  ·  18,4 Mb/s") }
+        (a.window.decorView as ViewGroup).apply { removeAllViews(); addView(f, android.widget.FrameLayout.LayoutParams(1120, -2).apply { setMargins(56, 860, 0, 0) }) }
+        esperar()
+        foto("10-rodape")
+    }
+
     @Test fun primeiraVez() {
         abrir()
         assertTrue(achar(Formulario::class.java) != null)
@@ -92,11 +103,28 @@ class TelasTest {
         abrir()
         assertEquals("abre no último canal", "c3", a.rep.atual?.chave)
         foto("2-ao-ligar")
+        val rodape = achar(Faixa::class.java)!!
+        assertEquals(View.VISIBLE, rodape.visibility)
+        esperar(5_200)
+        assertEquals("some no tempo escolhido", View.GONE, rodape.visibility)
 
         tecla(KeyEvent.KEYCODE_DPAD_DOWN)
         assertEquals("pula o adulto", "c5", a.rep.atual?.chave)
         assertEquals(View.VISIBLE, achar(ListaSimples::class.java)!!.visibility)
         foto("3-lista-simples")
+        assertEquals(View.GONE, rodape.visibility)
+        esperar(4_200)
+        assertEquals("depois da lista vem o rodapé", View.VISIBLE, rodape.visibility)
+        assertEquals(View.GONE, achar(ListaSimples::class.java)!!.visibility)
+        app.ajustes.tempoInfo = 0
+        esperar(5_200)
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN)
+        esperar(4_200)
+        assertEquals("não mostrar", View.GONE, rodape.visibility)
+        app.ajustes.tempoInfo = -1
+        tecla(KeyEvent.KEYCODE_DPAD_UP)
+        esperar(60_000)
+        assertEquals("sempre", View.VISIBLE, rodape.visibility)
 
         // Nada além de cima e baixo funciona
         for (k in listOf(KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_MEDIA_PAUSE)) {

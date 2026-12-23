@@ -16,6 +16,9 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.TransferListener
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
@@ -36,7 +39,16 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
 
     private val mao = Handler(Looper.getMainLooper())
     private val fundo = Executors.newSingleThreadExecutor()
+    /** Total de bytes recebidos; a tela calcula a velocidade a partir dele. */
+    private val recebidos = java.util.concurrent.atomic.AtomicLong()
+    private val contador = object : TransferListener {
+        override fun onTransferInitializing(s: DataSource, d: DataSpec, rede: Boolean) = Unit
+        override fun onTransferStart(s: DataSource, d: DataSpec, rede: Boolean) = Unit
+        override fun onTransferEnd(s: DataSource, d: DataSpec, rede: Boolean) = Unit
+        override fun onBytesTransferred(s: DataSource, d: DataSpec, rede: Boolean, n: Int) { if (rede) recebidos.addAndGet(n.toLong()) }
+    }
     private val http = DefaultHttpDataSource.Factory()
+        .setTransferListener(contador)
         .setAllowCrossProtocolRedirects(true)
         .setConnectTimeoutMs(12_000)
         .setReadTimeoutMs(15_000)
@@ -88,6 +100,18 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
                 tela.qualidade(nomeQualidade(v.width, v.height))
             }
         })
+    }
+
+    fun bytesRecebidos() = recebidos.get()
+
+    /** Ex.: "1920 × 1080  ·  H.265  ·  50 fps". Vazio enquanto o vídeo não abriu. */
+    fun detalhes(): String {
+        val f = player.videoFormat ?: return ""
+        val v = player.videoSize
+        val w = if (v.width > 0) v.width else f.width
+        val h = if (v.height > 0) v.height else f.height
+        if (w <= 0) return ""
+        return listOfNotNull("$w × $h", nomeCodec(f.sampleMimeType), f.frameRate.takeIf { it > 0 }?.let { "${Math.round(it)} fps" }).joinToString("  ·  ")
     }
 
     fun superficie(s: SurfaceView) = player.setVideoSurfaceView(s)
@@ -193,6 +217,20 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     }
 
     companion object {
+        fun nomeCodec(mime: String?) = when (mime) {
+            MimeTypes.VIDEO_H264 -> "H.264"
+            MimeTypes.VIDEO_H265 -> "H.265"
+            MimeTypes.VIDEO_AV1 -> "AV1"
+            MimeTypes.VIDEO_MPEG2 -> "MPEG-2"
+            MimeTypes.VIDEO_VP9 -> "VP9"
+            MimeTypes.VIDEO_DOLBY_VISION -> "Dolby Vision"
+            else -> null
+        }
+
+        /** Bits por segundo em texto: "6,2 Mb/s" ou "480 kb/s". */
+        fun velocidade(bps: Long): String =
+            if (bps >= 1_000_000) String.format(java.util.Locale("pt", "BR"), "%.1f Mb/s", bps / 1_000_000.0) else "${bps / 1000} kb/s"
+
         fun nomeQualidade(w: Int, h: Int) = when {
             w >= 3200 || h >= 2000 -> "4K"
             w >= 1800 || h >= 1000 -> "Full HD"

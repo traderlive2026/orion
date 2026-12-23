@@ -120,7 +120,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         val margem = dp(28)
         val larg = resources.displayMetrics.widthPixels
         faixa = Faixa(this)
-        raiz.addView(faixa, FrameLayout.LayoutParams(minOf(dp(480), larg - 2 * margem), WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(margem, 0, 0, margem) })
+        raiz.addView(faixa, FrameLayout.LayoutParams(minOf(dp(560), larg - 2 * margem), WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(margem, 0, 0, margem) })
 
         barra = texto(tam = 18f, forte = true).apply {
             background = caixa(Cor.JANELA, dp(12).toFloat())
@@ -274,21 +274,60 @@ class MainActivity : Activity(), Reprodutor.Tela {
             fila.firstOrNull { !it.adulto && it.tipo == CANAL }?.let { app.ajustes.gravarUltimo(it) }
     }
 
-    private val sumirLista = Runnable { lista.visibility = View.GONE; faixa.visibility = View.GONE; if (pilha.isEmpty()) pontos.visibility = View.GONE }
+    private var infoDepois = false
+    private val sumirLista = Runnable {
+        lista.visibility = View.GONE
+        pontos.visibility = View.GONE
+        if (infoDepois) { infoDepois = false; mostrarInfo() }
+    }
+
+    private val sumirInfo = Runnable { faixa.visibility = View.GONE; mao.removeCallbacks(medir) }
+
+    // Velocidade: média dos últimos 4 segundos, porque o vídeo chega em blocos. Só mede com o rodapé visível
+    private val amostras = ArrayDeque<Pair<Long, Long>>()
+    private val medir = object : Runnable {
+        override fun run() {
+            amostras.addLast(SystemClock.elapsedRealtime() to rep.bytesRecebidos())
+            while (amostras.size > 5) amostras.removeFirst()
+            val (t0, b0) = amostras.first()
+            val (t1, b1) = amostras.last()
+            val vel = if (t1 - t0 >= 900) Reprodutor.velocidade((b1 - b0) * 8000 / (t1 - t0)) else null
+            faixa.detalhe(listOf(rep.detalhes(), vel.orEmpty()).filter { it.isNotEmpty() }.joinToString("  ·  ").ifEmpty { "Carregando…" })
+            mao.postDelayed(this, 1_000)
+        }
+    }
+
+    /** Rodapé do canal, pelo tempo escolhido nos Ajustes. */
+    private fun mostrarInfo() {
+        val i = rep.atual ?: return
+        val tempo = app.ajustes.tempoInfo
+        if (tempo == 0 || pilha.isNotEmpty()) return
+        val n = if (i.tipo != CANAL) "" else ListaSimples.numero(if (simples()) pos + 1 else i.num)
+        faixa.mostrar(n, i.nome)
+        mao.removeCallbacks(medir)
+        amostras.clear()
+        medir.run()
+        contarInfo()
+    }
+
+    private fun contarInfo() {
+        mao.removeCallbacks(sumirInfo)
+        val tempo = app.ajustes.tempoInfo
+        if (tempo > 0) mao.postDelayed(sumirInfo, tempo * 1_000L)
+    }
 
     private fun mostrarLista() {
         if (fila.isEmpty()) return
         lista.mostrar(fila, pos)
-        faixa.visibility = View.GONE
+        sumirInfo.run()
+        infoDepois = true
         pontos.visibility = View.VISIBLE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, SOME_LISTA)
     }
 
     private fun mostrarFaixa() {
-        val i = fila.getOrNull(pos) ?: return
-        val n = if (i.tipo != CANAL) "" else ListaSimples.numero(if (simples()) pos + 1 else i.num)
-        faixa.mostrar(n, i.nome)
+        mostrarInfo()
         pontos.visibility = View.VISIBLE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, SOME_LISTA)
@@ -436,7 +475,9 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private fun abrir(v: View, lp: FrameLayout.LayoutParams) {
         mao.removeCallbacks(sumirLista)
+        infoDepois = false
         sumirLista.run()
+        sumirInfo.run()
         focos += currentFocus
         (pilha.lastOrNull() as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         // Um menu aberto por outro toma o lugar dele, em vez de ficar por cima
@@ -456,7 +497,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         val foco = focos.removeAt(focos.size - 1)
         (pilha.lastOrNull() as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         pilha.lastOrNull()?.visibility = View.VISIBLE
-        if (pilha.isEmpty()) { raiz.isFocusable = true; raiz.isFocusableInTouchMode = true; raiz.requestFocus() } else foco?.requestFocus()
+        if (pilha.isEmpty()) { raiz.isFocusable = true; raiz.isFocusableInTouchMode = true; raiz.requestFocus(); if (app.ajustes.tempoInfo < 0) mostrarInfo() } else foco?.requestFocus()
     }
 
     fun fecharTudo() { while (pilha.isNotEmpty()) fecharTopo() }
@@ -519,6 +560,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private fun nomeQualidade() = when (app.ajustes.qualidade) { 0 -> "Automática"; 1 -> "Sempre a máxima"; else -> "Até ${app.ajustes.qualidade}p" }
 
+    private fun nomeTempo(t: Int) = when (t) { 0 -> "Não mostrar"; -1 -> "Sempre"; else -> "$t segundos" }
+
     private fun menuAjustes(foco: Int = 0) {
         val aj = app.ajustes
         abrirMenu(
@@ -530,6 +573,11 @@ class MainActivity : Activity(), Reprodutor.Tela {
                 Opcao("Canais do simplificado", if (aj.soFavoritos) "Só favoritos" else "Todos", "Favorite no modo completo para montar uma lista curta") {
                     aj.soFavoritos = !aj.soFavoritos
                     carregar(inicio = false)
+                    refazer(::menuAjustes)
+                },
+                Opcao("Informações do canal", nomeTempo(aj.tempoInfo), "Tempo do rodapé com resolução e velocidade") {
+                    val t = listOf(3, 5, 10, 20, -1, 0)
+                    aj.tempoInfo = t[(t.indexOf(aj.tempoInfo) + 1) % t.size]
                     refazer(::menuAjustes)
                 },
                 Opcao("Qualidade do vídeo", nomeQualidade(), "Vale para canais com mais de uma qualidade") {
@@ -623,7 +671,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
             when {
                 v == null -> if (avisar) recado("Você já tem a versão mais nova.")
                 // No simplificado o aviso fica só dentro do menu, para não atrapalhar
-                avisar || (!simples() && pilha.isEmpty()) -> abrirMenu("Versão ${v.nome} disponível", listOf(
+                // Sem lista cadastrada não há como chegar ao menu, então avisa já na primeira tela
+                avisar || (!simples() && pilha.isEmpty()) || (fonte == null && pilha.lastOrNull() is Formulario) -> abrirMenu("Versão ${v.nome} disponível", listOf(
                     Opcao("Atualizar agora", detalhe = v.novidades) { atualizarApp(v) },
                     Opcao("Depois") { fecharTopo() },
                 ))
@@ -638,7 +687,10 @@ class MainActivity : Activity(), Reprodutor.Tela {
         }
         fecharTudo()
         aviso("Baixando a versão ${v.nome}…")
-        fundo({ Atualizador.instalar(this, Atualizador.baixar(this, v)) }, { aviso(null); recado(it) }) { aviso(null) }
+        fundo({ Atualizador.instalar(this, Atualizador.baixar(this, v)) }, { aviso(null); recado(it); if (fonte == null) carregar(inicio = true) }) {
+            aviso(null)
+            if (fonte == null) carregar(inicio = true)
+        }
     }
 
     // ------------------------------------------------------------ avisos do reprodutor
@@ -648,7 +700,11 @@ class MainActivity : Activity(), Reprodutor.Tela {
         avisoView.visibility = if (texto == null) View.GONE else View.VISIBLE
     }
 
-    override fun qualidade(texto: String) = faixa.qualidade(texto)
+    override fun qualidade(texto: String) {
+        faixa.qualidade(texto)
+        // Canal que demora a abrir: o tempo só começa a contar quando a imagem chega
+        if (texto.isNotEmpty() && faixa.visibility == View.VISIBLE) contarInfo()
+    }
     override fun proporcao(largura: Int, altura: Int, pixel: Float) = quadro.setAspectRatio(largura * pixel / altura)
     override fun legenda(c: CueGroup) = legendas.setCues(c.cues)
     override fun tocando(sim: Boolean) = Unit

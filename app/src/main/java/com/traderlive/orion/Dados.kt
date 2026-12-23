@@ -208,6 +208,11 @@ class Ajustes(ctx: Context) {
         get() = p.getInt("qualidade", 0)
         set(v) = p.edit().putInt("qualidade", v).apply()
 
+    /** Segundos que as informações do canal ficam na tela. 0 = nunca, -1 = sempre. */
+    var tempoInfo: Int
+        get() = p.getInt("tempoInfo", 5)
+        set(v) = p.edit().putInt("tempoInfo", v).apply()
+
     var fonte: Long
         get() = p.getLong("fonte", 0)
         set(v) = p.edit().putLong("fonte", v).apply()
