@@ -102,6 +102,9 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         })
     }
 
+    /** Falso depois de duas tentativas sem conseguir abrir o canal. */
+    val comSinal get() = falhas < 2
+
     fun bytesRecebidos() = recebidos.get()
 
     /** Ex.: "1920 × 1080  ·  H.265  ·  50 fps". Vazio enquanto o vídeo não abriu. */

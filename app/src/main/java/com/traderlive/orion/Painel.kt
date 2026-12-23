@@ -23,9 +23,13 @@ class Painel(ctx: Context, private val banco: Banco, base: String, private val i
     /** Já pediu um código alguma vez, então vale a pena consultar. */
     val ativo get() = disponivel && p.contains("id")
 
+    /** "1Nome" se o canal está tocando, "0Nome" se está sem sinal. O painel mostra isso ao lado da TV. */
+    @Volatile var canal = ""
+
     private fun cab() = mapOf(
         "Authorization" to "Bearer ${p.getString("id", "")}.${p.getString("segredo", "")}",
         "X-App" to BuildConfig.VERSION_NAME,
+        "X-Canal" to Rede.enc(canal).replace("+", "%20"),
         "X-Estado" to Rede.enc(p.getString("estado", "").orEmpty()).replace("+", "%20"),
     )
 
@@ -67,8 +71,14 @@ class Painel(ctx: Context, private val banco: Banco, base: String, private val i
     fun sincronizar(): Long? {
         val j = consultar()
         guardarNome(j)
-        val f = j.optJSONObject("fonte") ?: return null
         val versao = j.getString("versao")
+        val f = j.optJSONObject("fonte")
+        if (f == null) {
+            // Voltou para a lista que já estava aqui: confirma no painel
+            if (versao.isNotEmpty() && versao == p.getString("versao", "") && p.getString("estado", "") != "$versao|ok")
+                p.edit().putString("estado", "$versao|ok").remove("falhou").apply()
+            return null
+        }
         // Lista com erro: tenta de novo de hora em hora, sem insistir a cada consulta
         if (versao == p.getString("falhou", "") && System.currentTimeMillis() - p.getLong("falhouEm", 0) < 3_600_000L) return null
         val antiga = banco.fonte(p.getLong("fonte", 0))
@@ -137,7 +147,7 @@ class Parear(private val m: MainActivity) : FrameLayout(m) {
         passos.text = "Ligado ao painel. Buscando a lista…"
         // Se vier lista nova, o app fecha esta janela e abre o canal
         m.sincronizarPainel { e ->
-            passos.text = e ?: "Ligado ao painel.\nPara trocar a lista, escolha outra no painel. Ela chega em até 5 minutos."
+            passos.text = e ?: "Ligado ao painel.\nPara trocar a lista, escolha outra no painel. Ela chega em até 1 minuto."
         }
     }
 

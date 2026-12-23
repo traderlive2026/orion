@@ -113,7 +113,7 @@ async function painel(req, env, c, m) {
       // A senha da lista nunca volta para a tela
       listas.push({ id: x.id, nome: x.nome, tipo: x.tipo, mudou: x.mudou, temArquivo: !!x.temArquivo, url: x.tipo === 0 ? "" : d.url, usuario: d.usuario, mac: d.mac });
     }
-    const aparelhos = (await bd.prepare("SELECT id,nome,modelo,lista,visto,app,estado FROM aparelho WHERE codigo IS NULL ORDER BY nome").all()).results;
+    const aparelhos = (await bd.prepare("SELECT a.id,a.nome,a.modelo,a.lista,a.visto,a.app,a.estado,s.canal,s.sinal FROM aparelho a LEFT JOIN situacao s ON s.id=a.id WHERE a.codigo IS NULL ORDER BY a.nome").all()).results;
     return json({ listas, aparelhos, agora: Date.now() });
   }
 
@@ -136,7 +136,17 @@ async function painel(req, env, c, m) {
       .bind(nome, Number(b.lista) || null, Number(b.lista) || null, r[1]).run();
     return json({ ok: true });
   }
-  if (r && m === "DELETE") { await bd.prepare("DELETE FROM aparelho WHERE id=?").bind(r[1]).run(); return json({ ok: true }); }
+  if (r && m === "DELETE") {
+    await bd.batch([bd.prepare("DELETE FROM aparelho WHERE id=?").bind(r[1]), bd.prepare("DELETE FROM situacao WHERE id=?").bind(r[1])]);
+    return json({ ok: true });
+  }
+
+  r = /^\/api\/lista\/(\d+)\/todas$/.exec(c);
+  if (r && m === "POST") {
+    if (!(await bd.prepare("SELECT id FROM lista WHERE id=?").bind(Number(r[1])).first())) return erro("Lista não encontrada.", 404);
+    await bd.prepare("UPDATE aparelho SET estado=CASE WHEN lista IS ? THEN estado ELSE NULL END, lista=? WHERE codigo IS NULL").bind(Number(r[1]), Number(r[1])).run();
+    return json({ ok: true });
+  }
 
   r = /^\/api\/lista(?:\/(\d+))?$/.exec(c);
   if (r && (m === "POST" || m === "PUT")) {
@@ -215,6 +225,12 @@ async function tv(req, env, url) {
     try { const [v, t] = decodeURIComponent(req.headers.get("x-estado") || "").split("|"); if (versao && v === versao) estado = (t || "").slice(0, 200) || null; } catch {}
     await bd.prepare("UPDATE aparelho SET visto=?, app=?, estado=COALESCE(?,estado) WHERE id=?")
       .bind(agora, (req.headers.get("x-app") || "").slice(0, 20), estado, ap.id).run();
+    const situ = req.headers.get("x-canal");
+    if (situ !== null) {
+      let canal = "", sinal = 1;
+      try { const t = decodeURIComponent(situ); sinal = t[0] === "0" ? 0 : 1; canal = t.slice(1, 81); } catch {}
+      await bd.prepare("INSERT INTO situacao(id,canal,sinal) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET canal=excluded.canal, sinal=excluded.sinal").bind(ap.id, canal, sinal).run();
+    }
     const r = { ligado: true, nome: ap.nome, versao };
     if (l && url.searchParams.get("v") !== versao) {
       const d = await abrir(env, l.dados);

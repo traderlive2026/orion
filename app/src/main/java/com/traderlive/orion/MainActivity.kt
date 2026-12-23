@@ -74,18 +74,19 @@ class MainActivity : Activity(), Reprodutor.Tela {
         mao.postDelayed(verPainel, 1_500)
     }
 
-    /** Busca no painel uma lista nova, ao abrir e a cada 5 minutos. */
+    /** Busca no painel uma lista nova, ao abrir e a cada minuto. */
     private val verPainel = object : Runnable {
         override fun run() {
             mao.removeCallbacks(this)
             if (!app.painel.ativo) return
             sincronizarPainel()
-            mao.postDelayed(this, 5 * 60_000L)
+            mao.postDelayed(this, 60_000L)
         }
     }
 
     fun sincronizarPainel(fim: (String?) -> Unit = {}) {
         if (parado) return
+        app.painel.canal = rep.atual?.let { (if (rep.comSinal) "1" else "0") + (if (it.adulto) "Canal adulto" else it.nome) }.orEmpty()
         fundo({ app.painel.sincronizar() }, fim) { id ->
             if (id != null) {
                 app.ajustes.fonte = id

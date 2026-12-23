@@ -63,6 +63,15 @@ class PainelTest {
         assertEquals("Segundo", app.banco.itens(id, CANAL).single().nome)
         assertEquals("Não consegui conectar ao servidor.", estado().getString("estado"))
 
+        // Voltar para uma lista que já funcionava limpa o erro no painel
+        api("PUT", "/api/lista/$lista", m3u("Terceiro"))
+        p.canal = "1Canal é bom"
+        assertEquals(id, p.sincronizar())
+        assertEquals("Canal é bom", estado().getString("canal"))
+        p.canal = "0Canal é bom"
+        p.sincronizar()
+        assertEquals(0, estado().getInt("sinal"))
+
         api("DELETE", "/api/aparelho/" + estado().getString("id"))
         assertThrows(AcessoNegado::class.java) { p.ligado() }
     }

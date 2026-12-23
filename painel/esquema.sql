@@ -6,5 +6,6 @@ CREATE TABLE IF NOT EXISTS aparelho (
   id TEXT PRIMARY KEY, segredo TEXT NOT NULL, nome TEXT, modelo TEXT, codigo TEXT UNIQUE, expira INTEGER,
   lista INTEGER, visto INTEGER, app TEXT, estado TEXT
 );
+CREATE TABLE IF NOT EXISTS situacao (id TEXT PRIMARY KEY, canal TEXT, sinal INTEGER);
 CREATE TABLE IF NOT EXISTS tentativa (quem TEXT NOT NULL, quando INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS tentativa_quem ON tentativa(quem, quando);
