@@ -107,10 +107,20 @@ class TelasTest {
         assertEquals("480 kb/s", Reprodutor.velocidade(480_000))
         assertEquals("H.265", Reprodutor.nomeCodec("video/hevc"))
         abrir()
-        val f = Faixa(a).apply { mostrar("003", Item(chave = "n", nome = "Canal Natureza", url = "")); margem(0, 1920); detalhe("3840 × 2160  ·  H.265  ·  50 fps  ·  18,4 Mb/s") }
-        (a.window.decorView as ViewGroup).apply { removeAllViews(); addView(f, android.widget.FrameLayout.LayoutParams(-1, 284, android.view.Gravity.BOTTOM)) }
+        val f = Faixa(a).apply { mostrar("003", Item(chave = "n", nome = "Canal Natureza", url = "")); margem(0, 1920); detalhe("3840 × 2160  ·  H.265  ·  50 fps"); medida(18_400_000, 14_000) }
+        (a.window.decorView as ViewGroup).apply { removeAllViews(); addView(f, android.widget.FrameLayout.LayoutParams(-1, 456, android.view.Gravity.BOTTOM)) }
         esperar()
         foto("10-rodape")
+        // Pior caso: imagem clara atrás e nomes compridos
+        val canais = (1..40).map { Item(chave = "l$it", nome = "TV Comunitária da Cidade $it HD Alternativo", url = "") }
+        val l = ListaSimples(a) {}
+        f.mostrar("039", canais[38]); f.margem(ListaSimples.EMBAIXO * 2, 1920); f.medida(5_800_000, 9_000)
+        (a.window.decorView as ViewGroup).apply {
+            setBackgroundColor(0xFFC8D4DC.toInt())
+            addView(l.sombra, 0, android.widget.FrameLayout.LayoutParams(ListaSimples.SOMBRA * 2, -1)); addView(l, android.widget.FrameLayout.LayoutParams((ListaSimples.LARGURA + ListaSimples.BORDA) * 2, -1)); l.mostrar(canais, 38)
+        }
+        esperar(800)
+        foto("10-claro")
     }
 
     @Test fun primeiraVez() {

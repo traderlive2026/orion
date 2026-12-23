@@ -234,17 +234,18 @@ class MainActivity : Activity(), Reprodutor.Tela {
         val margem = dp(ListaSimples.BORDA)
         val larg = resources.displayMetrics.widthPixels
         faixa = Faixa(this)
-        raiz.addView(faixa, FrameLayout.LayoutParams(MATCH_PARENT, dp(142), Gravity.BOTTOM))
+        lista = ListaSimples(this) { irPara(it) }
+        raiz.addView(lista.sombra, FrameLayout.LayoutParams(minOf(dp(ListaSimples.SOMBRA), larg), MATCH_PARENT, Gravity.START))
+        raiz.addView(faixa, FrameLayout.LayoutParams(MATCH_PARENT, dp(228), Gravity.BOTTOM))
 
         barra = texto(tam = 18f, forte = true).apply {
             background = caixa(Cor.JANELA, dp(12).toFloat())
             setPadding(dp(20), dp(12), dp(20), dp(12))
             visibility = View.GONE
         }
-        raiz.addView(barra, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(136) })
+        raiz.addView(barra, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(232) })
 
-        lista = ListaSimples(this) { irPara(it) }
-        raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(ListaSimples.LARGURA), larg - 2 * margem), MATCH_PARENT, Gravity.START).apply { setMargins(margem, margem, 0, margem) })
+        raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(ListaSimples.LARGURA + ListaSimples.BORDA), larg), MATCH_PARENT, Gravity.START))
         arrumarFaixa()
 
         pontos = Pontinhos(this).apply { visibility = View.GONE }
@@ -493,16 +494,16 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private val sumirInfo = Runnable { faixa.visibility = View.GONE; mao.removeCallbacks(medir) }
 
-    // Velocidade: média dos últimos 4 segundos, porque o vídeo chega em blocos. Só mede com o rodapé visível
+    // Velocidade: média dos últimos 8 segundos, porque o vídeo chega em blocos. Só mede com o rodapé visível
     private val amostras = ArrayDeque<Pair<Long, Long>>()
     private val medir = object : Runnable {
         override fun run() {
             amostras.addLast(SystemClock.elapsedRealtime() to rep.bytesRecebidos())
-            while (amostras.size > 5) amostras.removeFirst()
+            while (amostras.size > 9) amostras.removeFirst()
             val (t0, b0) = amostras.first()
             val (t1, b1) = amostras.last()
-            val vel = if (t1 - t0 >= 900) Reprodutor.velocidade((b1 - b0) * 8000 / (t1 - t0)) else null
-            faixa.detalhe(if (!rep.comSinal) "Sem sinal, tentando de novo" else listOf(rep.detalhes(), vel.orEmpty()).filter { it.isNotEmpty() }.joinToString("  ·  ").ifEmpty { "Carregando…" })
+            faixa.medida(if (t1 - t0 >= 900) (b1 - b0) * 8000 / (t1 - t0) else null, rep.player.totalBufferedDuration)
+            faixa.detalhe(if (!rep.comSinal) "Sem sinal, tentando de novo" else rep.detalhes().ifEmpty { "Carregando…" })
             mao.postDelayed(this, 1_000)
         }
     }
@@ -539,7 +540,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     /** O rodapé fica sempre no meio da tela, com ou sem a lista. */
     private fun arrumarFaixa() = faixa.margem(
-        if (lista.visibility == View.VISIBLE) dp(ListaSimples.BORDA) + lista.layoutParams.width else 0,
+        if (lista.visibility == View.VISIBLE) dp(ListaSimples.EMBAIXO) else 0,
         raiz.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels)
 
     private fun mostrarFaixa() {
