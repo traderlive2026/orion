@@ -71,6 +71,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     private var naReserva = false
     private var retomarEm = 0L
     private var abriu = false
+    private var liberado = false
 
     /** Quantas vezes o canal atual parou para carregar, e desde quando ele está aberto. */
     var travadas = 0
@@ -95,7 +96,8 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
                 when (s) {
                     Player.STATE_READY -> { mao.removeCallbacks(vigia); falhas = 0; tela.aviso(null); lembrar(); abriu = true }
                     Player.STATE_BUFFERING -> {
-                        if (abriu) { travadas++; folga.travou(); transmissao?.let { instaveis += servidor(it.url) } }
+                        // Com vídeo guardado, a pausa é do decodificador e passa sozinha: guardar mais não ajudaria
+                        if (abriu && player.totalBufferedDuration < 1_000) { travadas++; folga.travou(); transmissao?.let { instaveis += servidor(it.url) } }
                         vigiar()
                     }
                     Player.STATE_ENDED -> if (aoVivo()) falhou(null) else tela.tocando(false)
@@ -136,6 +138,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
 
     /** [espera] evita abrir todos os canais do caminho quando a pessoa segura a seta. */
     fun tocar(i: Item, espera: Long = 0) {
+        if (liberado) return
         atual = i
         falhas = 0
         comoHls = false
@@ -156,6 +159,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
 
     private fun buscar(n: Int) {
         val i = atual ?: return
+        if (liberado) return
         fundo.execute {
             val r = runCatching { catalogo.transmissao(i) }
             mao.post {
@@ -213,6 +217,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     }
 
     private fun falhou(e: PlaybackException?) {
+        if (liberado) return
         mao.removeCallbacks(vigia)
         when (e?.errorCode) {
             PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> { player.seekToDefaultPosition(); player.prepare(); return }
@@ -252,13 +257,21 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         pedido++
         mao.removeCallbacksAndMessages(null)
         player.stop()
+        mao.removeCallbacksAndMessages(null)
     }
 
-    fun retomar() { atual?.let { if (aoVivo()) tocar(it) else { player.prepare(); player.play() } } }
+    fun retomar() { if (liberado) return; atual?.let { if (aoVivo()) tocar(it) else { player.prepare(); player.play() } } }
 
     fun esquecer() { parar(); atual = null }
 
-    fun liberar() { parar(); fundo.shutdown(); player.release() }
+    fun liberar() {
+        if (liberado) return
+        liberado = true
+        parar()
+        fundo.shutdown()
+        player.release()
+        mao.removeCallbacksAndMessages(null)
+    }
 
     fun aplicarQualidade() {
         val q = ajustes.qualidade

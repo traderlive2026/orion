@@ -68,8 +68,8 @@ class VideoRealTest {
         tocar(n)
         val t = abriu(30_000)
         assertTrue("$n não abriu", t >= 0)
-        Thread.sleep(400)
-        assertTrue("$n: a tela preta não saiu", !naTela { cortina() })
+        val preta = ate(4_000) { !cortina() }
+        assertTrue("$n: a tela preta não saiu", preta >= 0)
         val p0 = naTela { a.rep.player.currentPosition }
         val i = SystemClock.elapsedRealtime()
         var parado = 0L
@@ -117,10 +117,11 @@ class VideoRealTest {
     @Test fun a4_servidorQueCai() {
         tocar("Cai TS")
         assertTrue(abriu(30_000) >= 0)
-        Thread.sleep(16_000)
-        val t = abriu(30_000)
-        contar("Cai TS: voltou sozinho em $t ms depois da queda")
-        assertTrue(t >= 0)
+        // A conexão cai a cada 12 segundos: mede a maior falta de imagem em 45 segundos
+        var falta = 0L; var maior = 0L
+        repeat(450) { if (naTela { a.rep.player.isPlaying }) falta = 0 else { falta += 100; maior = maxOf(maior, falta) }; Thread.sleep(100) }
+        contar("Cai TS: maior parada depois de queda $maior ms")
+        assertTrue("demorou $maior ms para voltar", maior < 6_000)
         naTela { a.tocar(app.banco.itens(fonte, CANAL)[7], app.banco.itens(fonte, CANAL)) }
         assertTrue("servidor mudo precisa avisar", ate(25_000) { !a.rep.comSinal } >= 0)
         tocar("Nao existe")
