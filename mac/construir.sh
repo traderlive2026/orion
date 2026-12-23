@@ -3,8 +3,10 @@
 set -e; cd "$(dirname "$0")"; S=${1:-saida}; mkdir -p "$S" .vlc
 VERSAO=$(sed -n 1p versao.txt); CODIGO=$(sed -n 2p versao.txt); PAINEL=$(cat ../painel/endereco.txt 2>/dev/null || true)
 if [ ! -d .vlc/VLCKit.framework ]; then
-  curl -fsSL https://download.videolan.org/pub/cocoapods/prod/ | grep -oE 'VLCKit-3[^"<>]*\.tar\.xz' | sort -uV > .vlc/lista.txt; A=$(tail -1 .vlc/lista.txt); echo "VLC: $A"
-  curl -fsSL "https://download.videolan.org/pub/cocoapods/prod/$A" -o .vlc/v.txz; tar xJf .vlc/v.txz -C .vlc
+  U=https://download.videolan.org/pub/cocoapods/prod
+  curl -fsSL $U/ | grep -oE 'href="VLCKit-3[^"]*\.tar\.xz"' | cut -d'"' -f2 | sort -uV > .vlc/lista.txt; cat .vlc/lista.txt
+  # O espelho às vezes não tem o arquivo mais novo: tenta do mais novo para o mais antigo
+  for A in $(tail -6 .vlc/lista.txt | sed '1!G;h;$!d'); do echo "VLC: $A"; curl -fsSL --retry 3 --retry-all-errors "$U/$A" -o .vlc/v.txz && tar xJf .vlc/v.txz -C .vlc && break; done
   F=$(find .vlc -type d -name VLCKit.framework -not -path '*dSYM*' | head -1); [ "$F" = .vlc/VLCKit.framework ] || cp -R "$F" .vlc/VLCKit.framework
 fi
 APP="$S/Orion.app"; rm -rf "$APP"; mkdir -p "$APP/Contents/"{MacOS,Resources,Frameworks}
