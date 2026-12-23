@@ -1,7 +1,7 @@
 {
-  "codigo": 11,
-  "nome": "1.8.2",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/bf58ae044c71229be30c2cc113c918136e20f3b8/dist/Orion.apk",
-  "sha256": "7c868a51e01fb01cc8ac50cf7204a4e5e4bcb57e9f8425e9533a9244934e7ec5",
-  "novidades": "Rodapé novo, mais leve e no meio da tela. Lista de canais mais estreita e solta das bordas."
+  "codigo": 12,
+  "nome": "1.8.3",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/cd4f9f877dfdb6e58057b8766fa914fb56678c86/dist/Orion.apk",
+  "sha256": "dbe2caf0211ba8f07e47748f9b22a0f5b47c0f36866fa8ee606ce2baa42adc3c",
+  "novidades": "Canais adultos escondidos de fábrica e protegidos por senha. Dá para exibir pelo menu."
 }
