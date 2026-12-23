@@ -92,27 +92,90 @@ class MainActivity : Activity(), Reprodutor.Tela {
         Thread { runCatching { if (apk.exists()) Atualizador.instalar(ctx, apk, v.codigo) } }.start()
     }
 
-    /** Busca no painel uma lista nova, ao abrir e a cada minuto. */
+    /** Conversa com o painel ao abrir e a cada 30 segundos: se apresenta, recebe listas, ajustes e ordens. */
     private val verPainel = object : Runnable {
         override fun run() {
             mao.removeCallbacks(this)
-            if (!app.painel.ativo) return
+            if (!app.painel.disponivel || parado) return
             sincronizarPainel()
-            mao.postDelayed(this, 60_000L)
+            mao.postDelayed(this, 30_000L)
         }
     }
 
+    private var sincronizando = false
+
     fun sincronizarPainel(fim: (String?) -> Unit = {}) {
-        if (parado) return
-        app.painel.canal = rep.atual?.let { (if (rep.comSinal) "1" else "0") + (if (it.adulto) "Canal adulto" else it.nome) }.orEmpty()
-        fundo({ app.painel.sincronizar() }, fim) { id ->
-            if (id != null) {
-                app.ajustes.fonte = id
+        if (parado || sincronizando) return
+        sincronizando = true
+        contarAoPainel()
+        fundo({ app.painel.sincronizar() }, { sincronizando = false; fim(it) }) { n ->
+            sincronizando = false
+            n.ajustes?.let(::aplicarAjustes)
+            if (n.fonte != null) {
+                app.ajustes.fonte = n.fonte
                 // Se a lista que está tocando só mudou, não interrompe o canal
-                if (rep.atual?.fonte == id) carregar(inicio = false) else usarFonte(id)
+                if (rep.atual?.fonte == n.fonte) carregar(inicio = false) else usarFonte(n.fonte)
             }
+            n.ordem?.let(::cumprir)
             fim(null)
         }
+    }
+
+    private fun contarAoPainel() {
+        val aj = app.ajustes
+        val pn = app.painel
+        pn.canal = rep.atual?.let { (if (rep.comSinal) "1" else "0") + (if (it.adulto) "Canal adulto" else it.nome) }.orEmpty()
+        val d = resources.displayMetrics
+        pn.info = org.json.JSONObject()
+            .put("nome", Painel.nomeAparelho(this)).put("android", android.os.Build.VERSION.RELEASE)
+            .put("tela", "${maxOf(d.widthPixels, d.heightPixels)} × ${minOf(d.widthPixels, d.heightPixels)}")
+            .put("lista", fonte?.nome.orEmpty()).put("modo", aj.simplificado).put("sf", aj.soFavoritos)
+            .put("tempo", aj.tempoInfo).put("qual", aj.qualidade)
+            .put("auto", aj.atualizarSozinho && Atualizador.podeSozinho(this))
+    }
+
+    private fun aplicarAjustes(j: org.json.JSONObject) {
+        val aj = app.ajustes
+        aj.simplificado = j.getBoolean("simplificado")
+        aj.soFavoritos = j.getBoolean("soFavoritos")
+        aj.tempoInfo = j.getInt("tempoInfo")
+        aj.qualidade = j.getInt("qualidade")
+        rep.aplicarQualidade()
+        if (fonte != null) { fecharTudo(); carregar(inicio = false) }
+    }
+
+    /** Ordem vinda do painel. A resposta volta para lá na consulta seguinte. */
+    private fun cumprir(o: org.json.JSONObject) {
+        fun responder(t: String) { app.painel.resposta = t; mao.postDelayed({ sincronizarPainel() }, 1_000) }
+        when (o.getString("tipo")) {
+            "canal" -> {
+                val i = procurarCanal(o.getString("valor"))
+                if (i < 0) responder("Não achei o canal ${o.getString("valor")}") else { fecharTudo(); irPara(i); responder("Mudou para ${fila[i].nome}") }
+            }
+            "recarregar" -> {
+                val f = fonte ?: return responder("Esta TV está sem lista")
+                fundo({ app.catalogo.atualizar(f) }, { responder(it) }) { n -> responder("$n itens recarregados"); carregar(inicio = false) }
+            }
+            "atualizar" -> fundo({ Atualizador.procurar() }, { responder("Não consegui procurar a versão nova") }) { v ->
+                when {
+                    v == null -> responder("Já está na versão mais nova")
+                    Atualizador.podeSozinho(this) -> fundo({ Atualizador.baixar(this, v) }, { responder(it) }) {
+                        pronta = v to it
+                        responder("Versão ${v.nome} baixada. Instala quando saírem do app")
+                    }
+                    !Atualizador.podeInstalar(this) -> responder("Alguém precisa atualizar pelo menu da TV: falta a permissão de instalar")
+                    else -> { responder("Versão ${v.nome}: esperando confirmarem na TV"); atualizarApp(v) }
+                }
+            }
+        }
+    }
+
+    private fun procurarCanal(t: String): Int {
+        t.toIntOrNull()?.let { n -> return if (simples()) (n - 1).takeIf { it in fila.indices } ?: -1 else fila.indexOfFirst { it.num == n } }
+        fun limpo(x: String) = java.text.Normalizer.normalize(x, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
+        val q = limpo(t)
+        val exato = fila.indexOfFirst { limpo(it.nome) == q }
+        return if (exato >= 0) exato else fila.indexOfFirst { q in limpo(it.nome) }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -372,9 +435,11 @@ class MainActivity : Activity(), Reprodutor.Tela {
         val desceu = e.action == KeyEvent.ACTION_DOWN
         if (ok(k)) {
             if (desceu && e.repeatCount == 0) comecarSegurar(if (simples()) SEGURAR_MENU else SEGURAR_OPCOES)
-            if (!desceu && pararSegurar() && !simples()) okCurto()
+            if (!desceu && pararSegurar()) { if (simples()) okSimples() else okCurto() }
             return true
         }
+        if (simples() && k == KeyEvent.KEYCODE_DPAD_RIGHT) { if (desceu && e.repeatCount == 0) direitaSimples(); return true }
+        if (simples() && desceu && pontosProntos) soltarPontos()
         if (desceu) when (k) {
             KeyEvent.KEYCODE_DPAD_UP -> if (podeAndar()) andar(-1) else if (!simples()) menuCanal()
             KeyEvent.KEYCODE_DPAD_DOWN -> if (podeAndar()) andar(1) else if (!simples()) abrirNavegador()
@@ -383,7 +448,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> if (podeAndar() && e.repeatCount == 0) digito(k - KeyEvent.KEYCODE_0)
             else -> if (!simples()) return teclaCompleto(e) || super.dispatchKeyEvent(e)
         } else if (k == KeyEvent.KEYCODE_BACK && !simples()) voltar()
-        // No simplificado, laterais, voltar, pausa e o resto não fazem nada
+        // No simplificado, esquerda, voltar, pausa e o resto não fazem nada
         return true
     }
 
@@ -400,6 +465,36 @@ class MainActivity : Activity(), Reprodutor.Tela {
             else -> return false
         }
         return true
+    }
+
+    // Modo simples: OK mostra a lista; direita duas vezes leva aos 3 pontinhos, e aí o OK abre o menu
+    private var ultimaDireita = 0L
+    private var pontosProntos = false
+    private val largarPontos = Runnable { soltarPontos() }
+
+    private fun okSimples() {
+        if (pontosProntos) { soltarPontos(); menuPontos(); return }
+        if (lista.visibility == View.VISIBLE) { mao.removeCallbacks(sumirLista); sumirLista.run() } else mostrarLista()
+    }
+
+    private fun direitaSimples() {
+        val agora = SystemClock.uptimeMillis()
+        val segunda = agora - ultimaDireita < 1_500
+        ultimaDireita = if (segunda) 0 else agora
+        if (!segunda || pontosProntos) return
+        pontosProntos = true
+        pontos.marcado = true
+        pontos.visibility = View.VISIBLE
+        mao.removeCallbacks(sumirLista)
+        mao.postDelayed(largarPontos, 5_000)
+    }
+
+    private fun soltarPontos() {
+        mao.removeCallbacks(largarPontos)
+        pontosProntos = false
+        pontos.marcado = false
+        mao.removeCallbacks(sumirLista)
+        mao.postDelayed(sumirLista, 1_500)
     }
 
     private fun okCurto() { if (rep.atual != null && !rep.aoVivo()) pausar() else abrirNavegador() }

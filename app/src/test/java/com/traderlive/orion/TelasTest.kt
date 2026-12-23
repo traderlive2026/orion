@@ -27,6 +27,9 @@ class TelasTest {
     private val app get() = RuntimeEnvironment.getApplication() as App
     private lateinit var a: MainActivity
 
+    /** Testes nunca falam com o painel de verdade. */
+    @org.junit.Before fun isolar() { app.enderecoPainel = "" }
+
     private fun esperar(ms: Long = 0) {
         repeat(6) { Thread.sleep(40); shadowOf(Looper.getMainLooper()).idle() }
         if (ms > 0) shadowOf(Looper.getMainLooper()).idleFor(ms, TimeUnit.MILLISECONDS)
@@ -156,6 +159,33 @@ class TelasTest {
             assertEquals("c5", a.rep.atual?.chave)
             assertTrue(achar(MenuView::class.java) == null && achar(Navegador::class.java) == null && !a.isFinishing)
         }
+        // OK mostra e esconde a lista
+        esperar(20_000)
+        val ls = achar(ListaSimples::class.java)!!
+        assertEquals(View.GONE, ls.visibility)
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals("OK traz a lista", View.VISIBLE, ls.visibility)
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(View.GONE, ls.visibility)
+
+        // Direita duas vezes leva aos pontinhos; outra tecla desiste; OK abre
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        esperar(2_000)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue("duas vezes devagar não vale", !achar(Pontinhos::class.java)!!.marcado)
+        esperar(2_000)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue(achar(Pontinhos::class.java)!!.marcado)
+        foto("11-pontinhos")
+        tecla(KeyEvent.KEYCODE_DPAD_LEFT)
+        assertTrue(!achar(Pontinhos::class.java)!!.marcado && achar(MenuView::class.java) == null)
+        esperar(2_000)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertTrue("OK nos pontinhos abre o menu", achar(MenuView::class.java) != null)
+        tecla(KeyEvent.KEYCODE_BACK)
+        assertTrue(achar(MenuView::class.java) == null)
+
         tecla(KeyEvent.KEYCODE_DPAD_CENTER, 3_000)
         assertTrue("3 segundos não abrem o menu", achar(MenuView::class.java) == null)
 

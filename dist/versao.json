@@ -1,7 +1,7 @@
 {
-  "codigo": 5,
-  "nome": "1.4.0",
+  "codigo": 6,
+  "nome": "1.5.0",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "ab137ee51a2d7ba2fdc664df55ba0ebb1718436ded53bad4759f773ea92ec860",
-  "novidades": "Atualização automática no Android 12 ou mais novo"
+  "sha256": "ed66396b1e0589b58d670ef43bca947c5491bdd0e1609b827692fb9463afa08b",
+  "novidades": "A TV aparece sozinha no painel. No modo simples, OK mostra a lista"
 }

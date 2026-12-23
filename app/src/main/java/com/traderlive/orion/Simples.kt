@@ -55,10 +55,14 @@ class ListaSimples(c: Context, private val escolher: (Int) -> Unit) : LinearLayo
     }
 }
 
-/** Os 3 pontinhos. Só abrem segurando por 5 segundos; o anel mostra o progresso. */
+/** Os 3 pontinhos. Abrem com direita duas vezes e OK, ou segurando por 5 segundos (o anel mostra o progresso). */
 class Pontinhos(c: Context) : View(c) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     var progresso = 0f
+        set(v) { field = v; invalidate() }
+
+    /** Selecionado pelo controle remoto: o próximo OK abre o menu. */
+    var marcado = false
         set(v) { field = v; invalidate() }
 
     init { contentDescription = "Menu. Segure por 5 segundos" }
@@ -66,9 +70,10 @@ class Pontinhos(c: Context) : View(c) {
     override fun onDraw(g: Canvas) {
         val m = width / 2f
         p.style = Paint.Style.FILL
-        p.color = Cor.JANELA
+        p.color = if (marcado) Color.WHITE else Cor.JANELA
         g.drawCircle(m, m, m, p)
-        p.color = if (progresso > 0) Color.WHITE else Cor.SUAVE
+        if (marcado) { p.color = Cor.AZUL; g.drawCircle(m, m, m - dp(3), p) }
+        p.color = if (progresso > 0 || marcado) Color.WHITE else Cor.SUAVE
         for (k in -1..1) g.drawCircle(m, m + k * dp(8), dp(2.5f).toFloat(), p)
         if (progresso > 0) {
             p.style = Paint.Style.STROKE

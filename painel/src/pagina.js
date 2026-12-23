@@ -23,6 +23,10 @@ form{display:grid;gap:14px}.linha{display:flex;gap:10px;flex-wrap:wrap}
 .item small.ruim{color:#ffb3ae}.item select{width:auto;min-width:170px}
 .barra em{font-style:normal;font-weight:400;color:var(--sua);margin-left:8px}
 .luz{display:inline-block;width:10px;height:10px;border-radius:50%;background:#6b6b70;margin-right:8px}.luz.on{background:#28c840}.luz.mal{background:#ff5f57}
+.nova{border:1px solid var(--ouro);border-radius:10px;padding:14px;margin-bottom:12px;display:grid;gap:12px}
+fieldset{border:1px solid var(--lin);border-radius:8px;margin:0;padding:10px 12px}legend{color:var(--sua);font-size:14px;padding:0 6px}
+fieldset label{display:flex;align-items:center;gap:10px;color:var(--txt);font-size:16px;min-height:40px}fieldset input{width:20px;min-height:20px;height:20px}
+.duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}label .linha{flex-wrap:nowrap}label .linha button{white-space:nowrap}#fCtl{border-bottom:1px solid var(--lin);padding-bottom:18px;margin-bottom:6px}#fCtl b{font-size:19px}#fCtl>small{color:var(--sua)}
 .vazio{color:var(--sua);margin:6px 0}
 #aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#000d;border:1px solid var(--lin);border-radius:10px;padding:12px 20px;max-width:90vw}
 @media(max-width:560px){.item button{padding:9px 12px}.item select{flex:1 1 100%}#aviso{width:88vw}}
@@ -32,10 +36,22 @@ form{display:grid;gap:14px}.linha{display:flex;gap:10px;flex-wrap:wrap}
 <main id="login" hidden><section class="jan"><div class="barra"><i></i><i></i><i></i><span>Painel do Órion</span></div><div class="corpo">
 <form id="fLogin"><label>Senha do painel<input type="password" id="senha" autocomplete="current-password" required></label><button class="p">Entrar</button></form></div></section></main>
 <main id="tudo" hidden>
-<section class="jan"><div class="barra"><i></i><i></i><i></i><span>Aparelhos <em id="conta"></em></span><button id="bLigar">Ligar aparelho</button></div><div class="corpo">
+<section class="jan"><div class="barra"><i></i><i></i><i></i><span>Aparelhos <em id="conta"></em></span><button id="bLigar">Usar código</button></div><div class="corpo">
+<div id="novas"></div>
 <form id="fLigar" hidden><label>Código que aparece na TV<input id="codigo" maxlength="9" autocomplete="off" required></label>
 <label>Nome<input id="apNome" maxlength="40" placeholder="Ex.: TV da sala" required></label><label>Lista<select id="apLista"></select></label>
-<div class="linha"><button class="p">Ligar</button><button type="button" data-fecha="fLigar">Cancelar</button></div></form><div id="aps"></div></div></section>
+<div class="linha"><button class="p">Ligar</button><button type="button" data-fecha="fLigar">Cancelar</button></div></form>
+<form id="fCtl" hidden><b id="cTit"></b><small id="cInfo"></small>
+<label>Nome<input id="cNome" maxlength="40" required></label>
+<label>Lista principal<select id="cLista"></select></label>
+<fieldset><legend>Outras listas nesta TV</legend><div id="cExtras"></div></fieldset>
+<div class="duas"><label>Modo do app<select id="cModo"><option value="1">Simplificado</option><option value="0">Completo</option></select></label>
+<label>Canais do simplificado<select id="cFav"><option value="0">Todos</option><option value="1">Só favoritos</option></select></label>
+<label>Informações do canal<select id="cTempo"><option value="3">3 segundos</option><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="20">20 segundos</option><option value="-1">Sempre</option><option value="0">Não mostrar</option></select></label>
+<label>Qualidade do vídeo<select id="cQual"><option value="0">Automática</option><option value="1">Sempre a máxima</option><option value="1080">Até 1080p</option><option value="720">Até 720p</option></select></label></div>
+<div class="linha"><button class="p">Salvar</button><button type="button" data-fecha="fCtl">Fechar</button></div>
+<label>Colocar a TV no canal (número ou nome)<span class="linha"><input id="cCanal" placeholder="Ex.: 3 ou Cultura" autocomplete="off"><button type="button" id="cIr">Ir para o canal</button></span></label>
+<div class="linha"><button type="button" id="cApp">Atualizar o app</button><button type="button" id="cRec">Recarregar canais</button><button type="button" class="x" id="cRem">Remover TV</button></div></form><div id="aps"></div></div></section>
 <section class="jan"><div class="barra"><i></i><i></i><i></i><span>Minhas listas</span><button id="bLista">Nova lista</button></div><div class="corpo">
 <form id="fLista" hidden><label>Nome<input id="lNome" maxlength="40" placeholder="Ex.: Casa 1" required></label>
 <label>Tipo<select id="lTipo"><option value="1">Xtream Codes</option><option value="0">M3U / M3U8</option><option value="2">Portal / MAC</option></select></label>
@@ -57,15 +73,28 @@ const ligada=a=>a.visto&&D.agora-a.visto<18e4;
 function quando(a){const v=a.visto;if(!v)return"Ainda não abriu o app";const m=Math.round((D.agora-v)/6e4);return ligada(a)?"Ligada agora":m<60?"Visto há "+m+" min":m<1440?"Visto há "+Math.round(m/60)+" h":"Visto há "+Math.round(m/1440)+" dia(s)"}
 function opcoes(s,v){s.replaceChildren(el("option",{value:"",textContent:"Sem lista"}),...D.listas.map(l=>el("option",{value:l.id,textContent:l.nome})));s.value=v||""}
 async function carregar(){D=await api("GET","/api/tudo");$("login").hidden=true;$("tudo").hidden=false;desenhar()}
-function desenhar(){const n=D.aparelhos.filter(ligada).length;$("conta").textContent=D.aparelhos.length?n+" de "+D.aparelhos.length+(n===1?" ligada":" ligadas"):"";
+const novo=v=>{const n=x=>String(x).split(".").map(Number),a=n(v),b=n(D.ultima);for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return(a[i]||0)<(b[i]||0);return false};
+let ctl=null;
+function controlar(a){ctl=a.id;$("fCtl").hidden=false;$("cTit").textContent=a.nome;const i=a.info;
+$("cNome").value=a.nome;opcoes($("cLista"),a.lista);$("cModo").value=i.modo===false?"0":"1";$("cFav").value=i.sf?"1":"0";$("cTempo").value=String(i.tempo??5);$("cQual").value=String(i.qual??0);$("cCanal").value="";
+$("cExtras").replaceChildren(...(D.listas.length?D.listas.map(l=>el("label",{},el("input",{type:"checkbox",value:l.id,checked:a.extras.includes(l.id)}),l.nome)):[el("small",{textContent:"Cadastre outra lista primeiro."})]));
+resumo();$("fCtl").scrollIntoView({block:"nearest"})}
+function resumo(){const a=D.aparelhos.find(x=>x.id===ctl);if(!a||$("fCtl").hidden)return;const i=a.info;$("cInfo").textContent=[a.modelo,i.android&&"Android "+i.android,i.tela&&"Tela "+i.tela,a.canal&&"Canal: "+a.canal,i.auto?"Atualiza sozinha":"Atualização precisa de confirmação na TV",i.resp&&"Última resposta: "+i.resp].filter(Boolean).join(" · ")}
+const antiga=()=>{const a=D.aparelhos.find(x=>x.id===ctl);if(a&&!a.info.nome){aviso("Essa TV precisa do Órion 1.5 para isso. Atualize pelo menu dela.");return true}};
+const mandar=(tipo,valor,msg)=>faz(async()=>{if(antiga())return;await api("POST","/api/aparelho/"+ctl+"/ordem",{tipo,valor:valor?.()});aviso(msg)});
+function desenharNovas(){const at=document.activeElement;if(at&&$("novas").contains(at)&&/INPUT|SELECT/.test(at.tagName))return;const v={};$("novas").querySelectorAll("input").forEach(x=>v[x.dataset.id]=x.value);
+$("novas").replaceChildren(...D.novas.map(a=>{const n=el("input",{value:v[a.id]??(a.info.nome||""),maxLength:40,placeholder:"Ex.: TV do quarto"}),s=el("select");n.dataset.id=a.id;opcoes(s,D.listas.length===1?D.listas[0].id:"");
+return el("div",{className:"nova"},el("div",{},el("b",{textContent:"TV nova: "+(a.info.nome||a.modelo)}),el("br"),el("small",{className:"vazio",textContent:[a.modelo,a.info.android&&"Android "+a.info.android,"código "+a.codigo,"aguardando você aceitar"].filter(Boolean).join(" · ")})),
+el("div",{className:"duas"},el("label",{},"Nome",n),el("label",{},"Lista",s)),el("div",{className:"linha"},el("button",{className:"p",textContent:"Aceitar",onclick:faz(async()=>{await api("POST","/api/aceitar",{id:a.id,nome:n.value,lista:s.value});aviso("TV aceita. Ela recebe a lista em até 1 minuto.");n.blur();await carregar()})}),
+el("button",{className:"x",textContent:"Recusar",onclick:faz(async()=>{if(confirm("Recusar essa TV? Ela não aparece mais, a não ser que peça de novo.")){await api("POST","/api/recusar",{id:a.id});await carregar()}})})))}))}
+function desenhar(){desenharNovas();resumo();const n=D.aparelhos.filter(ligada).length;$("conta").textContent=D.aparelhos.length?n+" de "+D.aparelhos.length+(n===1?" ligada":" ligadas"):"";
 
 $("aps").replaceChildren(...(D.aparelhos.length?D.aparelhos.map(a=>{const s=el("select");s.setAttribute("aria-label","Lista de "+a.nome);opcoes(s,a.lista);
 s.onchange=faz(async()=>{await api("PUT","/api/aparelho/"+a.id,{nome:a.nome,lista:s.value});aviso("Lista enviada. A TV recebe em até 1 minuto, se estiver ligada, ou ao abrir o app.");await carregar()});
 const ruim=a.estado&&a.estado!=="ok";
-return el("div",{className:"item"},el("div",{},el("b",{},el("span",{className:"luz"+(ligada(a)?a.canal&&!a.sinal||ruim?" mal":" on":"")}),a.nome),...(ligada(a)&&a.canal?[el("small",{className:a.sinal?"":"ruim",textContent:a.sinal?"Assistindo: "+a.canal:"Sem sinal: "+a.canal}),el("br")]:[]),el("small",{textContent:[quando(a),a.modelo,a.app&&"versão "+a.app].filter(Boolean).join(" · ")}),
-...(a.lista?[el("br"),el("small",{className:ruim?"ruim":"",textContent:ruim?"Erro na lista: "+a.estado:a.estado?"Lista recebida":"Aguardando a TV receber"})]:[])),s,
-el("button",{textContent:"Renomear",onclick:faz(async()=>{const n=prompt("Novo nome",a.nome);if(n){await api("PUT","/api/aparelho/"+a.id,{nome:n,lista:a.lista});await carregar()}})}),
-el("button",{className:"x",textContent:"Remover",onclick:faz(async()=>{if(confirm("Remover "+a.nome+" do painel? Os canais que já estão na TV continuam lá.")){await api("DELETE","/api/aparelho/"+a.id);await carregar()}})}))}):[el("p",{className:"vazio",textContent:"Nenhum aparelho ainda. Na TV, abra Minhas listas › Receber do painel."})]));
+return el("div",{className:"item"},el("div",{},el("b",{},el("span",{className:"luz"+(ligada(a)?a.canal&&!a.sinal||ruim?" mal":" on":"")}),a.nome),...(ligada(a)&&a.canal?[el("small",{className:a.sinal?"":"ruim",textContent:a.sinal?"Assistindo: "+a.canal:"Sem sinal: "+a.canal}),el("br")]:[]),el("small",{textContent:[quando(a),a.info.nome,a.info.nome!==a.modelo&&a.modelo,a.info.android&&"Android "+a.info.android,a.app&&"versão "+a.app+(D.ultima&&novo(a.app)?" (tem a "+D.ultima+")":"")].filter(Boolean).join(" · ")}),
+...(!a.lista&&a.info.lista?[el("br"),el("small",{textContent:"Lista cadastrada na TV: "+a.info.lista})]:[]),...(a.lista?[el("br"),el("small",{className:ruim?"ruim":"",textContent:ruim?"Erro na lista: "+a.estado:a.estado?"Lista recebida":"Aguardando a TV receber"})]:[])),s,
+el("button",{textContent:"Controlar",onclick:()=>controlar(a)}))}):[el("p",{className:"vazio",textContent:"Nenhuma TV ainda. Instale o Órion 1.5 em uma TV, abra o app, e ela aparece aqui."})]));
 $("ls").replaceChildren(...(D.listas.length?D.listas.map(l=>el("div",{className:"item"},el("div",{},el("b",{textContent:l.nome}),el("small",{textContent:TIPOS[l.tipo]+(l.temArquivo?" · arquivo enviado":l.url?" · "+l.url:"")})),
 ...(D.aparelhos.length>1?[el("button",{textContent:"Usar em todas",onclick:faz(async()=>{if(confirm("Colocar a lista "+l.nome+" em todas as "+D.aparelhos.length+" TVs?")){await api("POST","/api/lista/"+l.id+"/todas");aviso("Lista enviada para todas as TVs.");await carregar()}})})]:[]),el("button",{textContent:"Editar",onclick:()=>formLista(l)}),el("button",{className:"x",textContent:"Apagar",onclick:faz(async()=>{if(confirm("Apagar a lista "+l.nome+"?")){await api("DELETE","/api/lista/"+l.id);await carregar()}})}))):[el("p",{className:"vazio",textContent:"Nenhuma lista ainda."})]))}
 function campos(){const t=+$("lTipo").value,ed=editando&&editando.tipo===t;$("cArq").hidden=t!==0;$("cUsu").hidden=$("cSen").hidden=t!==1;$("cMac").hidden=t!==2;
@@ -78,6 +107,14 @@ document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>$(b.dataset.f
 $("fLogin").onsubmit=faz(async()=>{await api("POST","/api/entrar",{senha:$("senha").value});$("senha").value="";await carregar()});
 $("fLigar").onsubmit=faz(async()=>{await api("POST","/api/ligar",{codigo:$("codigo").value,nome:$("apNome").value,lista:$("apLista").value});$("fLigar").hidden=true;aviso("Aparelho ligado.");await carregar()});
 $("fLista").onsubmit=faz(async()=>{const a=$("lArq").files[0],t=+$("lTipo").value;await api(editando?"PUT":"POST","/api/lista"+(editando?"/"+editando.id:""),{nome:$("lNome").value,tipo:t,url:$("lUrl").value,usuario:$("lUsu").value,senha:$("lSen").value,mac:$("lMac").value,arquivo:t===0&&a?await a.text():""});$("fLista").hidden=true;aviso("Lista salva. As TVs ligadas recebem em até 1 minuto.");await carregar()});
+$("fCtl").onsubmit=faz(async()=>{const a=D.aparelhos.find(x=>x.id===ctl),i=a.info,b={nome:$("cNome").value,lista:$("cLista").value,extras:[...$("cExtras").querySelectorAll("input:checked")].map(x=>+x.value)};
+const j={simplificado:$("cModo").value==="1",soFavoritos:$("cFav").value==="1",tempoInfo:+$("cTempo").value,qualidade:+$("cQual").value};
+if(i.nome&&(j.simplificado!==(i.modo!==false)||j.soFavoritos!==!!i.sf||j.tempoInfo!==(i.tempo??5)||j.qualidade!==(i.qual??0)))b.ajustes=j;
+await api("PUT","/api/aparelho/"+ctl,b);$("fCtl").hidden=true;aviso("Salvo. A TV recebe em até 1 minuto, se estiver ligada.");await carregar()});
+$("cIr").onclick=mandar("canal",()=>$("cCanal").value,"Pedido enviado. A TV muda em até 1 minuto.");
+$("cApp").onclick=mandar("atualizar",null,"Pedido enviado. Veja a resposta da TV em até 1 minuto.");
+$("cRec").onclick=mandar("recarregar",null,"Pedido enviado. A TV vai baixar os canais de novo.");
+$("cRem").onclick=faz(async()=>{if(confirm("Remover esta TV do painel? Os canais que já estão nela continuam lá. Se o app for aberto de novo, ela volta a aparecer como nova.")){await api("DELETE","/api/aparelho/"+ctl);$("fCtl").hidden=true;await carregar()}});
 $("bSair").onclick=faz(async()=>{await api("POST","/api/sair");location.reload()});
 setInterval(()=>{if(!$("tudo").hidden&&!document.hidden&&!document.activeElement?.matches("select"))carregar().catch(()=>{})},15000);
 carregar().catch(()=>{$("login").hidden=false;$("senha").focus()});

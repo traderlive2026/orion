@@ -1,6 +1,7 @@
 // Painel privado do Órion. Segredos no Cloudflare: SENHA (sua senha) e CHAVE (cifra as listas).
 import { PAGINA } from "./pagina.js";
 
+const VERSAO_APP = "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/versao.json";
 const DIA = 86_400_000, MIN = 60_000;
 const ALFABETO = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
 const LIMITE_ARQUIVO = 1_500_000;
@@ -114,7 +115,15 @@ async function painel(req, env, c, m) {
       listas.push({ id: x.id, nome: x.nome, tipo: x.tipo, mudou: x.mudou, temArquivo: !!x.temArquivo, url: x.tipo === 0 ? "" : d.url, usuario: d.usuario, mac: d.mac });
     }
     const aparelhos = (await bd.prepare("SELECT a.id,a.nome,a.modelo,a.lista,a.visto,a.app,a.estado,s.canal,s.sinal FROM aparelho a LEFT JOIN situacao s ON s.id=a.id WHERE a.codigo IS NULL ORDER BY a.nome").all()).results;
-    return json({ listas, aparelhos, agora: Date.now() });
+    const ler = (t, p) => { try { return JSON.parse(t) ?? p; } catch { return p; } };
+    const extra = new Map((await bd.prepare("SELECT a.id, i.dados, c.extras FROM aparelho a LEFT JOIN info i ON i.id=a.id LEFT JOIN controle c ON c.id=a.id").all()).results.map((x) => [x.id, x]));
+    for (const a of aparelhos) { a.info = ler(extra.get(a.id)?.dados, {}); a.extras = ler(extra.get(a.id)?.extras, []); }
+    // TVs que instalaram o app e esperam sua aprovação
+    const novas = (await bd.prepare("SELECT id,modelo,codigo,visto,app FROM aparelho WHERE codigo IS NOT NULL AND codigo NOT LIKE 'X:%' AND expira>? ORDER BY visto DESC LIMIT 50").bind(Date.now()).all()).results;
+    for (const a of novas) { a.info = ler(extra.get(a.id)?.dados, {}); a.codigo = a.codigo.slice(0, 4) + "-" + a.codigo.slice(4); }
+    let ultima = "";
+    try { ultima = (await (await fetch(VERSAO_APP, { cf: { cacheTtl: 300 }, signal: AbortSignal.timeout(3000) })).json()).nome; } catch {}
+    return json({ listas, aparelhos, novas, ultima, agora: Date.now() });
   }
 
   if (c === "/api/ligar" && m === "POST") {
@@ -127,17 +136,50 @@ async function painel(req, env, c, m) {
     return r.meta.changes ? json({ ok: true }) : erro("Código não encontrado ou vencido. Gere outro na TV.", 404);
   }
 
-  let r = /^\/api\/aparelho\/([0-9a-f]{32})$/.exec(c);
+  if (c === "/api/aceitar" && m === "POST") {
+    const b = await req.json();
+    const nome = String(b.nome || "").trim().slice(0, 40);
+    if (!nome) return erro("Dê um nome à TV.");
+    const x = await bd.prepare("UPDATE aparelho SET nome=?, lista=?, codigo=NULL, expira=NULL WHERE id=? AND codigo IS NOT NULL AND codigo NOT LIKE 'X:%'")
+      .bind(nome, Number(b.lista) || null, String(b.id)).run();
+    return x.meta.changes ? json({ ok: true }) : erro("Essa TV não está mais esperando.", 404);
+  }
+  if (c === "/api/recusar" && m === "POST") {
+    const { id } = await req.json();
+    await bd.prepare("UPDATE aparelho SET codigo='X:'||id, expira=? WHERE id=? AND codigo IS NOT NULL").bind(Date.now() + 3650 * DIA, String(id)).run();
+    return json({ ok: true });
+  }
+
+  let r = /^\/api\/aparelho\/([0-9a-f]{32})\/ordem$/.exec(c);
+  if (r && m === "POST") {
+    const b = await req.json();
+    const valor = String(b.valor || "").trim().slice(0, 80);
+    if (!["atualizar", "recarregar", "canal"].includes(b.tipo) || (b.tipo === "canal" && !valor)) return erro("Ordem inválida.");
+    const o = JSON.stringify({ tipo: b.tipo, valor, quando: Date.now() });
+    await bd.prepare("INSERT INTO controle(id,ordem,ordemN) VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET ordem=excluded.ordem, ordemN=ordemN+1").bind(r[1], o).run();
+    return json({ ok: true });
+  }
+
+  r = /^\/api\/aparelho\/([0-9a-f]{32})$/.exec(c);
   if (r && m === "PUT") {
     const b = await req.json();
     const nome = String(b.nome || "").trim().slice(0, 40);
     if (!nome) return erro("Dê um nome ao aparelho.");
     await bd.prepare("UPDATE aparelho SET nome=?, lista=?, estado=CASE WHEN lista IS ? THEN estado ELSE NULL END WHERE id=? AND codigo IS NULL")
       .bind(nome, Number(b.lista) || null, Number(b.lista) || null, r[1]).run();
+    if (Array.isArray(b.extras)) {
+      const e = JSON.stringify([...new Set(b.extras.map(Number).filter((x) => x > 0))].slice(0, 10));
+      await bd.prepare("INSERT INTO controle(id,extras) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET extras=excluded.extras").bind(r[1], e).run();
+    }
+    if (b.ajustes) {
+      const j = { simplificado: !!b.ajustes.simplificado, soFavoritos: !!b.ajustes.soFavoritos, tempoInfo: Number(b.ajustes.tempoInfo), qualidade: Number(b.ajustes.qualidade) };
+      if (![0, 3, 5, 10, 20, -1].includes(j.tempoInfo) || ![0, 1, 720, 1080].includes(j.qualidade)) return erro("Ajuste inválido.");
+      await bd.prepare("INSERT INTO controle(id,ajustes,ajustesN) VALUES(?,?,1) ON CONFLICT(id) DO UPDATE SET ajustes=excluded.ajustes, ajustesN=ajustesN+1").bind(r[1], JSON.stringify(j)).run();
+    }
     return json({ ok: true });
   }
   if (r && m === "DELETE") {
-    await bd.batch([bd.prepare("DELETE FROM aparelho WHERE id=?").bind(r[1]), bd.prepare("DELETE FROM situacao WHERE id=?").bind(r[1])]);
+    await bd.batch([bd.prepare("DELETE FROM aparelho WHERE id=?").bind(r[1]), ...["situacao", "info", "controle"].map((t) => bd.prepare(`DELETE FROM ${t} WHERE id=?`).bind(r[1]))]);
     return json({ ok: true });
   }
 
@@ -202,39 +244,82 @@ async function tv(req, env, url) {
     const b = await req.json();
     if (!/^[0-9a-f]{32}$/.test(b.id) || !/^[0-9a-f]{64}$/.test(b.segredo)) return erro("Pedido inválido.");
     await bd.prepare("DELETE FROM aparelho WHERE codigo IS NOT NULL AND (expira<? OR id=?)").bind(agora, b.id).run();
+    const { n } = await bd.prepare("SELECT COUNT(*) n FROM aparelho WHERE codigo IS NOT NULL").first();
+    if (n >= 60) return erro("Há TVs demais esperando no painel.", 429);
     const codigo = [...crypto.getRandomValues(new Uint8Array(8))].map((x) => ALFABETO[x % ALFABETO.length]).join("");
-    const r = await bd.prepare("INSERT OR IGNORE INTO aparelho(id,segredo,modelo,codigo,expira) VALUES(?,?,?,?,?)")
-      .bind(b.id, await sha(b.segredo), String(b.modelo || "").slice(0, 60), codigo, agora + 15 * MIN).run();
+    const r = await bd.prepare("INSERT OR IGNORE INTO aparelho(id,segredo,modelo,codigo,expira,visto) VALUES(?,?,?,?,?,?)")
+      .bind(b.id, await sha(b.segredo), String(b.modelo || "").slice(0, 60), codigo, agora + 15 * MIN, agora).run();
     return r.meta.changes ? json({ codigo: codigo.slice(0, 4) + "-" + codigo.slice(4), minutos: 15 }) : erro("Tente de novo.", 409);
   }
 
   const a = /^Bearer ([0-9a-f]{32})\.([0-9a-f]{64})$/.exec(req.headers.get("authorization") || "");
   const ap = a && (await bd.prepare("SELECT * FROM aparelho WHERE id=?").bind(a[1]).first());
   if (!ap || !(await igual(env, ap.segredo, await sha(a[2])))) return erro("Aparelho não ligado.", 401);
-  if (ap.codigo) return ap.expira > agora ? json({ ligado: false }) : erro("Código vencido.", 401);
-  const l = ap.lista && (await bd.prepare("SELECT * FROM lista WHERE id=?").bind(ap.lista).first());
+  const bloqueada = (ap.codigo || "").startsWith("X:");
+  if (ap.codigo && ap.expira <= agora) return erro("Código vencido.", 401);
+  if (bloqueada) return json({ ligado: false });
+
+  // O que a TV conta sobre ela mesma
+  const cab = (n) => { try { return decodeURIComponent(req.headers.get(n) || ""); } catch { return ""; } };
+  if (url.pathname === "/tv/lista" && req.headers.has("x-info")) {
+    let d = {};
+    try { for (const [k, v] of Object.entries(JSON.parse(cab("x-info"))).slice(0, 15)) d[k.slice(0, 12)] = typeof v === "string" ? v.slice(0, 120) : typeof v === "number" || typeof v === "boolean" ? v : null; } catch {}
+    const novo = JSON.stringify(d);
+    const { dados } = (await bd.prepare("SELECT dados FROM info WHERE id=?").bind(ap.id).first()) || {};
+    if (dados !== novo) await bd.prepare("INSERT INTO info(id,dados) VALUES(?,?) ON CONFLICT(id) DO UPDATE SET dados=excluded.dados").bind(ap.id, novo).run();
+  }
+  if (ap.codigo) {
+    // Ainda não aprovada: continua esperando enquanto o app for aberto
+    if (agora - (ap.visto || 0) > 50_000) await bd.prepare("UPDATE aparelho SET visto=?, app=?, expira=? WHERE id=?").bind(agora, (req.headers.get("x-app") || "").slice(0, 20), url.searchParams.has("l") ? agora + 30 * DIA : ap.expira, ap.id).run();
+    return json({ ligado: false, codigo: ap.codigo.slice(0, 4) + "-" + ap.codigo.slice(4) });
+  }
+  const ct = (await bd.prepare("SELECT * FROM controle WHERE id=?").bind(ap.id).first()) || {};
+  const extras = JSON.parse(ct.extras || "[]").filter((x) => x !== ap.lista);
+  const listaPor = (id) => bd.prepare("SELECT * FROM lista WHERE id=?").bind(id).first();
+  const l = ap.lista && (await listaPor(ap.lista));
 
   if (url.pathname === "/tv/m3u" && req.method === "GET") {
-    if (!l || !l.arquivo) return erro("Sem arquivo.", 404);
-    return new Response(await decifrar(env, l.arquivo), { headers: { "content-type": "audio/x-mpegurl; charset=utf-8", "cache-control": "no-store" } });
+    const q = Number(url.searchParams.get("l")) || ap.lista;
+    const x = q === ap.lista ? l : extras.includes(q) ? await listaPor(q) : null;
+    if (!x || !x.arquivo) return erro("Sem arquivo.", 404);
+    return new Response(await decifrar(env, x.arquivo), { headers: { "content-type": "audio/x-mpegurl; charset=utf-8", "cache-control": "no-store" } });
   }
   if (url.pathname === "/tv/lista" && req.method === "GET") {
     const versao = l ? `${l.id}.${l.versao}` : "";
     // "versao|resultado": um resultado de lista antiga não vale para a nova
     let estado = null;
-    try { const [v, t] = decodeURIComponent(req.headers.get("x-estado") || "").split("|"); if (versao && v === versao) estado = (t || "").slice(0, 200) || null; } catch {}
-    await bd.prepare("UPDATE aparelho SET visto=?, app=?, estado=COALESCE(?,estado) WHERE id=?")
-      .bind(agora, (req.headers.get("x-app") || "").slice(0, 20), estado, ap.id).run();
-    const situ = req.headers.get("x-canal");
-    if (situ !== null) {
-      let canal = "", sinal = 1;
-      try { const t = decodeURIComponent(situ); sinal = t[0] === "0" ? 0 : 1; canal = t.slice(1, 81); } catch {}
-      await bd.prepare("INSERT INTO situacao(id,canal,sinal) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET canal=excluded.canal, sinal=excluded.sinal").bind(ap.id, canal, sinal).run();
+    { const [v, t] = cab("x-estado").split("|"); if (versao && v === versao) estado = (t || "").slice(0, 200) || null; }
+    const app = (req.headers.get("x-app") || "").slice(0, 20);
+    if (agora - (ap.visto || 0) > 50_000 || app !== ap.app || (estado && estado !== ap.estado))
+      await bd.prepare("UPDATE aparelho SET visto=?, app=?, estado=COALESCE(?,estado) WHERE id=?").bind(agora, app, estado, ap.id).run();
+    if (req.headers.has("x-canal")) {
+      const t = cab("x-canal"), sinal = t[0] === "0" ? 0 : 1, canal = t.slice(1, 81);
+      const s = await bd.prepare("SELECT canal,sinal FROM situacao WHERE id=?").bind(ap.id).first();
+      if (!s || s.canal !== canal || s.sinal !== sinal)
+        await bd.prepare("INSERT INTO situacao(id,canal,sinal) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET canal=excluded.canal, sinal=excluded.sinal").bind(ap.id, canal, sinal).run();
     }
+    const fonte = async (x) => {
+      const d = await abrir(env, x.dados);
+      return { nome: x.nome, tipo: x.tipo, url: x.arquivo ? url.origin + "/tv/m3u" + (x.id === ap.lista ? "" : "?l=" + x.id) : d.url, usuario: d.usuario || "", senha: d.senha || "", mac: d.mac || "" };
+    };
     const r = { ligado: true, nome: ap.nome, versao };
-    if (l && url.searchParams.get("v") !== versao) {
-      const d = await abrir(env, l.dados);
-      r.fonte = { nome: l.nome, tipo: l.tipo, url: l.arquivo ? url.origin + "/tv/m3u" : d.url, usuario: d.usuario || "", senha: d.senha || "", mac: d.mac || "" };
+    if (!url.searchParams.has("l")) {
+      // Aplicativos até a versão 1.4
+      if (l && url.searchParams.get("v") !== versao) r.fonte = await fonte(l);
+      return json(r);
+    }
+    const tem = new Set(url.searchParams.get("l").split(","));
+    r.listas = [];
+    for (const x of [l, ...(await Promise.all(extras.map(listaPor)))]) {
+      if (!x) continue;
+      const v = `${x.id}.${x.versao}`;
+      r.listas.push({ versao: v, ...(tem.has(v) ? {} : { fonte: await fonte(x) }) });
+    }
+    if (ct.ajustes) r.ajustes = { n: ct.ajustesN, ...JSON.parse(ct.ajustes) };
+    if (ct.ordem) {
+      const o = JSON.parse(ct.ordem);
+      // Trocar de canal só vale na hora; as outras esperam a TV ligar
+      if (agora - o.quando < (o.tipo === "canal" ? 3 * MIN : 7 * DIA)) r.ordem = { n: ct.ordemN, tipo: o.tipo, valor: o.valor };
     }
     return json(r);
   }

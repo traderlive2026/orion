@@ -8,8 +8,14 @@ Player leve de listas para Google TV, Fire TV (Fire OS) e tablet Android. Não a
 
 ## Modo simplificado (padrão)
 
-Abre no último canal assistido, nunca em um canal adulto. Só cima e baixo funcionam.
-Para abrir o menu, segure **OK por 5 segundos** (no tablet, segure os 3 pontinhos).
+Abre no último canal assistido, nunca em um canal adulto.
+
+| Tecla | Ação |
+|---|---|
+| Cima / baixo | Troca de canal |
+| OK | Mostra ou esconde a lista |
+| Direita duas vezes, depois OK | Abre o menu dos 3 pontinhos |
+| Segurar OK por 5 segundos | Também abre o menu |
 
 ## Modo completo
 
@@ -24,7 +30,7 @@ O rodapé mostra resolução, codec e velocidade ao entrar em um canal. O tempo 
 
 ## Painel
 
-Painel privado no Cloudflare para enviar listas às TVs. Na TV: **Minhas listas > Receber do painel**; no painel: **Ligar aparelho**.
+Painel privado no Cloudflare para enviar listas às TVs. A TV aparece sozinha no painel quando o app é aberto e só recebe algo depois que o dono clica em **Aceitar**.
 Para publicar ou trocar a senha, abra `painel/instalar.command` no Mac. As senhas ficam só no Cloudflare.
 
 ## Atualização automática

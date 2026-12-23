@@ -7,5 +7,9 @@ CREATE TABLE IF NOT EXISTS aparelho (
   lista INTEGER, visto INTEGER, app TEXT, estado TEXT
 );
 CREATE TABLE IF NOT EXISTS situacao (id TEXT PRIMARY KEY, canal TEXT, sinal INTEGER);
+CREATE TABLE IF NOT EXISTS info (id TEXT PRIMARY KEY, dados TEXT);
+CREATE TABLE IF NOT EXISTS controle (
+  id TEXT PRIMARY KEY, extras TEXT, ajustes TEXT, ajustesN INTEGER NOT NULL DEFAULT 0, ordem TEXT, ordemN INTEGER NOT NULL DEFAULT 0
+);
 CREATE TABLE IF NOT EXISTS tentativa (quem TEXT NOT NULL, quando INTEGER NOT NULL);
 CREATE INDEX IF NOT EXISTS tentativa_quem ON tentativa(quem, quando);
