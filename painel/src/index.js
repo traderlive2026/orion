@@ -224,8 +224,9 @@ async function painel(req, env, c, m) {
     if (antiga) {
       await bd.prepare("UPDATE lista SET nome=?,tipo=?,dados=?,arquivo=?,versao=versao+1,mudou=? WHERE id=?").bind(nome, tipo, dados, arquivo, Date.now(), antiga.id).run();
       await bd.prepare("UPDATE aparelho SET estado=NULL WHERE lista=?").bind(antiga.id).run();
-    } else await bd.prepare("INSERT INTO lista(nome,tipo,dados,arquivo,mudou) VALUES(?,?,?,?,?)").bind(nome, tipo, dados, arquivo, Date.now()).run();
-    return json({ ok: true });
+    }
+    const novo = antiga ? null : await bd.prepare("INSERT INTO lista(nome,tipo,dados,arquivo,mudou) VALUES(?,?,?,?,?)").bind(nome, tipo, dados, arquivo, Date.now()).run();
+    return json({ ok: true, id: antiga ? antiga.id : novo.meta.last_row_id });
   }
   if (r && r[1] && m === "DELETE") {
     await bd.batch([bd.prepare("UPDATE aparelho SET lista=NULL, estado=NULL WHERE lista=?").bind(Number(r[1])), bd.prepare("DELETE FROM lista WHERE id=?").bind(Number(r[1]))]);
