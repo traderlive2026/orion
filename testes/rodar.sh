@@ -2,6 +2,7 @@
 # Roda no emulador: testes de vídeo, fotos, fluidez da lista, memória e toques aleatórios
 R=/tmp/res; mkdir -p $R; P=com.traderlive.orion; echo "$1 $(date)" > $R/resumo.txt
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk; adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+adb shell settings put global hide_error_dialogs 1
 adb shell settings put secure immersive_mode_confirmations confirmed
 adb logcat -c; adb logcat -G 8M
 adb logcat -v time -s ORION_TESTE:I > $R/medidas.txt 2>/dev/null & L=$!

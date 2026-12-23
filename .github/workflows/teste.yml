@@ -14,7 +14,9 @@ jobs:
       matrix:
         include:
           - { nome: tv31, api: 31, alvo: android-tv, arq: x86, perfil: tv_1080p }
-          - { nome: tab34, api: 34, alvo: google_apis, arq: x86_64, perfil: pixel_tablet }
+          - { nome: tab34, api: 34, alvo: default, arq: x86_64, perfil: pixel_tablet }
+          - { nome: tv30, api: 30, alvo: android-tv, arq: x86, perfil: tv_1080p }
+          - { nome: antigo23, api: 23, alvo: default, arq: x86, perfil: Nexus 10 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4

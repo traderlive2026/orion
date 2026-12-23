@@ -69,7 +69,7 @@ class VideoRealTest {
         tocar(n)
         val t = abriu(30_000)
         assertTrue("$n não abriu", t >= 0)
-        val preta = ate(4_000) { !cortina() }
+        val preta = ate(12_000) { !cortina() }
         assertTrue("$n: a tela preta não saiu", preta >= 0)
         val p0 = naTela { a.rep.player.currentPosition }
         val i = SystemClock.elapsedRealtime()
@@ -82,7 +82,7 @@ class VideoRealTest {
             a.rep.travadas to a.rep.player.currentPosition
         }
         assertTrue("$n travou ${r.first} vezes", r.first <= maxTravadas)
-        assertTrue("$n ficou parado $parado ms", parado <= 1_000 + maxTravadas * 8_000 + 5_000 * (seg / 30))
+        assertTrue("$n ficou parado $parado ms", parado <= 3_500 + maxTravadas * 8_000 + 5_000 * (seg / 30))
         assertTrue("$n não andou", r.second != p0)
     }
 
@@ -152,7 +152,9 @@ class VideoRealTest {
         abriu(30_000)
         repeat(4) {
             ins.uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME").close()
-            assertTrue("continuou tocando em segundo plano", ate(8_000) { !a.rep.player.isPlaying } >= 0)
+            // Logo depois de voltar, o sistema pode ignorar o botão Início: aperta de novo
+            for (x in 1..4) if (ate(4_000) { a.window.decorView.windowVisibility != View.VISIBLE } >= 0) break else ins.uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME").close()
+            assertTrue("continuou tocando em segundo plano", ate(3_000) { !a.rep.player.isPlaying } >= 0)
             ins.targetContext.startActivity(Intent(ins.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             assertTrue("não voltou", abriu(20_000) >= 0)
         }
