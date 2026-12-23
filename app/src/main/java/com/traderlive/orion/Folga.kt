@@ -19,12 +19,16 @@ class Folga private constructor(private val memoria: DefaultAllocator, bytes: In
 
     @Volatile private var travadas = 0
     fun travou() { travadas++ }
-    fun novoCanal() { travadas = 0 }
+    @Volatile private var instavel = false
+
+    /** [ja]: travadas deste canal antes de reabrir. [instavel]: outro canal deste servidor já travou hoje. */
+    fun novoCanal(ja: Int, instavel: Boolean) { travadas = ja; this.instavel = instavel }
+
+    /** Milissegundos de vídeo que precisa ter para começar ou voltar a tocar. */
+    fun meta(): Int = exigida(travadas, instavel)
 
     override fun shouldStartPlayback(p: LoadControl.Parameters): Boolean {
-        // Memória cheia ou fim do arquivo: a regra original sabe liberar
-        if (travadas == 0) return super.shouldStartPlayback(p)
-        var precisa = exigida(travadas) * 1000L
+        var precisa = meta() * 1000L
         // Canal ao vivo não tem mais vídeo do que a distância até o "agora"
         if (p.targetLiveOffsetUs != C.TIME_UNSET) precisa = minOf(precisa, p.targetLiveOffsetUs / 2)
         return p.bufferedDurationUs / p.playbackSpeed >= precisa || memoria.totalBytesAllocated >= BYTES_BASTANTE
@@ -33,11 +37,18 @@ class Folga private constructor(private val memoria: DefaultAllocator, bytes: In
     companion object {
         const val MINIMO = 25_000
         const val MAXIMO = 60_000
-        const val INICIO = 1_500
-        const val DEPOIS = 3_000
+        const val INICIO = 2_000
+        const val DEPOIS = 6_000
         private const val BYTES_BASTANTE = 20 * 1024 * 1024
 
-        /** Milissegundos exigidos depois de [n] travadas: 3, 5, 7... até 12 segundos. */
-        fun exigida(n: Int) = minOf(1_000 + n * 2_000, 12_000)
+        /**
+         * Sem travar: 2 segundos (4 em servidor que já falhou). Depois da primeira travada, 6, 10 e 14.
+         * Subir de uma vez dá uma pausa só; subir devagar dava várias.
+         */
+        fun exigida(n: Int, instavel: Boolean = false) = when {
+            n > 0 -> minOf(2_000 + n * 4_000, 14_000)
+            instavel -> 4_000
+            else -> INICIO
+        }
     }
 }

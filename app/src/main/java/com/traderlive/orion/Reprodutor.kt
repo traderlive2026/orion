@@ -3,6 +3,7 @@ package com.traderlive.orion
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.view.SurfaceView
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -80,6 +81,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     // O que funcionou em cada servidor, para o próximo canal já abrir do jeito certo
     private val usaReserva = HashSet<Long>()
     private val usaHls = HashSet<String>()
+    private val instaveis = HashSet<String>()
     private fun servidor(url: String) = url.substringAfter("://").substringBefore('/')
 
     init {
@@ -91,8 +93,11 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(s: Int) {
                 when (s) {
-                    Player.STATE_READY -> { mao.removeCallbacks(parado); falhas = 0; tela.aviso(null); lembrar(); abriu = true }
-                    Player.STATE_BUFFERING -> { if (abriu) { travadas++; folga.travou() }; vigiar() }
+                    Player.STATE_READY -> { mao.removeCallbacks(vigia); falhas = 0; tela.aviso(null); lembrar(); abriu = true }
+                    Player.STATE_BUFFERING -> {
+                        if (abriu) { travadas++; folga.travou(); transmissao?.let { instaveis += servidor(it.url) } }
+                        vigiar()
+                    }
                     Player.STATE_ENDED -> if (aoVivo()) falhou(null) else tela.tocando(false)
                     else -> Unit
                 }
@@ -144,7 +149,6 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         tela.imagem(false)
         abriu = false
         travadas = 0
-        folga.novoCanal()
         desde = System.currentTimeMillis()
         val n = ++pedido
         mao.postDelayed({ if (n == pedido) buscar(n) }, espera)
@@ -165,6 +169,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     private fun abrir() {
         val t = transmissao ?: return
         val url = if (naReserva) t.reserva ?: t.url else t.url
+        folga.novoCanal(travadas, servidor(url) in instaveis)
         val agente = t.cabecalhos.entries.firstOrNull { it.key.equals("User-Agent", true) }?.value ?: Rede.AGENTE
         http.setUserAgent(agente)
         http.setDefaultRequestProperties(t.cabecalhos.filterKeys { !it.equals("User-Agent", true) })
@@ -174,17 +179,41 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         if (retomarEm > 0) player.setMediaItem(m.build(), retomarEm) else player.setMediaItem(m.build())
         player.prepare()
         player.playWhenReady = true
+        vigiar()
     }
 
-    // Servidor que aceita a conexão e para de mandar vídeo: não fica esperando para sempre
-    private val parado = Runnable { if (player.playbackState == Player.STATE_BUFFERING) falhou(null) }
+    /**
+     * Acompanha o carregamento. Internet lenta não é queda: enquanto chegar vídeo, espera e mostra o andamento.
+     * Só reabre o canal se nada chegar por 15 segundos (servidor que aceita a conexão e não manda nada).
+     */
+    private var esperaDesde = 0L
+    private var chegouEm = 0L
+    private var chegaram = 0L
+    private val vigia = object : Runnable {
+        override fun run() {
+            if (player.playbackState != Player.STATE_BUFFERING) return
+            val agora = SystemClock.elapsedRealtime()
+            val b = recebidos.get()
+            if (b != chegaram) { chegaram = b; chegouEm = agora }
+            if (agora - chegouEm > 15_000 || agora - esperaDesde > 90_000) { falhas++; falhou(null); return }
+            if (abriu && agora - esperaDesde > 1_500) {
+                val p = (player.totalBufferedDuration * 100 / folga.meta()).coerceIn(0, 99)
+                tela.aviso("Internet lenta. Carregando… $p%")
+            }
+            mao.postDelayed(this, 500)
+        }
+    }
+
     private fun vigiar() {
-        mao.removeCallbacks(parado)
-        mao.postDelayed(parado, 20_000)
+        mao.removeCallbacks(vigia)
+        esperaDesde = SystemClock.elapsedRealtime()
+        chegouEm = esperaDesde
+        chegaram = recebidos.get()
+        mao.postDelayed(vigia, 500)
     }
 
     private fun falhou(e: PlaybackException?) {
-        mao.removeCallbacks(parado)
+        mao.removeCallbacks(vigia)
         when (e?.errorCode) {
             PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> { player.seekToDefaultPosition(); player.prepare(); return }
             PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ->

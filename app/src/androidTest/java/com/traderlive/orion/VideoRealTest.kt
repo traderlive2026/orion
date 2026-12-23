@@ -37,7 +37,7 @@ class VideoRealTest {
     private val canais = listOf(
         "HLS H264" to "/hls/h264/index.m3u8", "HLS H265" to "/hls/h265/index.m3u8", "TS H264" to "/ts/h264/a.ts", "TS H265" to "/ts/h265/a.ts",
         "Rede fraca HLS" to "/hls/fraca/index.m3u8", "Rede falha TS" to "/ts/h264/b.ts?pausa=4&cada=18", "Cai TS" to "/ts/h264/c.ts?cai=12",
-        "Mudo" to "/mudo.ts", "Nao existe" to "/nada.m3u8",
+        "Mudo" to "/mudo.ts", "Nao existe" to "/nada.m3u8", "Pessima HLS" to "/hls/pessima/index.m3u8", "Oscila HLS" to "/hls/oscila/index.m3u8", "Sem extensao" to "/semext/canal", "Redireciona" to "/vai/canal.ts",
     ) + List(60) { "Extra $it" to "/hls/h264/index.m3u8?$it" }
 
     @Before fun abrir() {
@@ -89,16 +89,29 @@ class VideoRealTest {
         for (n in listOf("HLS H264", "HLS H265", "TS H264", "TS H265")) assistir(n, 20, 0)
     }
 
-    @Test fun a2_redeFraca() = assistir("Rede fraca HLS", 60, 2)
+    @Test fun a2_redeFraca() {
+        assistir("Rede fraca HLS", 60, 1)
+        assistir("Oscila HLS", 60, 2)
+        // Internet mais lenta que o canal: impossível não pausar, mas não pode desistir nem dizer que caiu
+        tocar("Pessima HLS")
+        assertTrue("não abriu na internet péssima", abriu(60_000) >= 0)
+        var tocando = 0; var caiu = 0
+        repeat(600) { naTela { if (a.rep.player.isPlaying) tocando++; if (!a.rep.comSinal) caiu++ }; Thread.sleep(100) }
+        contar("Pessima HLS: tocou ${tocando / 10} s de 60, travadas ${naTela { a.rep.travadas }}, disse que caiu $caiu vezes")
+        assertTrue("tocou pouco: $tocando", tocando > 250)
+        assertEquals("tratou lentidão como queda", 0, caiu)
+    }
+
+    @Test fun a7_enderecosDiferentes() { assistir("Sem extensao", 8, 0); assistir("Redireciona", 8, 0) }
 
     /** A rede para 4 segundos a cada 18: pode travar no começo, mas precisa aprender e parar de travar. */
     @Test fun a3_redeComFalhas() {
-        assistir("Rede falha TS", 60, 3)
+        assistir("Rede falha TS", 60, 2)
         val antes = naTela { a.rep.travadas }
         Thread.sleep(60_000)
         val depois = naTela { a.rep.travadas }
         contar("Rede falha TS: $antes travadas no 1o minuto, ${depois - antes} no 2o")
-        assertTrue("continuou travando", depois - antes <= 1)
+        assertTrue("continuou travando", depois - antes == 0)
     }
 
     @Test fun a4_servidorQueCai() {
@@ -109,7 +122,7 @@ class VideoRealTest {
         contar("Cai TS: voltou sozinho em $t ms depois da queda")
         assertTrue(t >= 0)
         naTela { a.tocar(app.banco.itens(fonte, CANAL)[7], app.banco.itens(fonte, CANAL)) }
-        assertTrue("servidor mudo precisa avisar", ate(60_000) { !a.rep.comSinal } >= 0)
+        assertTrue("servidor mudo precisa avisar", ate(25_000) { !a.rep.comSinal } >= 0)
         tocar("Nao existe")
         assertTrue("canal que não existe precisa avisar", ate(20_000) { !a.rep.comSinal } >= 0)
         assertTrue("imagem do canal anterior ficou na tela", naTela { cortina() })

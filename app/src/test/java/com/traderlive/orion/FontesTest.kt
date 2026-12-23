@@ -132,7 +132,8 @@ class FontesTest {
         val f = nova(Fonte(nome = "m", tipo = M3U, url = "$base/lista.m3u"))
         app.catalogo.atualizar(f)
         assertEquals("http://l/a,b.png", app.banco.itens(f.id, CANAL)[0].logo)
-        assertEquals(listOf(3000, 5000, 11000, 12000), listOf(1, 2, 5, 40).map { Folga.exigida(it) })
+        assertEquals(listOf(2000, 6000, 10000, 14000, 14000), listOf(0, 1, 2, 3, 40).map { Folga.exigida(it) })
+        assertEquals(4000, Folga.exigida(0, instavel = true))
         assertEquals(listOf("C", "R", "T"), listOf("TV Cultura", "Record News", "TV").map { LogoView.inicial(it) })
     }
 

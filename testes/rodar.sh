@@ -3,7 +3,7 @@
 R=/tmp/res; mkdir -p $R; P=com.traderlive.orion; echo "$1 $(date)" > $R/resumo.txt
 adb install -r -g app/build/outputs/apk/debug/app-debug.apk; adb install -r app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
 adb logcat -c; adb logcat -G 8M
-( sleep 40; for i in $(seq 1 14); do adb exec-out screencap -p > $R/foto$i.png; sleep 12; done ) &
+( sleep 40; for i in $(seq 1 30); do adb exec-out screencap -p > $R/foto$i.png; sleep 12; done ) &
 adb shell am instrument -w -r $P.test/androidx.test.runner.AndroidJUnitRunner > $R/instrumentacao.txt 2>&1
 wait
 adb logcat -d -s ORION_TESTE:I | cut -d: -f4- >> $R/resumo.txt

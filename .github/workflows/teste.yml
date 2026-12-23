@@ -2,6 +2,7 @@ name: Teste em Android TV
 on:
   push:
     branches: [teste]
+    paths: ['app/**', 'testes/**', '.github/workflows/teste.yml']
 permissions:
   contents: write
 jobs:
@@ -24,7 +25,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-      - run: ./gradlew -q :app:assembleDebug :app:assembleDebugAndroidTest
+      - run: for i in 1 2 3; do ./gradlew -q :app:assembleDebug :app:assembleDebugAndroidTest && exit 0; sleep 20; done; exit 1
       - run: |
           testes/videos.sh /tmp/v
           nohup python3 testes/servidor.py /tmp/v 8900 > /tmp/srv.log 2>&1 &
