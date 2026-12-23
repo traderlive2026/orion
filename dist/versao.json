@@ -1,7 +1,7 @@
 {
-  "codigo": 10,
-  "nome": "1.8.1",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/e692156dfef40c1cf42fe6331a1c61cc882933de/dist/Orion.apk",
-  "sha256": "9106d647b123ddc66e5b31efed1953ed191f1cf2fd7c59c3049fd3102410b02b",
-  "novidades": "Lista de canais de cima a baixo, atualização mais fácil que mostra o andamento e avisa quando já está na última versão."
+  "codigo": 11,
+  "nome": "1.8.2",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/bf58ae044c71229be30c2cc113c918136e20f3b8/dist/Orion.apk",
+  "sha256": "7c868a51e01fb01cc8ac50cf7204a4e5e4bcb57e9f8425e9533a9244934e7ec5",
+  "novidades": "Rodapé novo, mais leve e no meio da tela. Lista de canais mais estreita e solta das bordas."
 }
