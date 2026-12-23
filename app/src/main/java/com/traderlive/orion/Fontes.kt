@@ -33,8 +33,10 @@ object Rede {
                 if (codigo == 401 || codigo == 403) throw AcessoNegado()
                 if (codigo !in 200..299) throw ErroLista("O servidor respondeu com erro $codigo.")
                 return c.inputStream.use(ler)
-            } finally {
+            } catch (e: Exception) {
+                // Em caso de sucesso a conexão fica aberta para a próxima chamada, que sai bem mais rápida
                 c.disconnect()
+                throw e
             }
         }
         throw ErroLista("O servidor redirecionou vezes demais.")
@@ -84,7 +86,15 @@ private fun json(i: InputStream) = JsonReader(i.bufferedReader()).apply { isLeni
 // ---------------------------------------------------------------- M3U
 
 object ListaM3u {
-    private val atributo = Regex("""([A-Za-z0-9_-]+)="([^"]*)"""")
+    /** Pega só o atributo pedido, sem analisar a linha inteira. */
+    private fun atributo(l: String, nome: String): String {
+        val i = l.indexOf("$nome=\"", ignoreCase = true)
+        if (i < 0) return ""
+        val a = i + nome.length + 2
+        val b = l.indexOf('"', a)
+        return if (b < 0) "" else l.substring(a, b)
+    }
+
     private val filme = Regex("""\.(mp4|mkv|avi|mov|m4v|wmv|flv)(\?|\||$)""", RegexOption.IGNORE_CASE)
 
     fun ler(r: BufferedReader, add: (Item) -> Unit) {
@@ -102,9 +112,8 @@ object ListaM3u {
             }
             when {
                 l.startsWith("#EXTINF", true) -> {
-                    val at = atributo.findAll(l).associate { it.groupValues[1].lowercase() to it.groupValues[2] }
-                    nome = aposVirgula(l).ifEmpty { at["tvg-name"].orEmpty() }
-                    grupo = at["group-title"].orEmpty()
+                    nome = aposVirgula(l).ifEmpty { atributo(l, "tvg-name") }
+                    grupo = atributo(l, "group-title")
                     agente = ""
                     temInfo = true
                 }
@@ -366,6 +375,8 @@ class Catalogo(private val banco: Banco, private val credencial: (String) -> Map
 
     /** Baixa a lista e grava no banco. Roda fora da tela principal. */
     fun atualizar(f: Fonte): Int = try {
+        // Prioridade baixa: baixar a lista não pode atrapalhar o vídeo
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
         banco.substituir(f.id) { add ->
             when (f.tipo) {
                 XTREAM -> Xtream(f).importar(add)
@@ -375,6 +386,8 @@ class Catalogo(private val banco: Banco, private val credencial: (String) -> Map
         }
     } catch (e: Exception) {
         throw ErroLista(explicar(e))
+    } finally {
+        android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_DEFAULT)
     }
 
     @Synchronized

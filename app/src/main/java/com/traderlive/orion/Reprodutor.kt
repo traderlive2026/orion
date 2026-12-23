@@ -54,13 +54,17 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         .setReadTimeoutMs(15_000)
 
     val player: ExoPlayer = ExoPlayer.Builder(ctx)
-        .setRenderersFactory(DefaultRenderersFactory(ctx).setEnableDecoderFallback(true))
+        .setRenderersFactory(DefaultRenderersFactory(ctx).setEnableDecoderFallback(true).apply {
+            // Decodificação fora da linha principal: menos quadros perdidos em Fire TV e TV Box
+            if (android.os.Build.VERSION.SDK_INT in 29..30) forceEnableMediaCodecAsynchronousQueueing()
+        })
         .setMediaSourceFactory(DefaultMediaSourceFactory(http))
         .setLoadControl(
             // Pouca memória e troca de canal rápida
             DefaultLoadControl.Builder()
-                .setBufferDurationsMs(15_000, 30_000, 1_000, 2_500)
-                .setTargetBufferBytes(40 * 1024 * 1024)
+                // Abre com 0,7 s guardado; depois de uma falha espera 3 s para não travar de novo
+                .setBufferDurationsMs(20_000, 50_000, 700, 3_000)
+                .setTargetBufferBytes(reserva(ctx))
                 .setPrioritizeTimeOverSizeThresholds(false)
                 .build(),
         )
@@ -76,6 +80,11 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     private var naReserva = false
     private var retomarEm = 0L
 
+    // O que funcionou em cada servidor, para o próximo canal já abrir do jeito certo
+    private val usaReserva = HashSet<Long>()
+    private val usaHls = HashSet<String>()
+    private fun servidor(url: String) = url.substringAfter("://").substringBefore('/')
+
     init {
         aplicarQualidade()
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
@@ -85,7 +94,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(s: Int) {
                 when (s) {
-                    Player.STATE_READY -> { falhas = 0; tela.aviso(null) }
+                    Player.STATE_READY -> { falhas = 0; tela.aviso(null); lembrar() }
                     Player.STATE_ENDED -> if (aoVivo()) falhou(null) else tela.tocando(false)
                     else -> Unit
                 }
@@ -126,11 +135,11 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         atual = i
         falhas = 0
         comoHls = false
-        naReserva = false
+        naReserva = i.fonte in usaReserva
         retomarEm = 0
         mao.removeCallbacksAndMessages(null)
-        player.stop()
-        player.clearMediaItems()
+        // Segurando a seta, só o primeiro passo precisa parar o vídeo
+        if (player.mediaItemCount > 0) { player.stop(); player.clearMediaItems() }
         tela.qualidade("")
         tela.aviso(null)
         val n = ++pedido
@@ -156,6 +165,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         http.setUserAgent(agente)
         http.setDefaultRequestProperties(t.cabecalhos.filterKeys { !it.equals("User-Agent", true) })
         val m = MediaItem.Builder().setUri(url)
+        if (servidor(url) in usaHls && !Regex("\\.(ts|mp4|mkv|avi)(\\?|$)").containsMatchIn(url)) comoHls = true
         if (comoHls || ".m3u8" in url) m.setMimeType(MimeTypes.APPLICATION_M3U8)
         if (retomarEm > 0) player.setMediaItem(m.build(), retomarEm) else player.setMediaItem(m.build())
         player.prepare()
@@ -171,8 +181,15 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
             PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
             PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> { tela.aviso("Este aparelho não consegue abrir esse vídeo."); return }
         }
-        if (!naReserva && transmissao?.reserva != null && falhas >= 1) { naReserva = true; abrir(); return }
+        if (!naReserva && transmissao?.reserva != null) { naReserva = true; abrir(); return }
         tentarDeNovo("Sem sinal neste canal")
+    }
+
+    private fun lembrar() {
+        val t = transmissao ?: return
+        val f = atual?.fonte ?: return
+        if (naReserva) usaReserva += f else usaReserva -= f
+        if (comoHls) usaHls += servidor(t.url)
     }
 
     private fun tentarDeNovo(motivo: String) {
@@ -183,10 +200,11 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         if (!aoVivo() && player.currentPosition > 0) retomarEm = player.currentPosition
         mao.postDelayed({
             if (n != pedido) return@postDelayed
-            naReserva = false
+            // Alterna entre o endereço principal e o reserva a cada tentativa
+            naReserva = atual?.fonte in usaReserva && falhas % 2 == 0
             comoHls = false
             buscar(n)
-        }, minOf(1000L shl minOf(falhas, 5), 20_000L))
+        }, minOf(400L shl minOf(falhas, 6), 15_000L))
     }
 
     fun parar() {
@@ -220,6 +238,12 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     }
 
     companion object {
+        /** Memória para guardar vídeo: menor em aparelho fraco, para o sistema não ficar sem espaço. */
+        private fun reserva(c: Context): Int {
+            val am = c.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
+            return if (am.isLowRamDevice || am.memoryClass <= 128) 24 * 1024 * 1024 else 48 * 1024 * 1024
+        }
+
         fun nomeCodec(mime: String?) = when (mime) {
             MimeTypes.VIDEO_H264 -> "H.264"
             MimeTypes.VIDEO_H265 -> "H.265"

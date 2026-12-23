@@ -31,9 +31,9 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
         (v as LinhaView).apply {
             nome.text = c.nome
             detalhe.text = c.total?.toString().orEmpty()
-            fundoFoco(if (c === cat) 0x26FFFFFF else Color.TRANSPARENT)
+            marcar(c === cat)
             cores(isFocused)
-            setOnFocusChangeListener { _, f -> cores(f); if (f && !isInTouchMode) abrirCategoria(c, 250) }
+            aoFocar = { f -> if (f && !isInTouchMode) abrirCategoria(c, 250) }
         }
     }, { c, _ -> abrirCategoria(c, 0); itensView.focar(0) })
 
@@ -42,7 +42,7 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
             numero.text = i.num.toString()
             nome.text = i.nome
             detalhe.text = listOfNotNull("Favorito".takeIf { i.favorito }, "18+".takeIf { i.adulto }).joinToString("  ")
-            fundoFoco(if (i.chave == m.rep.atual?.chave && i.fonte == m.rep.atual?.fonte) 0x26FFFFFF else Color.TRANSPARENT)
+            marcar(i.chave == m.rep.atual?.chave && i.fonte == m.rep.atual?.fonte)
             cores(isFocused)
         }
     }, { i, _ -> abrirItem(i) }, { i, p -> opcoes(i, p) })
@@ -175,11 +175,11 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
         m.abrirMenu(
             i.nome,
             listOf(
-                Opcao(if (i.favorito) "Tirar dos favoritos" else "Favoritar") { trocar(m.app.banco.marcar(i, favorito = !i.favorito)) },
+                Opcao(if (i.favorito) "Tirar dos favoritos" else "Favoritar") { trocar(m.marcar(i, favorito = !i.favorito)) },
                 Opcao(
                     if (i.adulto) "Não é canal adulto" else "Marcar como adulto",
                     detalhe = if (i.adulto) "Volta a aparecer no modo simplificado" else "Some do modo simplificado e nunca abre ao ligar",
-                ) { trocar(m.app.banco.marcar(i, adulto = !i.adulto)) },
+                ) { trocar(m.marcar(i, adulto = !i.adulto)) },
             ),
         )
     }

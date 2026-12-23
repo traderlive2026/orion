@@ -48,27 +48,49 @@ object Adulto {
     )
     private val excecoes = Regex("""adult\s*swim""", RegexOption.IGNORE_CASE)
 
-    fun reconhece(categoria: String, nome: String): Boolean =
-        palavras.containsMatchIn(excecoes.replace(categoria, "")) ||
-            palavras.containsMatchIn(excecoes.replace(nome, ""))
+    // Quase nenhum canal tem estes pedaços: evita rodar a busca completa em listas de dezenas de milhares
+    private val pistas = arrayOf("adult", "xxx", "18", "porn", "tic", "sex", "playboy", "hentai", "onlyfans")
+
+    private fun tem(t: String) = pistas.any { t.contains(it, ignoreCase = true) } && palavras.containsMatchIn(excecoes.replace(t, ""))
+
+    fun reconhece(categoria: String, nome: String): Boolean = tem(categoria) || tem(nome)
+
+    /** Guarda a resposta de cada categoria, que se repete em muitos canais. */
+    class PorCategoria {
+        private val vistas = HashMap<String, Boolean>()
+        fun reconhece(categoria: String, nome: String) = vistas.getOrPut(categoria) { tem(categoria) } || tem(nome)
+    }
 }
 
-class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 1) {
+private const val LOTE = 2000
+
+class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 2) {
 
     override fun onConfigure(db: SQLiteDatabase) {
         db.enableWriteAheadLogging()
     }
 
+    override fun onOpen(db: SQLiteDatabase) {
+        if (!db.isReadOnly) db.execSQL("PRAGMA synchronous=NORMAL")
+    }
+
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE fonte(id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT, tipo INT, url TEXT, usuario TEXT, senha TEXT, mac TEXT, atualizada INT DEFAULT 0)")
+        db.execSQL("CREATE TABLE fonte(id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT, tipo INT, url TEXT, usuario TEXT, senha TEXT, mac TEXT, atualizada INT DEFAULT 0, lote INT)")
         db.execSQL("CREATE TABLE item(id INTEGER PRIMARY KEY, fonte INT, tipo INT, chave TEXT, num INT, nome TEXT, categoria TEXT, url TEXT, ext TEXT, adulto INT)")
         db.execSQL("CREATE INDEX item_cat ON item(fonte, tipo, categoria, num)")
+        db.execSQL("CREATE INDEX item_num ON item(fonte, tipo, num)")
         db.execSQL("CREATE INDEX item_chave ON item(fonte, chave)")
         // Favoritos e marcações ficam separados para sobreviver à atualização da lista
         db.execSQL("CREATE TABLE marca(fonte INT, chave TEXT, favorito INT DEFAULT 0, adulto INT, PRIMARY KEY(fonte, chave))")
     }
 
-    override fun onUpgrade(db: SQLiteDatabase, antiga: Int, nova: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, antiga: Int, nova: Int) {
+        if (antiga < 2) {
+            db.execSQL("CREATE INDEX IF NOT EXISTS item_num ON item(fonte, tipo, num)")
+            db.execSQL("ALTER TABLE fonte ADD COLUMN lote INT")
+            db.execSQL("UPDATE fonte SET lote=id")
+        }
+    }
 
     // ---- fontes ----
 
@@ -90,44 +112,76 @@ class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 1) {
     }
 
     fun apagar(id: Long) = transacao { db ->
-        for (t in listOf("item" to "fonte", "marca" to "fonte", "fonte" to "id"))
-            db.delete(t.first, "${t.second}=?", arrayOf("$id"))
+        db.delete("item", "fonte=?", arrayOf("${lote(id)}"))
+        db.delete("marca", "fonte=?", arrayOf("$id"))
+        db.delete("fonte", "id=?", arrayOf("$id"))
+        lotes.remove(id)
+    }
+
+    /**
+     * Os itens de cada lista ficam em um "lote" (coluna item.fonte). Trocar a lista inteira é só apontar
+     * a fonte para o lote novo: a tela nunca espera a internet nem a gravação.
+     */
+    // Trava própria: usar a do banco faria toda leitura esperar o download terminar
+    private val trava = Any()
+    private val lotes = java.util.concurrent.ConcurrentHashMap<Long, Long>()
+    private fun lote(fonte: Long): Long = lotes.getOrPut(fonte) {
+        readableDatabase.rawQuery("SELECT COALESCE(lote,0) FROM fonte WHERE id=?", arrayOf("$fonte")).use { if (it.moveToFirst()) it.getLong(0) else 0L }
     }
 
     /** Troca todo o conteúdo da fonte. Se [preencher] falhar ou vier vazio, a lista antiga continua. */
-    fun substituir(fonte: Long, preencher: ((Item) -> Unit) -> Unit): Int {
+    fun substituir(fonte: Long, preencher: ((Item) -> Unit) -> Unit): Int = synchronized(trava) {
+        val db = writableDatabase
+        limparSobras(db)
+        val novo = -System.nanoTime()
         var total = 0
-        transacao { db ->
-            db.delete("item", "fonte=?", arrayOf("$fonte"))
-            val nums = IntArray(3)
-            db.compileStatement("INSERT INTO item(fonte,tipo,chave,num,nome,categoria,url,ext,adulto) VALUES(?,?,?,?,?,?,?,?,?)").use { st ->
-                preencher { i ->
-                    st.bindLong(1, fonte)
-                    st.bindLong(2, i.tipo.toLong())
-                    st.bindString(3, i.chave)
-                    st.bindLong(4, (++nums[i.tipo]).toLong())
-                    st.bindString(5, i.nome)
-                    st.bindString(6, i.categoria)
-                    st.bindString(7, i.url)
-                    st.bindString(8, i.ext)
-                    st.bindLong(9, if (i.adulto || Adulto.reconhece(i.categoria, i.nome)) 1 else 0)
-                    st.executeInsert()
-                    total++
+        val nums = IntArray(3)
+        val adultos = Adulto.PorCategoria()
+        val pilha = ArrayList<Item>(LOTE)
+        db.compileStatement("INSERT INTO item(fonte,tipo,chave,num,nome,categoria,url,ext,adulto) VALUES(?,?,?,?,?,?,?,?,?)").use { st ->
+            fun gravar() {
+                if (pilha.isEmpty()) return
+                transacao {
+                    for (i in pilha) {
+                        st.bindLong(1, novo)
+                        st.bindLong(2, i.tipo.toLong())
+                        st.bindString(3, i.chave)
+                        st.bindLong(4, (++nums[i.tipo]).toLong())
+                        st.bindString(5, i.nome)
+                        st.bindString(6, i.categoria)
+                        st.bindString(7, i.url)
+                        st.bindString(8, i.ext)
+                        st.bindLong(9, if (i.adulto || adultos.reconhece(i.categoria, i.nome)) 1 else 0)
+                        st.executeInsert()
+                    }
                 }
+                total += pilha.size
+                pilha.clear()
             }
-            if (total == 0) throw ErroLista("A lista veio vazia. Confira os dados.")
-            db.execSQL("UPDATE fonte SET atualizada=? WHERE id=?", arrayOf<Any>(System.currentTimeMillis(), fonte))
+            preencher { i -> pilha += i; if (pilha.size == LOTE) gravar() }
+            gravar()
         }
-        return total
+        if (total == 0) throw ErroLista("A lista veio vazia. Confira os dados.")
+        db.execSQL("UPDATE fonte SET lote=?, atualizada=? WHERE id=?", arrayOf<Any>(novo, System.currentTimeMillis(), fonte))
+        lotes[fonte] = novo
+        limparSobras(db)
+        total
+    }
+
+    /** Apaga listas antigas ou interrompidas aos poucos, para não segurar o banco. */
+    private fun limparSobras(db: SQLiteDatabase) {
+        val velhos = db.rawQuery("SELECT DISTINCT fonte FROM item WHERE fonte NOT IN (SELECT lote FROM fonte WHERE lote IS NOT NULL)", null).lista { it.getLong(0) }
+        for (v in velhos) while (db.delete("item", "id IN (SELECT id FROM item WHERE fonte=? LIMIT 4000)", arrayOf("$v")) > 0) Unit
     }
 
     // ---- itens ----
 
-    fun categorias(fonte: Long, tipo: Int): List<Pair<String, Int>> =
+    fun categorias(fonte: Long, tipo: Int): List<Pair<String, Int>> = comLote(fonte) { lote ->
         readableDatabase.rawQuery(
             "SELECT categoria, COUNT(*) FROM item WHERE fonte=? AND tipo=? GROUP BY categoria ORDER BY MIN(num)",
-            arrayOf("$fonte", "$tipo"),
+            arrayOf(lote, "$tipo"),
         ).lista { it.getString(0) to it.getInt(1) }
+    }
 
     fun itens(
         fonte: Long,
@@ -136,9 +190,9 @@ class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 1) {
         soFavoritos: Boolean = false,
         semAdultos: Boolean = false,
         busca: String = "",
-    ): List<Item> {
+    ): List<Item> = comLote(fonte) { lote ->
         val onde = StringBuilder("i.fonte=? AND i.tipo=?")
-        val args = mutableListOf("$fonte", "$tipo")
+        val args = mutableListOf(lote, "$tipo")
         if (categoria != null) { onde.append(" AND i.categoria=?"); args += categoria }
         if (soFavoritos) onde.append(" AND m.favorito=1")
         if (semAdultos) onde.append(" AND COALESCE(m.adulto,i.adulto)=0")
@@ -146,21 +200,31 @@ class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 1) {
             onde.append(" AND i.nome LIKE ? ESCAPE '\\'")
             args += "%" + busca.trim().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         }
-        return consulta(onde.toString(), args)
+        consulta(fonte, onde.toString(), args)
     }
 
-    fun porChave(fonte: Long, chave: String): Item? =
-        consulta("i.fonte=? AND i.chave=?", listOf("$fonte", chave), " LIMIT 1").firstOrNull()
+    fun porChave(fonte: Long, chave: String): Item? = comLote(fonte) { lote ->
+        consulta(fonte, "i.fonte=? AND i.chave=?", listOf(lote, chave), " LIMIT 1").firstOrNull()
+    }
 
-    private fun consulta(onde: String, args: List<String>, fim: String = ""): List<Item> =
+    /** Refaz a leitura se a lista foi trocada bem no meio dela. */
+    private inline fun <T> comLote(fonte: Long, ler: (String) -> T): T {
+        while (true) {
+            val l = lote(fonte)
+            val r = ler("$l")
+            if (l == lote(fonte)) return r
+        }
+    }
+
+    private fun consulta(fonte: Long, onde: String, args: List<String>, fim: String = ""): List<Item> =
         readableDatabase.rawQuery(
-            "SELECT i.id,i.fonte,i.tipo,i.chave,i.num,i.nome,i.categoria,i.url,i.ext,COALESCE(m.adulto,i.adulto),COALESCE(m.favorito,0) " +
-                "FROM item i LEFT JOIN marca m ON m.fonte=i.fonte AND m.chave=i.chave WHERE $onde ORDER BY i.num$fim",
-            args.toTypedArray(),
+            "SELECT i.id,i.tipo,i.chave,i.num,i.nome,i.categoria,i.url,i.ext,COALESCE(m.adulto,i.adulto),COALESCE(m.favorito,0) " +
+                "FROM item i LEFT JOIN marca m ON m.fonte=? AND m.chave=i.chave WHERE $onde ORDER BY i.num$fim",
+            arrayOf("$fonte", *args.toTypedArray()),
         ).lista {
             Item(
-                it.getLong(0), it.getLong(1), it.getInt(2), it.getString(3), it.getInt(4), it.getString(5),
-                it.getString(6), it.getString(7), it.getString(8), it.getInt(9) == 1, it.getInt(10) == 1,
+                it.getLong(0), fonte, it.getInt(1), it.getString(2), it.getInt(3), it.getString(4),
+                it.getString(5), it.getString(6), it.getString(7), it.getInt(8) == 1, it.getInt(9) == 1,
             )
         }
 

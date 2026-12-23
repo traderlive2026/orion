@@ -95,14 +95,16 @@ class Painel(private val ctx: Context, private val banco: Banco, base: String, p
 
     /** Apresenta esta TV ao painel, se ainda não fez isso. @return verdadeiro se já foi aceita. */
     @Synchronized
-    fun apresentar(): Boolean {
+    fun apresentar(): Boolean = conversar().getBoolean("ligado")
+
+    private fun conversar(): JSONObject {
         if (!registrada) registrar()
         return try {
-            consultar().getBoolean("ligado")
+            consultar()
         } catch (e: AcessoNegado) {
             // Foi removida do painel: volta a aparecer como nova
             registrar()
-            consultar().getBoolean("ligado")
+            consultar()
         }
     }
 
@@ -129,8 +131,7 @@ class Painel(private val ctx: Context, private val banco: Banco, base: String, p
 
     @Synchronized
     fun sincronizar(): Novidade {
-        if (!apresentar()) return Novidade()
-        val j = consultar()
+        val j = conversar()
         if (!j.optBoolean("ligado")) return Novidade()
         val pedidas = j.optJSONArray("listas")
         var mudou: Long? = null

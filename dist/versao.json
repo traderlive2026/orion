@@ -1,7 +1,7 @@
 {
-  "codigo": 6,
-  "nome": "1.5.0",
+  "codigo": 7,
+  "nome": "1.6.0",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "ed66396b1e0589b58d670ef43bca947c5491bdd0e1609b827692fb9463afa08b",
-  "novidades": "A TV aparece sozinha no painel. No modo simples, OK mostra a lista"
+  "sha256": "a90d1408ed98bc91fe64b1412b5d962c26bf60086c3e3dc7244e4d443dada177",
+  "novidades": "Abre mais rápido, não trava ao baixar listas e menu mais fácil de abrir"
 }

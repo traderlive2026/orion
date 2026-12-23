@@ -57,14 +57,14 @@ fun caixa(cor: Int, raio: Float, borda: Int = 0, larguraBorda: Int = 1): Gradien
     if (borda != 0) setStroke(larguraBorda, borda)
 }
 
-fun View.fundoFoco(normal: Int, foco: Int = Cor.AZUL, raio: Int = 7) {
-    background = StateListDrawable().apply {
-        val r = dp(raio).toFloat()
-        addState(intArrayOf(android.R.attr.state_focused), caixa(foco, r))
-        addState(intArrayOf(android.R.attr.state_pressed), caixa(foco, r))
-        addState(intArrayOf(), caixa(normal, r))
-    }
+fun View.fundoDeFoco(normal: Int, foco: Int = Cor.AZUL, raio: Int = 7) = StateListDrawable().apply {
+    val r = dp(raio).toFloat()
+    addState(intArrayOf(android.R.attr.state_focused), caixa(foco, r))
+    addState(intArrayOf(android.R.attr.state_pressed), caixa(foco, r))
+    addState(intArrayOf(), caixa(normal, r))
 }
+
+fun View.fundoFoco(normal: Int) { background = fundoDeFoco(normal) }
 
 fun Context.texto(t: CharSequence = "", tam: Float = 15f, cor: Int = Cor.TEXTO, forte: Boolean = false) = TextView(this).apply {
     text = t
@@ -152,6 +152,8 @@ class ListaView(c: Context) : RecyclerView(c) {
         layoutManager = LinearLayoutManager(c)
         itemAnimator = null
         setHasFixedSize(true)
+        setItemViewCacheSize(10)
+        recycledViewPool.setMaxRecycledViews(0, 24)
         isFocusable = false
         descendantFocusability = FOCUS_AFTER_DESCENDANTS
         clipToPadding = false
@@ -196,6 +198,8 @@ class Linhas<T>(
 
 /** Linha padrão: texto à esquerda, detalhe à direita. */
 class LinhaView(c: Context, comNumero: Boolean) : LinearLayout(c) {
+    private val livre = fundoDeFoco(Color.TRANSPARENT)
+    private val usada = fundoDeFoco(0x26FFFFFF)
     val numero = c.texto(tam = 14f, cor = Cor.SUAVE)
     val nome = c.texto(tam = 16f).umaLinha()
     val detalhe = c.texto(tam = 13f, cor = Cor.SUAVE).umaLinha()
@@ -208,9 +212,15 @@ class LinhaView(c: Context, comNumero: Boolean) : LinearLayout(c) {
         if (comNumero) addView(numero, lp(dp(54)))
         addView(nome, lp(0, peso = 1f))
         addView(detalhe, lp(esq = dp(8)))
-        fundoFoco(Color.TRANSPARENT)
-        setOnFocusChangeListener { _, f -> cores(f) }
+        background = livre
+        onFocusChangeListener = OnFocusChangeListener { _, f -> cores(f); aoFocar?.invoke(f) }
     }
+
+    /** Chamado quando a linha ganha ou perde o foco. */
+    var aoFocar: ((Boolean) -> Unit)? = null
+
+    /** Destaca a linha em uso. Troca entre dois fundos prontos, sem criar nada durante a rolagem. */
+    fun marcar(sim: Boolean) { val b = if (sim) usada else livre; if (background !== b) background = b }
 
     fun cores(foco: Boolean) {
         val s = if (foco) Color.WHITE else Cor.SUAVE

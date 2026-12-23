@@ -9,8 +9,7 @@ body{margin:0;min-height:100vh;background:linear-gradient(#343e58,#0d0f16) fixed
 main{max-width:820px;margin:0 auto;display:grid;gap:20px}
 .jan{background:var(--jan);border:1px solid var(--lin);border-radius:14px;overflow:hidden;box-shadow:0 18px 50px #0006}
 .barra{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--lin);font-weight:600}
-.barra i{width:13px;height:13px;border-radius:50%;background:#ff5f57}.barra i+i{background:#febc2e}.barra i+i+i{background:#28c840}
-.barra span{margin-left:8px;flex:1}
+.barra span{flex:1}
 .corpo{padding:16px}
 button{font:inherit;color:var(--txt);background:#ffffff1f;border:0;border-radius:8px;padding:9px 16px;min-height:44px;cursor:pointer}
 button.p{background:var(--azul);font-weight:600}button.x{color:#ffb3ae}
@@ -33,10 +32,10 @@ fieldset label{display:flex;align-items:center;gap:10px;color:var(--txt);font-si
 [hidden]{display:none!important}
 #codigo{font-size:24px;letter-spacing:3px;text-transform:uppercase}
 </style></head><body>
-<main id="login" hidden><section class="jan"><div class="barra"><i></i><i></i><i></i><span>Painel do Órion</span></div><div class="corpo">
+<main id="login" hidden><section class="jan"><div class="barra"><span>Painel do Órion</span></div><div class="corpo">
 <form id="fLogin"><label>Senha do painel<input type="password" id="senha" autocomplete="current-password" required></label><button class="p">Entrar</button></form></div></section></main>
 <main id="tudo" hidden>
-<section class="jan"><div class="barra"><i></i><i></i><i></i><span>Aparelhos <em id="conta"></em></span><button id="bLigar">Usar código</button></div><div class="corpo">
+<section class="jan"><div class="barra"><span>Aparelhos <em id="conta"></em></span><button id="bLigar">Usar código</button></div><div class="corpo">
 <div id="novas"></div>
 <form id="fLigar" hidden><label>Código que aparece na TV<input id="codigo" maxlength="9" autocomplete="off" required></label>
 <label>Nome<input id="apNome" maxlength="40" placeholder="Ex.: TV da sala" required></label><label>Lista<select id="apLista"></select></label>
@@ -52,7 +51,7 @@ fieldset label{display:flex;align-items:center;gap:10px;color:var(--txt);font-si
 <div class="linha"><button class="p">Salvar</button><button type="button" data-fecha="fCtl">Fechar</button></div>
 <label>Colocar a TV no canal (número ou nome)<span class="linha"><input id="cCanal" placeholder="Ex.: 3 ou Cultura" autocomplete="off"><button type="button" id="cIr">Ir para o canal</button></span></label>
 <div class="linha"><button type="button" id="cApp">Atualizar o app</button><button type="button" id="cRec">Recarregar canais</button><button type="button" class="x" id="cRem">Remover TV</button></div></form><div id="aps"></div></div></section>
-<section class="jan"><div class="barra"><i></i><i></i><i></i><span>Minhas listas</span><button id="bLista">Nova lista</button></div><div class="corpo">
+<section class="jan"><div class="barra"><span>Minhas listas</span><button id="bLista">Nova lista</button></div><div class="corpo">
 <form id="fLista" hidden><label>Nome<input id="lNome" maxlength="40" placeholder="Ex.: Casa 1" required></label>
 <label>Tipo<select id="lTipo"><option value="1">Xtream Codes</option><option value="0">M3U / M3U8</option><option value="2">Portal / MAC</option></select></label>
 <label id="cUrl"><span></span><input id="lUrl" autocomplete="off" inputmode="url"></label>

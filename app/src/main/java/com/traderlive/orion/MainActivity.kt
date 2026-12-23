@@ -28,7 +28,7 @@ import androidx.media3.ui.SubtitleView
 import java.util.concurrent.Executors
 import kotlin.math.abs
 
-private const val SEGURAR_MENU = 5_000L
+private const val SEGURAR_MENU = 3_000L
 private const val SEGURAR_OPCOES = 700L
 private const val SOME_LISTA = 4_000L
 
@@ -38,7 +38,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     val app get() = application as App
     lateinit var rep: Reprodutor
     private val mao = Handler(Looper.getMainLooper())
-    private val exec = Executors.newFixedThreadPool(2)
+    private val exec = Executors.newFixedThreadPool(4)
 
     private lateinit var raiz: FrameLayout
     private lateinit var quadro: AspectRatioFrameLayout
@@ -70,8 +70,9 @@ class MainActivity : Activity(), Reprodutor.Tela {
         montar()
         setContentView(raiz)
         carregar(inicio = true)
-        verVersao.run()
-        mao.postDelayed(verPainel, 1_500)
+        // Primeiro o canal; o resto espera o vídeo abrir
+        mao.postDelayed(verVersao, 8_000)
+        mao.postDelayed(verPainel, 3_000)
     }
 
     // TV que fica dias ligada também procura versão nova
@@ -103,6 +104,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     private var sincronizando = false
+    private val podeSozinho by lazy { Atualizador.podeSozinho(this) }
 
     fun sincronizarPainel(fim: (String?) -> Unit = {}) {
         if (parado || sincronizando) return
@@ -131,7 +133,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
             .put("tela", "${maxOf(d.widthPixels, d.heightPixels)} × ${minOf(d.widthPixels, d.heightPixels)}")
             .put("lista", fonte?.nome.orEmpty()).put("modo", aj.simplificado).put("sf", aj.soFavoritos)
             .put("tempo", aj.tempoInfo).put("qual", aj.qualidade)
-            .put("auto", aj.atualizarSozinho && Atualizador.podeSozinho(this))
+            .put("auto", aj.atualizarSozinho && podeSozinho)
     }
 
     private fun aplicarAjustes(j: org.json.JSONObject) {
@@ -289,6 +291,11 @@ class MainActivity : Activity(), Reprodutor.Tela {
     private fun carregar(inicio: Boolean) {
         val b = app.banco
         val aj = app.ajustes
+        // Abre o último canal sem esperar a lista inteira ser lida
+        if (inicio) fundo({
+            val f = aj.fonte.takeIf { it > 0 }
+            f?.let { aj.ultimo(it) }?.let { b.porChave(f, it) }?.takeIf { !it.adulto }
+        }) { i -> if (i != null && rep.atual == null && !parado) { rep.tocar(i); mostrarFaixa() } }
         fundo({
             val fs = b.fontes()
             val f = fs.firstOrNull { it.id == aj.fonte } ?: fs.firstOrNull()
@@ -305,11 +312,14 @@ class MainActivity : Activity(), Reprodutor.Tela {
             val atual = rep.atual
             pos = l.indexOfFirst { it.chave == (atual?.chave ?: aj.ultimo(f.id)) }.coerceAtLeast(0)
             // Trocar para o simplificado durante um canal adulto (ou filme) volta ao último canal normal
-            if (inicio || atual == null || (simples() && (atual.adulto || atual.tipo != CANAL))) {
+            val jaAberto = inicio && atual != null && l.getOrNull(pos)?.chave == atual.chave
+            if (jaAberto) mostrarFaixa()
+            else if (inicio || atual == null || (simples() && (atual.adulto || atual.tipo != CANAL))) {
                 if (atual != null) pos = l.indexOfFirst { it.chave == aj.ultimo(f.id) }.coerceAtLeast(0)
                 if (l.isEmpty()) aviso("Esta lista não tem canais para mostrar.") else tocarPosicao(0)
             }
-            if (inicio && System.currentTimeMillis() - f.atualizada > 12 * 3_600_000L) atualizarCalado(f)
+            // Espera o canal estar estável antes de baixar a lista de novo
+            if (inicio && System.currentTimeMillis() - f.atualizada > 12 * 3_600_000L) mao.postDelayed({ if (!parado) atualizarCalado(f) }, 90_000)
         }
     }
 
@@ -330,15 +340,19 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private fun tocarPosicao(espera: Long) {
         val i = fila.getOrNull(pos) ?: return
-        app.ajustes.gravarUltimo(i)
         rep.tocar(i, espera)
+        // Segurando a seta, só grava o canal em que parou
+        mao.removeCallbacks(guardarUltimo)
+        if (espera > 0) mao.postDelayed(guardarUltimo, espera) else guardarUltimo.run()
         mostrarFaixa()
     }
+
+    private val guardarUltimo = Runnable { rep.atual?.let { app.ajustes.gravarUltimo(it) } }
 
     private fun andar(passo: Int) {
         if (fila.isEmpty()) return
         pos = Math.floorMod(pos + passo, fila.size)
-        tocarPosicao(450)
+        tocarPosicao(300)
         if (simples()) mostrarLista()
     }
 
@@ -347,6 +361,12 @@ class MainActivity : Activity(), Reprodutor.Tela {
         pos = p
         tocarPosicao(0)
         if (simples()) mostrarLista()
+    }
+
+    /** Grava favorito e adulto fora da tela, sem esperar o banco. */
+    fun marcar(i: Item, favorito: Boolean = i.favorito, adulto: Boolean = i.adulto): Item {
+        fundo({ app.banco.marcar(i, favorito, adulto) }) {}
+        return i.copy(favorito = favorito, adulto = adulto)
     }
 
     fun marcado(i: Item) {
@@ -384,7 +404,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
         val i = rep.atual ?: return
         val tempo = app.ajustes.tempoInfo
         if (tempo == 0 || pilha.isNotEmpty()) return
-        val n = if (i.tipo != CANAL) "" else ListaSimples.numero(if (simples()) pos + 1 else i.num)
+        // Logo ao ligar, a lista ainda está sendo lida e o número não é conhecido
+        val n = if (i.tipo != CANAL || (simples() && fila.getOrNull(pos)?.chave != i.chave)) "" else ListaSimples.numero(if (simples()) pos + 1 else i.num)
         faixa.mostrar(n, i.nome)
         mao.removeCallbacks(medir)
         amostras.clear()
@@ -439,6 +460,14 @@ class MainActivity : Activity(), Reprodutor.Tela {
             return true
         }
         if (simples() && k == KeyEvent.KEYCODE_DPAD_RIGHT) { if (desceu && e.repeatCount == 0) direitaSimples(); return true }
+        if (simples() && k == KeyEvent.KEYCODE_MENU) {
+            // Botão ☰ do controle duas vezes: abre o menu direto
+            if (desceu && e.repeatCount == 0) {
+                val agora = SystemClock.uptimeMillis()
+                if (agora - ultimoMenu < 1_500) { ultimoMenu = 0; soltarPontos(); menuPontos() } else ultimoMenu = agora
+            }
+            return true
+        }
         if (simples() && desceu && pontosProntos) soltarPontos()
         if (desceu) when (k) {
             KeyEvent.KEYCODE_DPAD_UP -> if (podeAndar()) andar(-1) else if (!simples()) menuCanal()
@@ -469,6 +498,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     // Modo simples: OK mostra a lista; direita duas vezes leva aos 3 pontinhos, e aí o OK abre o menu
     private var ultimaDireita = 0L
+    private var ultimoMenu = 0L
     private var pontosProntos = false
     private val largarPontos = Runnable { soltarPontos() }
 
@@ -751,7 +781,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         val formatos = listOf("Normal", "Preencher a tela", "Aproximar")
         abrirMenu(i.nome, listOfNotNull(
             Opcao(if (i.favorito) "Tirar dos favoritos" else "Favoritar") {
-                val novo = app.banco.marcar(fila.firstOrNull { it.chave == i.chave } ?: i, favorito = !i.favorito)
+                val novo = marcar(fila.firstOrNull { it.chave == i.chave } ?: i, favorito = !i.favorito)
                 marcado(novo); fecharTopo(); recado(if (novo.favorito) "Adicionado aos favoritos" else "Tirado dos favoritos")
             }.takeIf { !i.chave.startsWith("ep:") },
             Opcao("Áudio") { menuFaixas(C.TRACK_TYPE_AUDIO) },

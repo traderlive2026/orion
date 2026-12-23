@@ -12,5 +12,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         Letra.iniciar(this)
+        // Abre o banco enquanto a tela é montada
+        Thread { runCatching { banco.readableDatabase } }.start()
     }
 }

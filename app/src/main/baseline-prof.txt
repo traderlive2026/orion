@@ -1,0 +1,8 @@
+# Partes usadas ao abrir o app e trocar de canal: o Android compila antes, em vez de interpretar
+HSPLcom/traderlive/orion/**;->**(**)**
+HSPLandroidx/media3/common/**;->**(**)**
+HSPLandroidx/media3/datasource/**;->**(**)**
+HSPLandroidx/media3/exoplayer/**;->**(**)**
+HSPLandroidx/media3/extractor/ts/**;->**(**)**
+HSPLandroidx/recyclerview/widget/**;->**(**)**
+Lcom/traderlive/orion/**;

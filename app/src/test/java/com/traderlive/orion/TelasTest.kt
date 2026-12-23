@@ -168,6 +168,10 @@ class TelasTest {
         tecla(KeyEvent.KEYCODE_DPAD_CENTER)
         assertEquals(View.GONE, ls.visibility)
 
+        tecla(KeyEvent.KEYCODE_MENU); tecla(KeyEvent.KEYCODE_MENU)
+        assertTrue("botão de menu duas vezes", achar(MenuView::class.java) != null)
+        tecla(KeyEvent.KEYCODE_BACK)
+
         // Direita duas vezes leva aos pontinhos; outra tecla desiste; OK abre
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
         esperar(2_000)
@@ -186,11 +190,11 @@ class TelasTest {
         tecla(KeyEvent.KEYCODE_BACK)
         assertTrue(achar(MenuView::class.java) == null)
 
-        tecla(KeyEvent.KEYCODE_DPAD_CENTER, 3_000)
-        assertTrue("3 segundos não abrem o menu", achar(MenuView::class.java) == null)
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER, 2_000)
+        assertTrue("2 segundos não abrem o menu", achar(MenuView::class.java) == null)
 
-        tecla(KeyEvent.KEYCODE_DPAD_CENTER, 5_200)
-        assertTrue("5 segundos abrem", achar(MenuView::class.java) != null)
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER, 3_200)
+        assertTrue("3 segundos abrem", achar(MenuView::class.java) != null)
         assertTrue("soltar o OK não escolhe nada", a.simples())
         foto("4-menu")
 

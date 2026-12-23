@@ -15,7 +15,8 @@ Abre no último canal assistido, nunca em um canal adulto.
 | Cima / baixo | Troca de canal |
 | OK | Mostra ou esconde a lista |
 | Direita duas vezes, depois OK | Abre o menu dos 3 pontinhos |
-| Segurar OK por 5 segundos | Também abre o menu |
+| Botão ☰ duas vezes | Abre o menu direto |
+| Segurar OK por 3 segundos | Também abre o menu |
 
 ## Modo completo
 

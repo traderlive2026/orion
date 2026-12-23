@@ -17,6 +17,7 @@ import android.widget.TextView
  */
 @SuppressLint("ViewConstructor")
 class ListaSimples(c: Context, private val escolher: (Int) -> Unit) : LinearLayout(c) {
+    private val fundoSel = List(8) { caixa(Cor.AZUL, dp(10).toFloat()) }
     private val linhas = List(8) { criarLinha() }
     private var primeiro = 0
 
@@ -43,9 +44,10 @@ class ListaSimples(c: Context, private val escolher: (Int) -> Unit) : LinearLayo
             l.visibility = if (i < canais.size) VISIBLE else GONE
             if (i >= canais.size) return@forEachIndexed
             val on = i == sel
-            l.background = caixa(if (on) Cor.AZUL else Color.TRANSPARENT, dp(10).toFloat())
-            (l.getChildAt(0) as TextView).apply { text = numero(i + 1); typeface = if (on) Letra.forte else Letra.normal }
-            (l.getChildAt(1) as TextView).apply { text = canais[i].nome; typeface = if (on) Letra.forte else Letra.normal }
+            l.background = if (on) fundoSel[k] else null
+            val letra = if (on) Letra.forte else Letra.normal
+            (l.getChildAt(0) as TextView).apply { text = numero(i + 1); if (typeface !== letra) typeface = letra }
+            (l.getChildAt(1) as TextView).apply { text = canais[i].nome; if (typeface !== letra) typeface = letra }
         }
         visibility = VISIBLE
     }
@@ -55,7 +57,7 @@ class ListaSimples(c: Context, private val escolher: (Int) -> Unit) : LinearLayo
     }
 }
 
-/** Os 3 pontinhos. Abrem com direita duas vezes e OK, ou segurando por 5 segundos (o anel mostra o progresso). */
+/** Os 3 pontinhos. Abrem com direita duas vezes e OK, ou segurando por 3 segundos (o anel mostra o progresso). */
 class Pontinhos(c: Context) : View(c) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     var progresso = 0f
@@ -65,7 +67,7 @@ class Pontinhos(c: Context) : View(c) {
     var marcado = false
         set(v) { field = v; invalidate() }
 
-    init { contentDescription = "Menu. Segure por 5 segundos" }
+    init { contentDescription = "Menu. Segure por 3 segundos" }
 
     override fun onDraw(g: Canvas) {
         val m = width / 2f
