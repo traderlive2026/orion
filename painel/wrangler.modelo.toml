@@ -1,0 +1,10 @@
+name = "orion-painel"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "BD"
+database_name = "orion-painel"
+database_id = "ID_DO_BANCO"

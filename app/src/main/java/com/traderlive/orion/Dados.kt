@@ -219,4 +219,5 @@ class Ajustes(ctx: Context) {
     }
 }
 
-class ErroLista(msg: String) : Exception(msg)
+open class ErroLista(msg: String) : Exception(msg)
+class AcessoNegado : ErroLista("Acesso negado pelo servidor. Confira seus dados ou se o plano está ativo.")

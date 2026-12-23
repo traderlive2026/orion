@@ -71,6 +71,29 @@ class MainActivity : Activity(), Reprodutor.Tela {
         setContentView(raiz)
         carregar(inicio = true)
         procurarAtualizacao(avisar = false)
+        mao.postDelayed(verPainel, 1_500)
+    }
+
+    /** Busca no painel uma lista nova, ao abrir e a cada 5 minutos. */
+    private val verPainel = object : Runnable {
+        override fun run() {
+            mao.removeCallbacks(this)
+            if (!app.painel.ativo) return
+            sincronizarPainel()
+            mao.postDelayed(this, 5 * 60_000L)
+        }
+    }
+
+    fun sincronizarPainel(fim: (String?) -> Unit = {}) {
+        if (parado) return
+        fundo({ app.painel.sincronizar() }, fim) { id ->
+            if (id != null) {
+                app.ajustes.fonte = id
+                // Se a lista que está tocando só mudou, não interrompe o canal
+                if (rep.atual?.fonte == id) carregar(inicio = false) else usarFonte(id)
+            }
+            fim(null)
+        }
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -149,11 +172,12 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     private var parado = false
-    override fun onStop() { super.onStop(); parado = true; rep.parar() }
+    override fun onStop() { super.onStop(); parado = true; mao.removeCallbacks(verPainel); rep.parar() }
     override fun onStart() {
         super.onStart()
         if (!parado) return
         parado = false
+        mao.post(verPainel)
         // Se o app voltar depois de ter ficado em um canal adulto, também não reabre nele
         val i = rep.atual ?: return
         if (i.adulto) { rep.esquecer(); carregar(inicio = true) } else rep.retomar()
@@ -416,7 +440,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         focos += currentFocus
         (pilha.lastOrNull() as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         // Um menu aberto por outro toma o lugar dele, em vez de ficar por cima
-        (pilha.lastOrNull() as? MenuView)?.visibility = View.INVISIBLE
+        pilha.lastOrNull()?.takeIf { it is MenuView || it is Formulario }?.visibility = View.INVISIBLE
         raiz.isFocusable = false
         pilha += v
         // Fundo que segura o toque fora da janela; tocar fora fecha
@@ -456,6 +480,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private fun abrirFormulario(f: Fonte?) =
         abrir(Formulario(this, f), FrameLayout.LayoutParams(minOf(dp(560), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, Gravity.CENTER).apply { setMargins(0, dp(12), 0, dp(12)) })
+
+    fun abrirPainel() = abrir(Parear(this), FrameLayout.LayoutParams(minOf(dp(520), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, Gravity.CENTER))
 
     fun abrirMenu(titulo: String?, ops: List<Opcao>, canto: Boolean = false, foco: Int = 0) {
         val v = MenuView(this, titulo, ops) { fecharTopo() }
@@ -521,7 +547,10 @@ class MainActivity : Activity(), Reprodutor.Tela {
     private fun menuListas() = fundo({ app.banco.fontes() }) { fs ->
         val tipos = listOf("M3U", "Xtream Codes", "Portal / MAC")
         abrirMenu("Minhas listas", fs.map { f -> Opcao(f.nome, if (f.id == fonte?.id) "Em uso" else "", tipos[f.tipo]) { menuLista(f) } } +
-            Opcao("Adicionar lista") { abrirFormulario(null) })
+            listOfNotNull(
+                Opcao("Receber do painel", app.painel.nome, "Envie a lista pelo celular ou computador") { abrirPainel() }.takeIf { app.painel.disponivel },
+                Opcao("Adicionar lista") { abrirFormulario(null) },
+            ))
     }
 
     private fun menuLista(f: Fonte) = abrirMenu(

@@ -5,7 +5,9 @@ import android.app.Application
 class App : Application() {
     val banco by lazy { Banco(this) }
     val ajustes by lazy { Ajustes(this) }
-    val catalogo by lazy { Catalogo(banco) }
+    val painel by lazy { Painel(this, banco, enderecoPainel) { catalogo.atualizar(it) } }
+    val catalogo: Catalogo by lazy { Catalogo(banco) { painel.credencial(it) } }
+    internal var enderecoPainel = BuildConfig.URL_PAINEL
 
     override fun onCreate() {
         super.onCreate()

@@ -19,10 +19,13 @@ android {
         applicationId = "com.traderlive.orion"
         minSdk = 23
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         buildConfigField("String", "URL_VERSAO",
             "\"https://raw.githubusercontent.com/traderlive2026/orion/main/dist/versao.json\"")
+        // Endereço do painel no Cloudflare. Sem o arquivo, a opção não aparece no app
+        val painel = rootProject.file("painel/endereco.txt").takeIf { it.exists() }?.readText()?.trim().orEmpty()
+        buildConfigField("String", "URL_PAINEL", "\"$painel\"")
     }
     signingConfigs {
         if (chave.containsKey("senha")) create("release") {
@@ -48,7 +51,10 @@ android {
     kotlinOptions { jvmTarget = "17" }
     testOptions {
         unitTests.isIncludeAndroidResources = true
-        unitTests.all { it.systemProperty("robolectric.dependency.repo.url", "https://repo1.maven.org/maven2") }
+        unitTests.all {
+            it.systemProperty("robolectric.dependency.repo.url", "https://repo1.maven.org/maven2")
+            it.systemProperty("sun.net.http.allowRestrictedHeaders", "true")
+        }
     }
     lint { checkReleaseBuilds = false }
 }

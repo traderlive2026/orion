@@ -1,7 +1,7 @@
 {
-  "codigo": 1,
-  "nome": "1.0.0",
+  "codigo": 2,
+  "nome": "1.1.0",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "33d4a618e9ac47defc833bd6cb4456918b203590349d768ffd662080ccbedc6c",
-  "novidades": "Primeira versão do Órion"
+  "sha256": "da969c164176cab876a9a321cf056deed9057a718f1f4ded080ceb94c4cd6c54",
+  "novidades": "Receba suas listas pelo painel, do celular ou computador"
 }

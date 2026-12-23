@@ -30,7 +30,7 @@ object Rede {
                     url = URL(url, c.getHeaderField("Location") ?: throw ErroLista("O servidor respondeu com erro $codigo."))
                     return@repeat
                 }
-                if (codigo == 401 || codigo == 403) throw ErroLista("Acesso negado pelo servidor. Confira seus dados ou se o plano está ativo.")
+                if (codigo == 401 || codigo == 403) throw AcessoNegado()
                 if (codigo !in 200..299) throw ErroLista("O servidor respondeu com erro $codigo.")
                 return c.inputStream.use(ler)
             } finally {
@@ -361,7 +361,7 @@ class Portal(private val f: Fonte) {
 
 // ---------------------------------------------------------------- Ponto único usado pelas telas
 
-class Catalogo(private val banco: Banco) {
+class Catalogo(private val banco: Banco, private val credencial: (String) -> Map<String, String> = { emptyMap() }) {
     private var portal: Pair<Fonte, Portal>? = null
 
     /** Baixa a lista e grava no banco. Roda fora da tela principal. */
@@ -370,7 +370,7 @@ class Catalogo(private val banco: Banco) {
             when (f.tipo) {
                 XTREAM -> Xtream(f).importar(add)
                 PORTAL -> Portal(f).importar(add)
-                else -> Rede.abrir(f.url.trim().let { if ("://" in it) it else "http://$it" }) { ListaM3u.ler(it.bufferedReader(), add) }
+                else -> Rede.abrir(f.url.trim().let { if ("://" in it) it else "http://$it" }, credencial(f.url)) { ListaM3u.ler(it.bufferedReader(), add) }
             }
         }
     } catch (e: Exception) {

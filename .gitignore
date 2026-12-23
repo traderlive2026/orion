@@ -8,3 +8,7 @@ local.properties
 chave/
 .kotlin/
 _to_delete/
+painel/wrangler.toml
+painel/.wrangler/
+painel/.publicacao.log
+painel/.dev.vars

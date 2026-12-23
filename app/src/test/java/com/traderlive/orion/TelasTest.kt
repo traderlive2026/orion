@@ -73,6 +73,19 @@ class TelasTest {
         foto("1-nova-lista")
     }
 
+    @Test fun painel() {
+        val base = System.getenv("PAINEL_TESTE").orEmpty()
+        org.junit.Assume.assumeTrue(base.isNotEmpty())
+        app.enderecoPainel = base
+        abrir()
+        foto("8-nova-lista-painel")
+        a.abrirPainel()
+        repeat(4) { esperar() }
+        foto("9-codigo")
+        tecla(KeyEvent.KEYCODE_BACK)
+        assertTrue(achar(Parear::class.java) == null && achar(Formulario::class.java) != null)
+    }
+
     @Test fun simplificado() {
         val id = preparar()
         app.ajustes.gravarUltimo(app.banco.itens(id, CANAL)[3])

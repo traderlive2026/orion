@@ -20,6 +20,11 @@ Para abrir o menu, segure **OK por 5 segundos** (no tablet, segure os 3 pontinho
 | Segurar OK | Favoritar, áudio, legenda e formato |
 | Segurar OK em um canal da lista | Favoritar ou marcar como adulto |
 
+## Painel
+
+Painel privado no Cloudflare para enviar listas às TVs. Na TV: **Minhas listas > Receber do painel**; no painel: **Ligar aparelho**.
+Para publicar ou trocar a senha, abra `painel/instalar.command` no Mac. As senhas ficam só no Cloudflare.
+
 ## Lançar uma versão nova
 
 1. Aumente `versionCode` e `versionName` em `app/build.gradle.kts`

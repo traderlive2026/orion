@@ -217,13 +217,14 @@ class Formulario(private val m: MainActivity, private val antiga: Fonte?) : Fram
         val seg = linha(m)
         abas.forEachIndexed { i, b -> seg.addView(b.apply { setPadding(dp(4), 0, dp(4), 0) }, lp(0, dp(40), 1f, esq = if (i == 0) 0 else dp(8))) }
         c.addView(seg, lp(MATCH_PARENT))
-        fun par(r: TextView, v: View) { c.addView(r, lp(topo = dp(12))); c.addView(v, lp(MATCH_PARENT, topo = dp(6))) }
+        fun par(r: TextView, v: View) { c.addView(r, lp(topo = dp(9))); c.addView(v, lp(MATCH_PARENT, topo = dp(5))) }
         par(rotulo("Nome"), nome)
         par(rotUrl, url)
         par(rotUsuario, usuario)
         par(rotSenha, senha)
         par(rotMac, mac)
         c.addView(salvar, lp(MATCH_PARENT, dp(44), topo = dp(16)))
+        if (antiga == null && m.app.painel.disponivel) c.addView(m.botao("Receber do painel") { m.abrirPainel() }, lp(MATCH_PARENT, dp(44), topo = dp(8)))
         c.addView(estado, lp(MATCH_PARENT, topo = dp(10)))
         j.addView(ScrollView(m).apply { addView(c); isFocusable = false }, lp(MATCH_PARENT))
         addView(j, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
