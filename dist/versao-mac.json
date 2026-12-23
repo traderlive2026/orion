@@ -1,7 +1,7 @@
 {
-  "codigo": 2,
-  "nome": "1.0.1",
-  "zip": "https://github.com/traderlive2026/orion/releases/download/mac-1.0.1/Orion-Mac.zip",
-  "sha256": "1a781f2e2e5b201166fb6f647a8190eace5c14e5b62f1e32b94be8a245b79d15",
-  "novidades": "Primeira versão do Órion para Mac."
+  "codigo": 3,
+  "nome": "1.0.2",
+  "zip": "https://github.com/traderlive2026/orion/releases/download/mac-1.0.2/Orion-Mac.zip",
+  "sha256": "7ed7866adafa00616fe379295faa4304dfcdba20d1e1a9c6415ba924b87fa764",
+  "novidades": "Se a imagem congelar, o canal abre de novo sozinho."
 }
