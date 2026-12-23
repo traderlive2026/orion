@@ -19,8 +19,9 @@ android {
         applicationId = "com.traderlive.orion"
         minSdk = 23
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.7.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = 9
+        versionName = "1.8.0"
         buildConfigField("String", "URL_VERSAO",
             "\"https://raw.githubusercontent.com/traderlive2026/orion/main/dist/versao.json\"")
         // Endereço do painel no Cloudflare. Sem o arquivo, a opção não aparece no app
@@ -64,8 +65,12 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:$media3")
     implementation("androidx.media3:media3-exoplayer-hls:$media3")
     implementation("androidx.media3:media3-ui:$media3")
+    implementation("androidx.media3:media3-datasource-okhttp:$media3")
+    implementation("com.squareup.okhttp3:okhttp:5.3.2")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
 
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("androidx.test.ext:junit:1.3.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("androidx.test:monitor:1.8.0")
     testImplementation("org.robolectric:robolectric:4.16")

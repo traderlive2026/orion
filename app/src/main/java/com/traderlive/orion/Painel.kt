@@ -8,8 +8,6 @@ import android.view.Gravity
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.widget.FrameLayout
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 import java.security.SecureRandom
 
 /** O que mudou em uma consulta ao painel. */
@@ -66,23 +64,11 @@ class Painel(private val ctx: Context, private val banco: Banco, base: String, p
         fun novo(n: Int) = ByteArray(n).also(r::nextBytes).joinToString("") { "%02x".format(it) }
         val id = novo(16)
         val segredo = novo(32)
-        val c = URL("$base/tv/registrar").openConnection() as HttpURLConnection
-        try {
-            c.requestMethod = "POST"
-            c.connectTimeout = 15_000
-            c.readTimeout = 15_000
-            c.doOutput = true
-            c.setRequestProperty("Content-Type", "application/json")
-            c.outputStream.use { it.write(JSONObject().put("id", id).put("segredo", segredo).put("modelo", modelo()).toString().toByteArray()) }
-            if (c.responseCode == 429) throw ErroLista("Muitos pedidos ao painel. Espere um pouco e tente de novo.")
-            if (c.responseCode != 200) throw ErroLista("O painel não respondeu. Tente de novo.")
-            val codigo = JSONObject(c.inputStream.bufferedReader().readText()).getString("codigo")
-            p.edit().putString("id", id).putString("segredo", segredo).putString("codigo", codigo)
-                .remove("nome").remove("estado").remove("resposta").remove("ajustesN").remove("ordemN").apply()
-            return codigo
-        } finally {
-            c.disconnect()
-        }
+        val pedido = JSONObject().put("id", id).put("segredo", segredo).put("modelo", modelo()).toString()
+        val codigo = JSONObject(Rede.enviar("$base/tv/registrar", pedido)).getString("codigo")
+        p.edit().putString("id", id).putString("segredo", segredo).putString("codigo", codigo)
+            .remove("nome").remove("estado").remove("resposta").remove("ajustesN").remove("ordemN").apply()
+        return codigo
     }
 
     private fun consultar(): JSONObject {

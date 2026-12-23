@@ -40,6 +40,7 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
     private val itens = Linhas<Item>(42, { LinhaView(it, true) }, { v, i, _ ->
         (v as LinhaView).apply {
             numero.text = i.num.toString()
+            logo.mostrar(i)
             nome.text = i.nome
             detalhe.text = listOfNotNull("Favorito".takeIf { i.favorito }, "18+".takeIf { i.adulto }).joinToString("  ")
             marcar(i.chave == m.rep.atual?.chave && i.fonte == m.rep.atual?.fonte)

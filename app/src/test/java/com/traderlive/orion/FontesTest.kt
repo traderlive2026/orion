@@ -124,6 +124,18 @@ class FontesTest {
         assertEquals("http://srv/live/1.ts?play_token=z", app.catalogo.transmissao(c[0]).url)
     }
 
+    @Test fun nomesLogosEReserva() {
+        assertEquals("TV Clube", Nome.limpar("TV Clube (720p)"))
+        assertEquals("Nova Era TV", Nome.limpar("Nova Era TV (1080p) [Not 24/7]"))
+        assertEquals("Canal (Sul)", Nome.limpar("Canal (Sul)"))
+        assertEquals("(720p)", Nome.limpar("(720p)"))
+        val f = nova(Fonte(nome = "m", tipo = M3U, url = "$base/lista.m3u"))
+        app.catalogo.atualizar(f)
+        assertEquals("http://l/a,b.png", app.banco.itens(f.id, CANAL)[0].logo)
+        assertEquals(listOf(3000, 5000, 11000, 12000), listOf(1, 2, 5, 40).map { Folga.exigida(it) })
+        assertEquals(listOf("C", "R", "T"), listOf("TV Cultura", "Record News", "TV").map { LogoView.inicial(it) })
+    }
+
     @Test fun adulto() {
         for (s in listOf("Adultos", "ADULTO | 24h", "XXX", "Filmes +18", "18+ Vip", "Erótico", "Sexy Hot")) assertTrue(s, Adulto.reconhece(s, ""))
         for (s in listOf("Adult Swim", "Canal 18", "Notícias", "Essex TV", "Sexta Show")) assertFalse(s, Adulto.reconhece("", s))

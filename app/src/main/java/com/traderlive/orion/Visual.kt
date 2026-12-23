@@ -142,7 +142,7 @@ fun Context.janela() = coluna(this).apply {
     background = caixa(Cor.JANELA, dp(14).toFloat(), 0x33FFFFFF, dp(1))
     clipToOutline = true
     isClickable = true
-    elevation = dp(12).toFloat()
+    // Sem sombra: desenhar sombra por cima do vídeo pesa em TV Box fraca
 }
 
 /** Lista reciclada simples: só desenha as linhas que aparecem na tela. */
@@ -200,6 +200,7 @@ class Linhas<T>(
 class LinhaView(c: Context, comNumero: Boolean) : LinearLayout(c) {
     private val livre = fundoDeFoco(Color.TRANSPARENT)
     private val usada = fundoDeFoco(0x26FFFFFF)
+    val logo = LogoView(c)
     val numero = c.texto(tam = 14f, cor = Cor.SUAVE)
     val nome = c.texto(tam = 16f).umaLinha()
     val detalhe = c.texto(tam = 13f, cor = Cor.SUAVE).umaLinha()
@@ -209,7 +210,10 @@ class LinhaView(c: Context, comNumero: Boolean) : LinearLayout(c) {
         gravity = Gravity.CENTER_VERTICAL
         isFocusable = true
         setPadding(dp(12), 0, dp(12), 0)
-        if (comNumero) addView(numero, lp(dp(54)))
+        if (comNumero) {
+            addView(numero, lp(dp(50)))
+            addView(logo, lp(dp(30), dp(30)).apply { rightMargin = dp(12) })
+        }
         addView(nome, lp(0, peso = 1f))
         addView(detalhe, lp(esq = dp(8)))
         background = livre

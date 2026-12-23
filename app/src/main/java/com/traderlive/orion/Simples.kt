@@ -8,33 +8,43 @@ import android.graphics.Paint
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
 
 /**
- * Lista do modo simplificado: só número e nome, no meio da tela.
+ * Lista do modo simplificado: número, logo e nome, compacta na lateral esquerda.
  * São sempre no máximo 8 linhas reaproveitadas, mesmo com milhares de canais.
  */
 @SuppressLint("ViewConstructor")
 class ListaSimples(c: Context, private val escolher: (Int) -> Unit) : LinearLayout(c) {
-    private val fundoSel = List(8) { caixa(Cor.AZUL, dp(10).toFloat()) }
-    private val linhas = List(8) { criarLinha() }
+    private inner class Linha(c: Context) : LinearLayout(c) {
+        val num = c.texto(tam = 16f, cor = Cor.SUAVE).apply { gravity = Gravity.CENTER }
+        val logo = LogoView(c)
+        val nome = c.texto(tam = 18f).umaLinha()
+        val sel = caixa(Cor.AZUL, dp(9).toFloat())
+
+        init {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(4), 0, dp(10), 0)
+            addView(num, lp(dp(48)))
+            addView(logo, lp(dp(32), dp(32)))
+            addView(nome, lp(0, peso = 1f, esq = dp(12)))
+        }
+    }
+
+    private val linhas = List(8) { Linha(c) }
     private var primeiro = 0
 
     init {
         orientation = VERTICAL
-        background = caixa(Cor.JANELA, dp(16).toFloat(), 0x33FFFFFF, dp(1))
-        setPadding(dp(12), dp(12), dp(12), dp(10))
+        background = caixa(Cor.JANELA, dp(14).toFloat(), 0x33FFFFFF, dp(1))
+        setPadding(dp(8), dp(8), dp(8), dp(6))
         isClickable = true
-        linhas.forEach { addView(it, lp(MATCH_PARENT, dp(52)).apply { bottomMargin = dp(2) }) }
+        linhas.forEachIndexed { k, l ->
+            l.setOnClickListener { escolher(primeiro + k) }
+            addView(l, lp(MATCH_PARENT, dp(42)).apply { bottomMargin = dp(2) })
+        }
         visibility = GONE
-    }
-
-    private fun criarLinha() = linha(context).apply {
-        setPadding(dp(18), 0, dp(18), 0)
-        addView(context.texto(tam = 24f), lp(dp(86)))
-        addView(context.texto(tam = 24f).umaLinha(), lp(0, peso = 1f))
-        setOnClickListener { v -> escolher(primeiro + indexOfChild(v)) }
     }
 
     fun mostrar(canais: List<Item>, sel: Int) {
@@ -44,10 +54,13 @@ class ListaSimples(c: Context, private val escolher: (Int) -> Unit) : LinearLayo
             l.visibility = if (i < canais.size) VISIBLE else GONE
             if (i >= canais.size) return@forEachIndexed
             val on = i == sel
-            l.background = if (on) fundoSel[k] else null
+            l.background = if (on) l.sel else null
             val letra = if (on) Letra.forte else Letra.normal
-            (l.getChildAt(0) as TextView).apply { text = numero(i + 1); if (typeface !== letra) typeface = letra }
-            (l.getChildAt(1) as TextView).apply { text = canais[i].nome; if (typeface !== letra) typeface = letra }
+            l.num.text = numero(i + 1)
+            l.num.setTextColor(if (on) Color.WHITE else Cor.SUAVE)
+            l.nome.text = canais[i].nome
+            if (l.nome.typeface !== letra) l.nome.typeface = letra
+            l.logo.mostrar(canais[i])
         }
         visibility = VISIBLE
     }
@@ -87,40 +100,43 @@ class Pontinhos(c: Context) : View(c) {
     }
 }
 
-/** Rodapé centralizado com número, nome, resolução e velocidade, que aparece ao entrar em um canal. */
-class Faixa(c: Context) : LinearLayout(c) {
-    private val num = c.texto(tam = 30f, forte = true)
-    private val nome = c.texto(tam = 24f, forte = true).umaLinha()
-    private val selo = c.texto(tam = 13f, forte = true)
-    private val detalhe = c.texto(tam = 15f, cor = Cor.SUAVE).umaLinha().apply { gravity = Gravity.CENTER }
+/** Rodapé centralizado: logo, número, nome, resolução e velocidade. Aparece ao entrar em um canal. */
+class Faixa(c: Context) : FrameLayout(c) {
+    private val logo = LogoView(c)
+    private val num = c.texto(tam = 26f, forte = true)
+    private val nome = c.texto(tam = 21f, forte = true).umaLinha()
+    private val selo = c.texto(tam = 12f, forte = true)
+    private val detalhe = c.texto(tam = 14f, cor = Cor.SUAVE).umaLinha().apply { gravity = Gravity.CENTER }
 
     init {
-        orientation = VERTICAL
-        gravity = Gravity.CENTER
         background = caixa(Cor.JANELA, dp(14).toFloat(), 0x33FFFFFF, dp(1))
-        setPadding(dp(24), dp(14), dp(24), dp(14))
+        setPadding(dp(14), dp(12), dp(14), dp(12))
+        val col = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER }
         val l = linha(c).apply { gravity = Gravity.CENTER }
         l.addView(num, lp())
-        // Nome comprido encolhe com reticências, sem empurrar o número nem o selo
-        l.addView(nome, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, 0f).apply { leftMargin = dp(14) })
-        nome.maxWidth = dp(360)
+        nome.maxWidth = dp(270)
+        l.addView(nome, lp(esq = dp(12)))
         selo.background = caixa(Cor.CONTROLE, dp(5).toFloat())
-        selo.setPadding(dp(8), dp(5), dp(8), dp(5))
+        selo.setPadding(dp(7), dp(4), dp(7), dp(4))
         selo.visibility = GONE
-        l.addView(selo, lp(esq = dp(14)))
-        addView(l, lp(MATCH_PARENT))
-        addView(detalhe, lp(MATCH_PARENT, topo = dp(7)))
+        l.addView(selo, lp(esq = dp(12)))
+        col.addView(l, lp(MATCH_PARENT))
+        col.addView(detalhe, lp(MATCH_PARENT, topo = dp(6)))
+        // O texto fica no centro exato da caixa; a logo ocupa a esquerda sem deslocar nada
+        addView(col, LayoutParams(MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER).apply { setMargins(dp(58), 0, dp(58), 0) })
+        addView(logo, LayoutParams(dp(48), dp(48), Gravity.START or Gravity.CENTER_VERTICAL))
         visibility = GONE
     }
 
-    fun mostrar(n: String, t: String) {
+    fun mostrar(n: String, i: Item) {
         num.text = n
         num.visibility = if (n.isEmpty()) GONE else VISIBLE
-        nome.text = t
+        nome.text = i.nome
+        logo.mostrar(i)
         visibility = VISIBLE
     }
 
-    fun detalhe(t: String) { detalhe.text = t }
+    fun detalhe(t: String) { if (detalhe.text.toString() != t) detalhe.text = t }
 
     fun qualidade(q: String) { selo.text = q; selo.visibility = if (q.isEmpty()) GONE else VISIBLE }
 }

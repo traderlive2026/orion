@@ -112,7 +112,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         if (parado || sincronizando) return
         sincronizando = true
         contarAoPainel()
-        fundo({ app.painel.sincronizar() }, { sincronizando = false; fim(it) }) { n ->
+        fundo({ runCatching { Aparelho.medidas(this, app.painel.info) }; app.painel.sincronizar() }, { sincronizando = false; fim(it) }) { n ->
             sincronizando = false
             n.ajustes?.let(::aplicarAjustes)
             if (n.fonte != null) {
@@ -144,7 +144,6 @@ class MainActivity : Activity(), Reprodutor.Tela {
             if (agora - contadoEm > 5_000) { contadoEm = agora; contados = b }
             pn.info.put("video", rep.detalhes()).put("vel", velMedia).put("trav", rep.travadas).put("desde", rep.desde)
         }
-        runCatching { Aparelho.medidas(this, pn.info) }
     }
 
     private var contadoEm = 0L
@@ -222,7 +221,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         val margem = dp(28)
         val larg = resources.displayMetrics.widthPixels
         faixa = Faixa(this)
-        raiz.addView(faixa, FrameLayout.LayoutParams(minOf(dp(560), larg - 2 * margem), WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = margem })
+        raiz.addView(faixa, FrameLayout.LayoutParams(minOf(dp(540), larg - 2 * dp(20)), WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(24) })
 
         barra = texto(tam = 18f, forte = true).apply {
             background = caixa(Cor.JANELA, dp(12).toFloat())
@@ -232,7 +231,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         raiz.addView(barra, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(136) })
 
         lista = ListaSimples(this) { irPara(it) }
-        raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(500), larg - 2 * margem), WRAP_CONTENT, Gravity.CENTER))
+        raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(320), larg - 2 * dp(20)), WRAP_CONTENT, Gravity.START or Gravity.TOP).apply { setMargins(dp(20), dp(24), 0, 0) })
 
         pontos = Pontinhos(this).apply { visibility = View.GONE }
         raiz.addView(pontos, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, margem, margem, 0) })
@@ -337,7 +336,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
                 if (l.isEmpty()) aviso("Esta lista não tem canais para mostrar.") else tocarPosicao(0)
             }
             // Espera o canal estar estável antes de baixar a lista de novo
-            if (inicio && System.currentTimeMillis() - f.atualizada > 12 * 3_600_000L) mao.postDelayed({ if (!parado) atualizarCalado(f) }, 90_000)
+            if (inicio && System.currentTimeMillis() - f.atualizada > 12 * 3_600_000L) mao.postDelayed({ if (!parado) atualizarCalado(f) }, if (f.atualizada == 0L) 12_000 else 90_000)
         }
     }
 
@@ -394,11 +393,9 @@ class MainActivity : Activity(), Reprodutor.Tela {
             fila.firstOrNull { !it.adulto && it.tipo == CANAL }?.let { app.ajustes.gravarUltimo(it) }
     }
 
-    private var infoDepois = false
     private val sumirLista = Runnable {
         lista.visibility = View.GONE
         pontos.visibility = View.GONE
-        if (infoDepois) { infoDepois = false; mostrarInfo() }
     }
 
     private val sumirInfo = Runnable { faixa.visibility = View.GONE; mao.removeCallbacks(medir) }
@@ -424,7 +421,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         if (tempo == 0 || pilha.isNotEmpty()) return
         // Logo ao ligar, a lista ainda está sendo lida e o número não é conhecido
         val n = if (i.tipo != CANAL || (simples() && fila.getOrNull(pos)?.chave != i.chave)) "" else ListaSimples.numero(if (simples()) pos + 1 else i.num)
-        faixa.mostrar(n, i.nome)
+        faixa.mostrar(n, i)
         mao.removeCallbacks(medir)
         amostras.clear()
         medir.run()
@@ -440,8 +437,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
     private fun mostrarLista() {
         if (fila.isEmpty()) return
         lista.mostrar(fila, pos)
-        sumirInfo.run()
-        infoDepois = true
+        // A lista fica à esquerda e o rodapé embaixo: os dois cabem juntos
+        mostrarInfo()
         pontos.visibility = View.VISIBLE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, SOME_LISTA)
@@ -637,7 +634,6 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private fun abrir(v: View, lp: FrameLayout.LayoutParams) {
         mao.removeCallbacks(sumirLista)
-        infoDepois = false
         sumirLista.run()
         sumirInfo.run()
         focos += currentFocus

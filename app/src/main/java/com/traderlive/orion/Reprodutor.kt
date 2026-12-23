@@ -15,14 +15,14 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import androidx.media3.common.text.CueGroup
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
-import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.upstream.DefaultLoadErrorHandlingPolicy
 import java.util.concurrent.Executors
 
 /** Toca os canais usando o decodificador do próprio aparelho (H.264, H.265, até 4K). */
@@ -49,27 +49,15 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         override fun onTransferEnd(s: DataSource, d: DataSpec, rede: Boolean) = Unit
         override fun onBytesTransferred(s: DataSource, d: DataSpec, rede: Boolean, n: Int) { if (rede) recebidos.addAndGet(n.toLong()) }
     }
-    private val http = DefaultHttpDataSource.Factory()
+    private val http = OkHttpDataSource.Factory(Rede.cliente.newBuilder().readTimeout(12, java.util.concurrent.TimeUnit.SECONDS).build())
         .setTransferListener(contador)
-        .setAllowCrossProtocolRedirects(true)
-        .setConnectTimeoutMs(12_000)
-        .setReadTimeoutMs(15_000)
+    private val folga = Folga(reserva(ctx))
 
     val player: ExoPlayer = ExoPlayer.Builder(ctx)
-        .setRenderersFactory(DefaultRenderersFactory(ctx).setEnableDecoderFallback(true).apply {
-            // Decodificação fora da linha principal: menos quadros perdidos em Fire TV e TV Box
-            if (android.os.Build.VERSION.SDK_INT in 29..30) forceEnableMediaCodecAsynchronousQueueing()
-        })
-        .setMediaSourceFactory(DefaultMediaSourceFactory(http))
-        .setLoadControl(
-            // Pouca memória e troca de canal rápida
-            DefaultLoadControl.Builder()
-                // Abre com 0,7 s guardado; depois de uma falha espera 3 s para não travar de novo
-                .setBufferDurationsMs(20_000, 50_000, 700, 3_000)
-                .setTargetBufferBytes(reserva(ctx))
-                .setPrioritizeTimeOverSizeThresholds(false)
-                .build(),
-        )
+        .setRenderersFactory(DefaultRenderersFactory(ctx).setEnableDecoderFallback(true))
+        .setMediaSourceFactory(DefaultMediaSourceFactory(http).setLoadErrorHandlingPolicy(DefaultLoadErrorHandlingPolicy(6)))
+        .setWakeMode(C.WAKE_MODE_NETWORK)
+        .setLoadControl(folga)
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_MOVIE).build(), true)
         .build()
 
@@ -103,8 +91,8 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(s: Int) {
                 when (s) {
-                    Player.STATE_READY -> { falhas = 0; tela.aviso(null); lembrar(); abriu = true }
-                    Player.STATE_BUFFERING -> if (abriu) travadas++
+                    Player.STATE_READY -> { mao.removeCallbacks(parado); falhas = 0; tela.aviso(null); lembrar(); abriu = true }
+                    Player.STATE_BUFFERING -> { if (abriu) { travadas++; folga.travou() }; vigiar() }
                     Player.STATE_ENDED -> if (aoVivo()) falhou(null) else tela.tocando(false)
                     else -> Unit
                 }
@@ -156,6 +144,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         tela.imagem(false)
         abriu = false
         travadas = 0
+        folga.novoCanal()
         desde = System.currentTimeMillis()
         val n = ++pedido
         mao.postDelayed({ if (n == pedido) buscar(n) }, espera)
@@ -187,7 +176,15 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         player.playWhenReady = true
     }
 
+    // Servidor que aceita a conexão e para de mandar vídeo: não fica esperando para sempre
+    private val parado = Runnable { if (player.playbackState == Player.STATE_BUFFERING) falhou(null) }
+    private fun vigiar() {
+        mao.removeCallbacks(parado)
+        mao.postDelayed(parado, 20_000)
+    }
+
     private fun falhou(e: PlaybackException?) {
+        mao.removeCallbacks(parado)
         when (e?.errorCode) {
             PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> { player.seekToDefaultPosition(); player.prepare(); return }
             PlaybackException.ERROR_CODE_PARSING_CONTAINER_UNSUPPORTED ->

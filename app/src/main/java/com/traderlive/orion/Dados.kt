@@ -38,7 +38,14 @@ data class Item(
     val ext: String = "",
     val adulto: Boolean = false,
     val favorito: Boolean = false,
+    val logo: String = "",
 )
+
+/** Tira do nome as marcas que as listas gratuitas acrescentam, como "(720p)" e "[Not 24/7]". */
+object Nome {
+    private val marcas = Regex("""\s*[(\[](\d{3,4}[pi]|not 24/7|geo-?blocked|offline)[)\]]""", RegexOption.IGNORE_CASE)
+    fun limpar(n: String): String = if (n.indexOf('(') < 0 && n.indexOf('[') < 0) n else marcas.replace(n, "").trim().ifEmpty { n }
+}
 
 /** Reconhece conteúdo adulto pelo nome da categoria ou do canal. */
 object Adulto {
@@ -64,7 +71,7 @@ object Adulto {
 
 private const val LOTE = 2000
 
-class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 2) {
+class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 3) {
 
     override fun onConfigure(db: SQLiteDatabase) {
         db.enableWriteAheadLogging()
@@ -76,7 +83,7 @@ class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 2) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE fonte(id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT, tipo INT, url TEXT, usuario TEXT, senha TEXT, mac TEXT, atualizada INT DEFAULT 0, lote INT)")
-        db.execSQL("CREATE TABLE item(id INTEGER PRIMARY KEY, fonte INT, tipo INT, chave TEXT, num INT, nome TEXT, categoria TEXT, url TEXT, ext TEXT, adulto INT)")
+        db.execSQL("CREATE TABLE item(id INTEGER PRIMARY KEY, fonte INT, tipo INT, chave TEXT, num INT, nome TEXT, categoria TEXT, url TEXT, ext TEXT, adulto INT, logo TEXT)")
         db.execSQL("CREATE INDEX item_cat ON item(fonte, tipo, categoria, num)")
         db.execSQL("CREATE INDEX item_num ON item(fonte, tipo, num)")
         db.execSQL("CREATE INDEX item_chave ON item(fonte, chave)")
@@ -89,6 +96,11 @@ class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 2) {
             db.execSQL("CREATE INDEX IF NOT EXISTS item_num ON item(fonte, tipo, num)")
             db.execSQL("ALTER TABLE fonte ADD COLUMN lote INT")
             db.execSQL("UPDATE fonte SET lote=id")
+        }
+        if (antiga < 3) {
+            db.execSQL("ALTER TABLE item ADD COLUMN logo TEXT")
+            // Baixa as listas de novo logo ao abrir, para trazer as logos
+            db.execSQL("UPDATE fonte SET atualizada=0")
         }
     }
 
@@ -138,7 +150,7 @@ class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 2) {
         val nums = IntArray(3)
         val adultos = Adulto.PorCategoria()
         val pilha = ArrayList<Item>(LOTE)
-        db.compileStatement("INSERT INTO item(fonte,tipo,chave,num,nome,categoria,url,ext,adulto) VALUES(?,?,?,?,?,?,?,?,?)").use { st ->
+        db.compileStatement("INSERT INTO item(fonte,tipo,chave,num,nome,categoria,url,ext,adulto,logo) VALUES(?,?,?,?,?,?,?,?,?,?)").use { st ->
             fun gravar() {
                 if (pilha.isEmpty()) return
                 transacao {
@@ -147,11 +159,12 @@ class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 2) {
                         st.bindLong(2, i.tipo.toLong())
                         st.bindString(3, i.chave)
                         st.bindLong(4, (++nums[i.tipo]).toLong())
-                        st.bindString(5, i.nome)
+                        st.bindString(5, Nome.limpar(i.nome))
                         st.bindString(6, i.categoria)
                         st.bindString(7, i.url)
                         st.bindString(8, i.ext)
                         st.bindLong(9, if (i.adulto || adultos.reconhece(i.categoria, i.nome)) 1 else 0)
+                        st.bindString(10, i.logo)
                         st.executeInsert()
                     }
                 }
@@ -218,13 +231,13 @@ class Banco(ctx: Context) : SQLiteOpenHelper(ctx, "listas.db", null, 2) {
 
     private fun consulta(fonte: Long, onde: String, args: List<String>, fim: String = ""): List<Item> =
         readableDatabase.rawQuery(
-            "SELECT i.id,i.tipo,i.chave,i.num,i.nome,i.categoria,i.url,i.ext,COALESCE(m.adulto,i.adulto),COALESCE(m.favorito,0) " +
+            "SELECT i.id,i.tipo,i.chave,i.num,i.nome,i.categoria,i.url,i.ext,COALESCE(m.adulto,i.adulto),COALESCE(m.favorito,0),COALESCE(i.logo,'') " +
                 "FROM item i LEFT JOIN marca m ON m.fonte=? AND m.chave=i.chave WHERE $onde ORDER BY i.num$fim",
             arrayOf("$fonte", *args.toTypedArray()),
         ).lista {
             Item(
                 it.getLong(0), fonte, it.getInt(1), it.getString(2), it.getInt(3), it.getString(4),
-                it.getString(5), it.getString(6), it.getString(7), it.getInt(8) == 1, it.getInt(9) == 1,
+                it.getString(5), it.getString(6), it.getString(7), it.getInt(8) == 1, it.getInt(9) == 1, it.getString(10),
             )
         }
 

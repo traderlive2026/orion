@@ -94,13 +94,20 @@ class TelasTest {
         assertEquals(1, app.packageManager.packageInstaller.mySessions.size)
     }
 
+    @Test fun logoReduzida() {
+        val g = android.graphics.Bitmap.createBitmap(900, 300, android.graphics.Bitmap.Config.ARGB_8888)
+        val b = java.io.ByteArrayOutputStream().also { g.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+        assertTrue(Logos.reduzir(b)!!.let { it.width <= 96 && it.height <= 96 })
+        assertEquals(null, Logos.reduzir("isto não é imagem".toByteArray()))
+    }
+
     @Test fun textosDoRodape() {
         assertEquals("6,2 Mb/s", Reprodutor.velocidade(6_200_000))
         assertEquals("480 kb/s", Reprodutor.velocidade(480_000))
         assertEquals("H.265", Reprodutor.nomeCodec("video/hevc"))
         abrir()
-        val f = Faixa(a).apply { mostrar("003", "Canal Natureza"); qualidade("4K"); detalhe("3840 × 2160  ·  H.265  ·  50 fps  ·  18,4 Mb/s") }
-        (a.window.decorView as ViewGroup).apply { removeAllViews(); addView(f, android.widget.FrameLayout.LayoutParams(1120, -2, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 56 }) }
+        val f = Faixa(a).apply { mostrar("003", Item(chave = "n", nome = "Canal Natureza", url = "")); qualidade("4K"); detalhe("3840 × 2160  ·  H.265  ·  50 fps  ·  18,4 Mb/s") }
+        (a.window.decorView as ViewGroup).apply { removeAllViews(); addView(f, android.widget.FrameLayout.LayoutParams(1080, -2, android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL).apply { bottomMargin = 56 }) }
         esperar()
         foto("10-rodape")
     }
@@ -139,9 +146,8 @@ class TelasTest {
         assertEquals("pula o adulto", "c5", a.rep.atual?.chave)
         assertEquals(View.VISIBLE, achar(ListaSimples::class.java)!!.visibility)
         foto("3-lista-simples")
-        assertEquals(View.GONE, rodape.visibility)
+        assertEquals("lista e rodapé aparecem juntos", View.VISIBLE, rodape.visibility)
         esperar(4_200)
-        assertEquals("depois da lista vem o rodapé", View.VISIBLE, rodape.visibility)
         assertEquals(View.GONE, achar(ListaSimples::class.java)!!.visibility)
         app.ajustes.tempoInfo = 0
         esperar(5_200)

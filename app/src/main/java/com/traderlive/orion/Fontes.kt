@@ -4,9 +4,13 @@ import android.util.JsonReader
 import android.util.JsonToken
 import java.io.BufferedReader
 import java.io.InputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
+import java.util.concurrent.TimeUnit
+import okhttp3.ConnectionPool
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 
 /** Endereço pronto para tocar, com os cabeçalhos que o servidor exige e uma alternativa se falhar. */
 data class Transmissao(val url: String, val cabecalhos: Map<String, String> = emptyMap(), val reserva: String? = null)
@@ -14,32 +18,38 @@ data class Transmissao(val url: String, val cabecalhos: Map<String, String> = em
 object Rede {
     const val AGENTE = "Orion/1.0"
 
+    /**
+     * Uma conexão compartilhada para tudo: HTTP/2, reaproveitamento de conexões e tentativa de IPv4 e IPv6
+     * ao mesmo tempo (muitas redes no Brasil têm IPv6 quebrado, o que atrasava cada abertura).
+     */
+    val cliente: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(60, TimeUnit.SECONDS)
+            .connectionPool(ConnectionPool(8, 2, TimeUnit.MINUTES))
+            .fastFallback(true)
+            .build()
+    }
+
+    /** Cabeçalho com acento ou caractere estranho derrubaria a conexão. */
+    fun limpos(c: Map<String, String>) = c.filter { (k, v) -> k.isNotBlank() && k.all { it in '!'..'~' && it != ':' } && v.all { it in ' '..'~' } }
+
     fun <T> abrir(endereco: String, cabecalhos: Map<String, String> = emptyMap(), ler: (InputStream) -> T): T {
-        var url = URL(endereco)
-        repeat(6) {
-            val c = url.openConnection() as HttpURLConnection
-            c.connectTimeout = 15_000
-            c.readTimeout = 60_000
-            c.instanceFollowRedirects = false
-            c.setRequestProperty("User-Agent", AGENTE)
-            cabecalhos.forEach { (k, v) -> c.setRequestProperty(k, v) }
-            try {
-                val codigo = c.responseCode
-                if (codigo in 300..399) {
-                    // Segue redirecionamento também entre http e https
-                    url = URL(url, c.getHeaderField("Location") ?: throw ErroLista("O servidor respondeu com erro $codigo."))
-                    return@repeat
-                }
-                if (codigo == 401 || codigo == 403) throw AcessoNegado()
-                if (codigo !in 200..299) throw ErroLista("O servidor respondeu com erro $codigo.")
-                return c.inputStream.use(ler)
-            } catch (e: Exception) {
-                // Em caso de sucesso a conexão fica aberta para a próxima chamada, que sai bem mais rápida
-                c.disconnect()
-                throw e
-            }
+        val r = Request.Builder().url(endereco).header("User-Agent", AGENTE)
+        limpos(cabecalhos).forEach { (k, v) -> r.header(k, v) }
+        return chamar(r.build(), ler)
+    }
+
+    fun enviar(endereco: String, json: String): String =
+        chamar(Request.Builder().url(endereco).header("User-Agent", AGENTE).post(json.toRequestBody("application/json".toMediaType())).build()) { it.bufferedReader().readText() }
+
+    private fun <T> chamar(r: Request, ler: (InputStream) -> T): T = cliente.newCall(r).execute().use { x ->
+        when {
+            x.code == 401 || x.code == 403 -> throw AcessoNegado()
+            x.code == 429 -> throw ErroLista("Muitos pedidos ao servidor. Espere um pouco e tente de novo.")
+            !x.isSuccessful -> throw ErroLista("O servidor respondeu com erro ${x.code}.")
+            else -> ler(x.body.byteStream())
         }
-        throw ErroLista("O servidor redirecionou vezes demais.")
     }
 
     fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
@@ -100,6 +110,7 @@ object ListaM3u {
     fun ler(r: BufferedReader, add: (Item) -> Unit) {
         var nome = ""
         var grupo = ""
+        var logo = ""
         var agente = ""
         var temInfo = false
         var primeira = true
@@ -114,6 +125,7 @@ object ListaM3u {
                 l.startsWith("#EXTINF", true) -> {
                     nome = aposVirgula(l).ifEmpty { atributo(l, "tvg-name") }
                     grupo = atributo(l, "group-title")
+                    logo = atributo(l, "tvg-logo")
                     agente = ""
                     temInfo = true
                 }
@@ -128,7 +140,7 @@ object ListaM3u {
                         "/movie/" in l || filme.containsMatchIn(l) -> FILME
                         else -> CANAL
                     }
-                    add(Item(tipo = tipo, chave = l, nome = nome.ifEmpty { "Sem nome" }, categoria = grupo.ifEmpty { "Sem categoria" }, url = url))
+                    add(Item(tipo = tipo, chave = l, nome = nome.ifEmpty { "Sem nome" }, categoria = grupo.ifEmpty { "Sem categoria" }, url = url, logo = logo))
                     temInfo = false
                 }
             }
@@ -152,7 +164,7 @@ object ListaM3u {
             val kv = it.split('=', limit = 2)
             if (kv.size == 2) kv[0].trim() to kv[1].trim() else null
         }?.toMap().orEmpty()
-        return Transmissao(p[0].trim(), cab)
+        return Transmissao(p[0].trim(), Rede.limpos(cab))
     }
 }
 
@@ -214,6 +226,7 @@ class Xtream(private val f: Fonte) {
                         tipo = tipo, chave = "$nome:$id", nome = o["name"].orEmpty().trim().ifEmpty { "Sem nome" },
                         categoria = cats[o["category_id"]].orEmpty().ifEmpty { "Sem categoria" }, url = id,
                         ext = o["container_extension"].orEmpty(), adulto = o["is_adult"] == "1",
+                        logo = (o["stream_icon"] ?: o["cover"]).orEmpty(),
                     ),
                 )
             }
@@ -336,6 +349,7 @@ class Portal(private val f: Fonte) {
                                 tipo = CANAL, chave = "itv:${o["id"]}", nome = o["name"].orEmpty().trim().ifEmpty { "Sem nome" },
                                 categoria = cats[o["tv_genre_id"]].orEmpty().ifEmpty { "Sem categoria" },
                                 url = o["cmd"].orEmpty(), adulto = o["censored"] == "1",
+                                logo = o["logo"].orEmpty().takeIf { "://" in it }.orEmpty(),
                             ),
                         )
                     }
