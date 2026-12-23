@@ -1,0 +1,32 @@
+Fontes/Tocador.swift:214:39: warning: 'numberOfReadBytesOnInput' is deprecated: Use -[VLCMedia statistics] instead
+212 |                 if b > 0 { fps = a / b }
+213 |             }
+214 |             total = Double(vlc.media?.numberOfReadBytesOnInput ?? 0)
+    |                                       `- warning: 'numberOfReadBytesOnInput' is deprecated: Use -[VLCMedia statistics] instead
+215 |             posicao = Double(vlc.time.intValue) / 1000
+216 |             duracao = aoVivo ? 0 : Double(vlc.media?.length.intValue ?? 0) / 1000
+
+Fontes/Tocador.swift:221:43: warning: 'formatDescriptions' was deprecated in macOS 13.0: Use load(.formatDescriptions) instead
+219 |             if let t = i.tracks.first(where: { $0.assetTrack?.mediaType == .video }) {
+220 |                 fps = Double(t.currentVideoFrameRate)
+221 |                 if let d = (t.assetTrack?.formatDescriptions as? [CMFormatDescription])?.first { codec = Self.nome(CMFormatDescriptionGetMediaSubType(d), invertido: false) }
+    |                                           `- warning: 'formatDescriptions' was deprecated in macOS 13.0: Use load(.formatDescriptions) instead
+222 |             }
+223 |             total = i.accessLog()?.events.reduce(0) { $0 + Double(max(0, $1.numberOfBytesTransferred)) } ?? 0
+Fontes/Tocador.swift:214:39: warning: 'numberOfReadBytesOnInput' is deprecated: Use -[VLCMedia statistics] instead
+212 |                 if b > 0 { fps = a / b }
+213 |             }
+214 |             total = Double(vlc.media?.numberOfReadBytesOnInput ?? 0)
+    |                                       `- warning: 'numberOfReadBytesOnInput' is deprecated: Use -[VLCMedia statistics] instead
+215 |             posicao = Double(vlc.time.intValue) / 1000
+216 |             duracao = aoVivo ? 0 : Double(vlc.media?.length.intValue ?? 0) / 1000
+
+Fontes/Tocador.swift:221:43: warning: 'formatDescriptions' was deprecated in macOS 13.0: Use load(.formatDescriptions) instead
+219 |             if let t = i.tracks.first(where: { $0.assetTrack?.mediaType == .video }) {
+220 |                 fps = Double(t.currentVideoFrameRate)
+221 |                 if let d = (t.assetTrack?.formatDescriptions as? [CMFormatDescription])?.first { codec = Self.nome(CMFormatDescriptionGetMediaSubType(d), invertido: false) }
+    |                                           `- warning: 'formatDescriptions' was deprecated in macOS 13.0: Use load(.formatDescriptions) instead
+222 |             }
+223 |             total = i.accessLog()?.events.reduce(0) { $0 + Double(max(0, $1.numberOfBytesTransferred)) } ?? 0
+/tmp/app/Orion.app/Contents/Frameworks/VLCKit.framework: replacing existing signature
+ 82M	/tmp/app/Orion.app

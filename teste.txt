@@ -1,0 +1,7 @@
+ok    M3U
+ok    cabeçalho
+ok    página não é lista
+ok    nomes
+ok    adulto
+FALHA Xtream
+saiu com 132
