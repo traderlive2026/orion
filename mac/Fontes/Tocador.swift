@@ -45,6 +45,8 @@ final class Tocador: NSObject, ObservableObject {
     private var soVLC = Set<String>()
     private var semImagem = 0
     private var contada = true
+    private var ultimaPosicao = 0.0
+    private var paradaDesde: Date?
     private var trocas: [String: Int] = [:]
 
     var comSinal: Bool { if case .semSinal = estado { return false }; return falhas < 2 }
@@ -172,6 +174,15 @@ final class Tocador: NSObject, ObservableObject {
         abrir()
     }
 
+    private func destravar() {
+        travadas += 1
+        let v = forcarVLC
+        pararMotores()
+        forcarVLC = v
+        estado = .abrindo
+        abrir()
+    }
+
     private func tentarDeNovo(_ motivo: String) {
         falhas += 1
         pararMotores()
@@ -251,6 +262,10 @@ final class Tocador: NSObject, ObservableObject {
         }
         // Som sem imagem no reprodutor da Apple: tenta o VLC
         if !usandoVLC, tam.width == 0 { semImagem += 1; if semImagem >= 3 { trocarParaVLC(); return } }
+        // Diz que está tocando, mas o vídeo não anda: abre o canal de novo sozinho
+        if posicao != ultimaPosicao { ultimaPosicao = posicao; paradaDesde = nil }
+        else if let d = paradaDesde { if Date().timeIntervalSince(d) > 5 { paradaDesde = nil; if aoVivo { destravar() } } }
+        else { paradaDesde = Date() }
         if tam.width > 0 {
             let w = Int(tam.width), h = Int(tam.height)
             qualidade = Texto.qualidade(w, h)

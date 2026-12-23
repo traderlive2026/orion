@@ -20,8 +20,8 @@ android {
         minSdk = 23
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 9
-        versionName = "1.8.0"
+        versionCode = 10
+        versionName = "1.8.1"
         buildConfigField("String", "URL_VERSAO",
             "\"https://raw.githubusercontent.com/traderlive2026/orion/main/dist/versao.json\"")
         // Endereço do painel no Cloudflare. Sem o arquivo, a opção não aparece no app
@@ -67,6 +67,7 @@ dependencies {
     implementation("androidx.media3:media3-ui:$media3")
     implementation("androidx.media3:media3-datasource-okhttp:$media3")
     implementation("com.squareup.okhttp3:okhttp:5.3.2")
+    implementation("androidx.core:core:1.13.0")
     implementation("androidx.recyclerview:recyclerview:1.4.0")
 
     androidTestImplementation("androidx.test:runner:1.7.0")

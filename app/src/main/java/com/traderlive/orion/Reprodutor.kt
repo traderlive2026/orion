@@ -71,6 +71,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     private var naReserva = false
     private var retomarEm = 0L
     private var abriu = false
+    private var semDecodificador = 0
     private var liberado = false
 
     /** Quantas vezes o canal atual parou para carregar, e desde quando ele está aberto. */
@@ -153,6 +154,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         abriu = false
         travadas = 0
         congeladas = 0
+        semDecodificador = 0
         desde = System.currentTimeMillis()
         val n = ++pedido
         mao.postDelayed({ if (n == pedido) buscar(n) }, espera)
@@ -267,7 +269,15 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
                 // Endereço sem extensão pode ser HLS
                 if (!comoHls) { comoHls = true; abrir(); return }
             PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED, PlaybackException.ERROR_CODE_DECODING_FORMAT_EXCEEDS_CAPABILITIES,
-            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> { tela.aviso("Este aparelho não consegue abrir esse vídeo."); return }
+            PlaybackException.ERROR_CODE_DECODER_INIT_FAILED -> {
+                // Logo depois de trocar de canal, o decodificador anterior pode ainda não ter sido solto: insiste antes de desistir
+                if (semDecodificador++ < 2) {
+                    val n = pedido
+                    player.stop()
+                    mao.postDelayed({ if (n == pedido) abrir() }, 700)
+                    return
+                }
+                tela.aviso("Este aparelho não consegue abrir esse vídeo."); return }
         }
         if (!naReserva && transmissao?.reserva != null) { naReserva = true; abrir(); return }
         tentarDeNovo("Sem sinal neste canal")
@@ -295,6 +305,8 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
             buscar(n)
         }, if (falhas == 1) 100L else minOf(400L shl minOf(falhas, 6), 15_000L))
     }
+
+    fun tentarJa() { if (!liberado && aoVivo()) atual?.let { tocar(it) } }
 
     fun parar() {
         pedido++

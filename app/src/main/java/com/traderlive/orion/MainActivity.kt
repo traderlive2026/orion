@@ -69,18 +69,27 @@ class MainActivity : Activity(), Reprodutor.Tela {
         super.onCreate(b)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         rep = Reprodutor(this, app.catalogo, app.ajustes, this)
+        testeVersao(intent)
         montar()
         setContentView(raiz)
         carregar(inicio = true)
         // Primeiro o canal; o resto espera o vídeo abrir
         mao.postDelayed(verVersao, 8_000)
         mao.postDelayed(verPainel, 3_000)
+        if (android.os.Build.VERSION.SDK_INT >= 24) runCatching { rede.registerDefaultNetworkCallback(voltouRede) }
+    }
+
+    /** Assim que a internet volta, tenta o canal na hora, sem esperar a próxima tentativa. */
+    private val rede by lazy { getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager }
+    private val voltouRede = object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(n: android.net.Network) { mao.postDelayed({ if (!parado && !rep.comSinal) rep.tentarJa() }, 500) }
     }
 
     // TV que fica dias ligada também procura versão nova
     private val verVersao = object : Runnable {
         override fun run() {
-            procurarAtualizacao(avisar = false)
+            procurarAtualizacao()
+            fonte?.let { if (it.atualizada > 0 && System.currentTimeMillis() - it.atualizada > 12 * 3_600_000L && !parado) atualizarCalado(it) }
             mao.postDelayed(this, 6 * 3_600_000L)
         }
     }
@@ -109,7 +118,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
     private val podeSozinho by lazy { Atualizador.podeSozinho(this) }
 
     fun sincronizarPainel(fim: (String?) -> Unit = {}) {
-        if (parado || sincronizando) return
+        // No meio de uma atualização nada mexe nas janelas
+        if (parado || sincronizando || pilha.lastOrNull() is TelaAtualizacao) return
         sincronizando = true
         contarAoPainel()
         fundo({ runCatching { Aparelho.medidas(this, app.painel.info) }; app.painel.sincronizar() }, { sincronizando = false; fim(it) }) { n ->
@@ -180,7 +190,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
                         responder("Versão ${v.nome} baixada. Instala quando saírem do app")
                     }
                     !Atualizador.podeInstalar(this) -> responder("Alguém precisa atualizar pelo menu da TV: falta a permissão de instalar")
-                    else -> { responder("Versão ${v.nome}: esperando confirmarem na TV"); atualizarApp(v) }
+                    else -> { responder("Versão ${v.nome}: esperando confirmarem na TV"); abrirAtualizacao(v, comecar = true) }
                 }
             }
         }
@@ -231,7 +241,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         raiz.addView(barra, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply { bottomMargin = dp(136) })
 
         lista = ListaSimples(this) { irPara(it) }
-        raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(320), larg - 2 * dp(20)), WRAP_CONTENT, Gravity.START or Gravity.TOP).apply { setMargins(dp(20), dp(24), 0, 0) })
+        raiz.addView(lista, FrameLayout.LayoutParams(minOf(dp(330), larg), MATCH_PARENT, Gravity.START))
 
         pontos = Pontinhos(this).apply { visibility = View.GONE }
         raiz.addView(pontos, FrameLayout.LayoutParams(dp(48), dp(48), Gravity.TOP or Gravity.END).apply { setMargins(0, margem, margem, 0) })
@@ -285,6 +295,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     override fun onDestroy() {
+        if (android.os.Build.VERSION.SDK_INT >= 24) runCatching { rede.unregisterNetworkCallback(voltouRede) }
         mao.removeCallbacksAndMessages(null)
         exec.shutdown()
         rep.liberar()
@@ -396,6 +407,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     private val sumirLista = Runnable {
         lista.visibility = View.GONE
         pontos.visibility = View.GONE
+        arrumarFaixa()
     }
 
     private val sumirInfo = Runnable { faixa.visibility = View.GONE; mao.removeCallbacks(medir) }
@@ -437,11 +449,26 @@ class MainActivity : Activity(), Reprodutor.Tela {
     private fun mostrarLista() {
         if (fila.isEmpty()) return
         lista.mostrar(fila, pos)
-        // A lista fica à esquerda e o rodapé embaixo: os dois cabem juntos
         mostrarInfo()
+        arrumarFaixa()
         pontos.visibility = View.VISIBLE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, SOME_LISTA)
+    }
+
+    /** Com a lista na lateral, o rodapé fica no centro do espaço que sobra. Em tela estreita, só a lista. */
+    private fun arrumarFaixa() {
+        val larg = raiz.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+        val esq = if (lista.visibility == View.VISIBLE) lista.layoutParams.width else 0
+        val cabe = larg - esq - 2 * dp(20)
+        faixa.alpha = if (cabe >= dp(300)) 1f else 0f
+        val lp = faixa.layoutParams as FrameLayout.LayoutParams
+        val w = minOf(dp(540), maxOf(cabe, dp(300)))
+        // Centralizado com margem: o Android soma a margem inteira, então metade dela já centraliza no que sobra
+        if (lp.leftMargin == esq / 2 && lp.width == w) return
+        lp.leftMargin = esq / 2
+        lp.width = w
+        faixa.layoutParams = lp
     }
 
     private fun mostrarFaixa() {
@@ -642,6 +669,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         pilha.lastOrNull()?.takeIf { it is MenuView || it is Formulario }?.visibility = View.INVISIBLE
         raiz.isFocusable = false
         pilha += v
+        mostrarAviso()
         // Fundo que segura o toque fora da janela; tocar fora fecha
         val fundo = FrameLayout(this).apply { isClickable = true; isFocusable = false; setOnClickListener { voltar() } }
         fundo.addView(v, lp)
@@ -652,6 +680,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         if (pilha.isEmpty()) return
         janelas.removeViewAt(janelas.childCount - 1)
         pilha.removeAt(pilha.size - 1)
+        mostrarAviso()
         val foco = focos.removeAt(focos.size - 1)
         (pilha.lastOrNull() as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
         pilha.lastOrNull()?.visibility = View.VISIBLE
@@ -707,7 +736,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         ops += Opcao("Áudio") { menuFaixas(C.TRACK_TYPE_AUDIO) }
         ops += Opcao("Legenda") { menuFaixas(C.TRACK_TYPE_TEXT) }
         ops += Opcao("Ajustes") { menuAjustes() }
-        novaVersao?.let { v -> ops += Opcao("Atualizar o app", v.nome, "Versão nova disponível") { atualizarApp(v) } }
+        ops += Opcao("Atualizar o app", novaVersao?.nome ?: BuildConfig.VERSION_NAME, if (novaVersao != null) "Versão nova disponível" else "Procurar versão nova") { abrirAtualizacao() }
         abrirMenu("Menu", ops, canto = true, foco = foco)
     }
 
@@ -751,7 +780,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
                     if (!aj.atualizarSozinho) pronta = null
                     refazer(::menuAjustes)
                 },
-                Opcao("Procurar atualização", "Versão ${BuildConfig.VERSION_NAME}") { procurarAtualizacao(avisar = true) },
+                Opcao("Atualizar o app", "Versão ${BuildConfig.VERSION_NAME}") { abrirAtualizacao() },
                 Opcao("Sair do app") { rep.parar(); finish() },
             ),
             foco = foco,
@@ -831,34 +860,33 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     // ------------------------------------------------------------ atualização do app
 
-    private fun procurarAtualizacao(avisar: Boolean) {
-        fundo({ Atualizador.procurar() }, { if (avisar) recado("Não consegui procurar atualização agora.") }) { v ->
-            novaVersao = v
-            when {
-                v != null && !avisar && app.ajustes.atualizarSozinho && app.ajustes.versaoRecusada != v.codigo && Atualizador.podeSozinho(this) ->
-                    if (pronta?.first != v) fundo({ Atualizador.baixar(this, v) }) { pronta = v to it }
-                v == null -> if (avisar) recado("Você já tem a versão mais nova.")
-                // No simplificado o aviso fica só dentro do menu, para não atrapalhar
-                // Sem lista cadastrada não há como chegar ao menu, então avisa já na primeira tela
-                avisar || (!simples() && pilha.isEmpty()) || (fonte == null && pilha.lastOrNull() is Formulario) -> abrirMenu("Versão ${v.nome} disponível", listOf(
-                    Opcao("Atualizar agora", detalhe = v.novidades) { atualizarApp(v) },
-                    Opcao("Depois") { fecharTopo() },
-                ))
-            }
-        }
+    fun anotarVersao(v: Versao?) { novaVersao = v }
+    fun pausarVideo() { rep.parar(); aviso(null) }
+    fun continuarVideo() { if (!parado && !isFinishing) rep.retomar() }
+
+    fun abrirAtualizacao(v: Versao? = null, comecar: Boolean = false) {
+        if (pilha.lastOrNull() is TelaAtualizacao) fecharTopo()
+        pronta = null
+        abrir(TelaAtualizacao(this, v, comecar), FrameLayout.LayoutParams(minOf(dp(520), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, Gravity.CENTER))
     }
 
-    private fun atualizarApp(v: Versao) {
-        if (!Atualizador.podeInstalar(this) && Atualizador.pedirPermissao(this)) {
-            recado("Permita que o Órion instale atualizações e tente de novo.")
-            return
-        }
-        pronta = null
-        fecharTudo()
-        aviso("Baixando a versão ${v.nome}…")
-        fundo({ Atualizador.instalar(this, Atualizador.baixar(this, v)) }, { aviso(null); recado(it); if (fonte == null) carregar(inicio = true) }) {
-            aviso(null)
-            if (fonte == null) carregar(inicio = true)
+    /** Só nos testes: abre a atualização apontando para o servidor de teste. */
+    private fun testeVersao(i: android.content.Intent) { if (BuildConfig.DEBUG) i.getStringExtra("versao")?.let { Atualizador.url = it; mao.postDelayed({ abrirAtualizacao() }, 1_500) } }
+
+    public override fun onResume() { super.onResume(); (pilha.lastOrNull() as? TelaAtualizacao)?.voltou() }
+
+    /** Ao ligar, sem a pessoa pedir. */
+    private fun procurarAtualizacao() {
+        fundo({ Atualizador.procurar() }) { v ->
+            novaVersao = v
+            when {
+                v == null || pilha.lastOrNull() is TelaAtualizacao -> Unit
+                app.ajustes.atualizarSozinho && app.ajustes.versaoRecusada != v.codigo && Atualizador.podeSozinho(this) ->
+                    if (pronta?.first != v) fundo({ Atualizador.baixar(this, v) }) { pronta = v to it }
+                // No simplificado o aviso fica só dentro do menu, para não atrapalhar
+                // Sem lista cadastrada não há como chegar ao menu, então avisa já na primeira tela
+                (!simples() && pilha.isEmpty()) || (fonte == null && pilha.lastOrNull() is Formulario) -> abrirAtualizacao(v)
+            }
         }
     }
 
@@ -866,8 +894,11 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     override fun aviso(texto: String?) {
         avisoView.text = texto.orEmpty()
-        avisoView.visibility = if (texto == null) View.GONE else View.VISIBLE
+        mostrarAviso()
     }
+
+    /** O aviso do canal não aparece por trás de menus e janelas. */
+    private fun mostrarAviso() { avisoView.visibility = if (avisoView.text.isEmpty() || pilha.isNotEmpty()) View.GONE else View.VISIBLE }
 
     override fun qualidade(texto: String) {
         faixa.qualidade(texto)

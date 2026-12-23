@@ -10,6 +10,9 @@ class App : Application() {
     /** Aparelho virtual (testes) não se apresenta ao painel de verdade. */
     internal var enderecoPainel = if (android.os.Build.HARDWARE in setOf("ranchu", "goldfish")) "" else BuildConfig.URL_PAINEL
 
+    @Suppress("DEPRECATION")
+    override fun onTrimMemory(nivel: Int) { super.onTrimMemory(nivel); if (nivel >= TRIM_MEMORY_RUNNING_LOW) Logos.soltar() }
+
     override fun onCreate() {
         super.onCreate()
         Letra.iniciar(this)

@@ -1,6 +1,7 @@
 """Servidor de canais para os testes: bons, em internet fraca, que caem, que travam. Uso: servidor.py <pasta com videos> [porta]"""
-import http.server, subprocess, sys, threading, time, os, queue, urllib.parse
+import hashlib, http.server, json, subprocess, sys, threading, time, os, queue, urllib.parse
 PASTA, PORTA = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 8900
+APK = "app/build/outputs/apk/debug/app-debug.apk"
 
 def xtream(q):
     if "password=certa" not in q: return '{"user_info":{"auth":0}}'
@@ -30,6 +31,10 @@ class H(http.server.BaseHTTPRequestHandler):
             if p.startswith("/ts/"): return self.ts(p.split("/")[2], q)
             if p == "/semext/canal": self.send_response(302); self.send_header("Location", "/hls/h264/index.m3u8?t=1"); self.send_header("Content-Length", "0"); return self.end_headers()
             if p == "/vai/canal.ts": self.send_response(301); self.send_header("Location", "/ts/h264/z.ts"); self.send_header("Content-Length", "0"); return self.end_headers()
+            if p == "/versao.json":
+                b = open(APK, "rb").read(); u0 = "http://" + self.headers["Host"]
+                return self.dados(json.dumps({"codigo": 99999, "nome": "9.9.9", "apk": u0 + "/novo.apk", "sha256": hashlib.sha256(b).hexdigest(), "novidades": "Teste da atualização"}).encode(), "application/json")
+            if p == "/novo.apk": return self.apk()
             if p == "/mudo.ts":
                 self.cab("video/mp2t"); time.sleep(120); return
             if p == "/canais.m3u":
@@ -41,6 +46,13 @@ class H(http.server.BaseHTTPRequestHandler):
                 return self.dados(open(os.path.join(PASTA, "logo.png"), "rb").read(), "image/png")
             self.send_response(404); self.send_header("Content-Length", "0"); self.end_headers()
         except (BrokenPipeError, ConnectionResetError): pass
+    vezes = [0]
+    def apk(self):
+        """Internet ruim: a primeira conexão cai na metade; depois precisa continuar de onde parou."""
+        b = open(APK, "rb").read(); r = self.headers.get("Range"); de = int(r[6:].split("-")[0]) if r else 0; H.vezes[0] += 1; cai = H.vezes[0] % 2 == 1 and de == 0
+        self.send_response(206 if de else 200); self.send_header("Content-Length", str(len(b) - de)); self.send_header("Connection", "close"); self.end_headers(); self.close_connection = True
+        fim = len(b) // 2 if cai else len(b)
+        for i in range(de, fim, 262144): self.wfile.write(b[i:min(fim, i + 262144)]); time.sleep(.1)
     def cab(self, tipo):
         self.send_response(200); self.send_header("Content-Type", tipo); self.send_header("Connection", "close"); self.end_headers(); self.close_connection = True
     def dados(self, b, tipo):

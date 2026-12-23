@@ -12,6 +12,7 @@ import android.graphics.RectF
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
+import android.os.SystemClock
 import android.util.LruCache
 import android.view.View
 import okhttp3.Cache
@@ -33,7 +34,8 @@ object Logos {
     private val memoria = object : LruCache<String, Bitmap>(5 * 1024 * 1024) {
         override fun sizeOf(k: String, b: Bitmap) = b.byteCount
     }
-    private val ruins = LruCache<String, Boolean>(500)
+    /** Logo que falhou e quando: a internet pode ter caído, então vale tentar de novo depois de 10 minutos. */
+    private val ruins = LruCache<String, Long>(500)
 
     private class Pilha : LinkedBlockingDeque<Runnable>(40) {
         override fun offer(e: Runnable): Boolean { while (!offerFirst(e)) pollLast(); return true }
@@ -46,16 +48,20 @@ object Logos {
     fun iniciar(c: Context) {
         val app = c.applicationContext
         cliente = Rede.cliente.newBuilder().cache(Cache(File(app.cacheDir, "logos"), 30L * 1024 * 1024))
-            .connectTimeout(6, TimeUnit.SECONDS).readTimeout(8, TimeUnit.SECONDS).callTimeout(15, TimeUnit.SECONDS).build()
+            .connectTimeout(6, TimeUnit.SECONDS).readTimeout(8, TimeUnit.SECONDS).callTimeout(15, TimeUnit.SECONDS)
+            .addNetworkInterceptor { c -> c.proceed(c.request()).let { r -> if (r.isSuccessful) r.newBuilder().removeHeader("Pragma").header("Cache-Control", "max-age=604800").build() else r } }.build()
     }
+
+    /** O aparelho ficou sem memória: as logos voltam do disco quando precisar. */
+    fun soltar() = memoria.evictAll()
 
     fun pronta(url: String): Bitmap? = memoria.get(url)
 
     fun pedir(url: String, fim: (Bitmap) -> Unit) {
-        if (!url.startsWith("http") || ruins.get(url) != null) return
+        if (!url.startsWith("http") || ruins.get(url)?.let { SystemClock.elapsedRealtime() - it < 600_000 } == true) return
         fila.execute {
             val b = memoria.get(url) ?: runCatching { baixar(url) }.getOrNull()
-            if (b == null) { ruins.put(url, true); return@execute }
+            if (b == null) { ruins.put(url, SystemClock.elapsedRealtime()); return@execute }
             memoria.put(url, b)
             mao.post { fim(b) }
         }

@@ -25,6 +25,19 @@ adb exec-out screencap -p > $R/monkey.png
 echo "quedas: $(adb logcat -d -b crash | grep -c 'FATAL EXCEPTION')  ANR: $(adb logcat -d | grep -c 'ANR in com.traderlive')" >> $R/resumo.txt
 adb logcat -d -b crash >> $R/quedas.txt; adb logcat -d | grep -iE "orion|ExoPlayer|AndroidRuntime" | tail -400 > $R/log.txt
 
+# Atualização de verdade pela tela: baixa com a conexão caindo no meio, confirma no Android e confere se instalou
+if [ "$SEM_ATUALIZACAO" != 1 ]; then
+  achar() { adb shell uiautomator dump /sdcard/u.xml > /dev/null 2>&1; adb shell cat /sdcard/u.xml | python3 testes/achar.py "$@"; }
+  apertar() { for x in $(seq 1 15); do p=$(achar "$@"); [ -n "$p" ] && { adb shell input tap $p; return 0; }; sleep 2; done; echo "nao achei: $*" >> $R/resumo.txt; return 1; }
+  antes=$(adb shell dumpsys package $P | grep -m1 lastUpdateTime)
+  adb shell appops set $P REQUEST_INSTALL_PACKAGES allow || true
+  adb shell am force-stop $P; adb shell am start -n $P/.MainActivity --es versao http://10.0.2.2:8900/versao.json; sleep 6
+  adb exec-out screencap -p > $R/atu1.png; adb shell input keyevent KEYCODE_DPAD_CENTER; sleep 2; adb exec-out screencap -p > $R/atu2.png; sleep 12; adb exec-out screencap -p > $R/atu3.png
+  apertar update install instalar atualizar "continue"; sleep 15; adb exec-out screencap -p > $R/atu4.png
+  depois=$(adb shell dumpsys package $P | grep -m1 lastUpdateTime)
+  [ "$antes" != "$depois" ] && echo "atualizou pela tela: ok ($antes -> $depois)" >> $R/resumo.txt || echo "FALHA: nao atualizou ($antes)" >> $R/resumo.txt
+fi
+
 # A versão que vai para as pessoas (compactada e assinada), com a mesma lista: abre, troca e aguenta toques?
 if [ -f dist/Orion.apk ]; then
   adb exec-out run-as $P tar cf - databases shared_prefs > /tmp/d.tar; adb uninstall $P.test; adb uninstall $P; adb logcat -c; adb logcat -b crash -c

@@ -12,8 +12,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 
 /**
- * Lista do modo simplificado: número, logo e nome, compacta na lateral esquerda.
- * São sempre no máximo 8 linhas reaproveitadas, mesmo com milhares de canais.
+ * Lista do modo simplificado: número, logo e nome, na lateral esquerda, de cima a baixo da tela.
+ * Só existem as linhas que cabem na altura, reaproveitadas mesmo com milhares de canais.
  */
 @SuppressLint("ViewConstructor")
 class ListaSimples(c: Context, private val escolher: (Int) -> Unit) : LinearLayout(c) {
@@ -32,26 +32,46 @@ class ListaSimples(c: Context, private val escolher: (Int) -> Unit) : LinearLayo
         }
     }
 
-    private val linhas = List(8) { Linha(c) }
+    private val linhas = ArrayList<Linha>()
     private var primeiro = 0
+    private var canais = emptyList<Item>()
+    private var sel = 0
 
     init {
         orientation = VERTICAL
-        background = caixa(Cor.JANELA, dp(14).toFloat(), 0x33FFFFFF, dp(1))
-        setPadding(dp(8), dp(8), dp(8), dp(6))
+        setBackgroundColor(Cor.JANELA)
+        setPadding(dp(12), dp(10), dp(8), dp(10))
         isClickable = true
-        linhas.forEachIndexed { k, l ->
-            l.setOnClickListener { escolher(primeiro + k) }
-            addView(l, lp(MATCH_PARENT, dp(42)).apply { bottomMargin = dp(2) })
-        }
+        criarLinhas(resources.displayMetrics.heightPixels)
         visibility = GONE
     }
 
+    /** Quantas linhas cabem; elas dividem a altura por igual, sem sobra embaixo. */
+    private fun criarLinhas(altura: Int) {
+        val n = ((altura - paddingTop - paddingBottom) / dp(47)).coerceAtLeast(3)
+        while (linhas.size > n) removeView(linhas.removeAt(linhas.size - 1))
+        while (linhas.size < n) {
+            val l = Linha(context)
+            val k = linhas.size
+            l.setOnClickListener { escolher(primeiro + k) }
+            linhas += l
+            addView(l, lp(MATCH_PARENT, 0, 1f).apply { topMargin = dp(1); bottomMargin = dp(1) })
+        }
+    }
+
+    override fun onSizeChanged(w: Int, h: Int, aw: Int, ah: Int) {
+        super.onSizeChanged(w, h, aw, ah)
+        // Tablet virado: muda a quantidade de linhas
+        if (h > 0) post { val n = linhas.size; criarLinhas(height); if (n != linhas.size && visibility == VISIBLE) mostrar(canais, sel) }
+    }
+
     fun mostrar(canais: List<Item>, sel: Int) {
-        primeiro = (sel - 3).coerceIn(0, (canais.size - linhas.size).coerceAtLeast(0))
+        this.canais = canais
+        this.sel = sel
+        primeiro = (sel - linhas.size / 2).coerceIn(0, (canais.size - linhas.size).coerceAtLeast(0))
         linhas.forEachIndexed { k, l ->
             val i = primeiro + k
-            l.visibility = if (i < canais.size) VISIBLE else GONE
+            l.visibility = if (i < canais.size) VISIBLE else INVISIBLE
             if (i >= canais.size) return@forEachIndexed
             val on = i == sel
             l.background = if (on) l.sel else null
