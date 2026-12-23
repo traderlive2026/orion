@@ -152,6 +152,8 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         tela.imagem(false)
         abriu = false
         travadas = 0
+        congeladas = 0
+        destravou = 0
         desde = System.currentTimeMillis()
         val n = ++pedido
         mao.postDelayed({ if (n == pedido) buscar(n) }, espera)
@@ -181,9 +183,55 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         if (servidor(url) in usaHls && !Regex("\\.(ts|mp4|mkv|avi)(\\?|$)").containsMatchIn(url)) comoHls = true
         if (comoHls || ".m3u8" in url) m.setMimeType(MimeTypes.APPLICATION_M3U8)
         if (retomarEm > 0) player.setMediaItem(m.build(), retomarEm) else player.setMediaItem(m.build())
+        // Canal direto (sem ser HLS): se o servidor fechar a conexão, já abre outra enquanto toca o que está guardado
+        player.repeatMode = if (aoVivo() && !comoHls && ".m3u8" !in url) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         player.prepare()
         player.playWhenReady = true
         vigiar()
+        mao.removeCallbacks(pulso)
+        paradoDesde = SystemClock.elapsedRealtime()
+        mao.postDelayed(pulso, 1_000)
+    }
+
+    /**
+     * Imagem congelada com vídeo guardado: o decodificador do aparelho engasgou, comum em emendas de
+     * propaganda. Primeiro limpa o decodificador; se congelar de novo logo depois, reabre o canal.
+     */
+    private var quadros = 0L
+    private var posicao = 0L
+    private var paradoDesde = 0L
+    private var destravou = 0L
+    /** Quantas vezes a imagem congelou no canal atual e foi preciso destravar. */
+    var congeladas = 0
+        private set
+    private val pulso = object : Runnable {
+        override fun run() {
+            val agora = SystemClock.elapsedRealtime()
+            val c = player.videoDecoderCounters
+            c?.ensureUpdated()
+            val q = if (c == null) 0L else c.renderedOutputBufferCount.toLong() + c.droppedBufferCount + c.skippedOutputBufferCount
+            val pos = player.currentPosition
+            val andou = if (player.videoFormat != null) q != quadros else pos != posicao
+            quadros = q
+            posicao = pos
+            val temVideo = player.totalBufferedDuration >= (if (player.playbackState == Player.STATE_READY) 1_000 else folga.meta())
+            val deviaTocar = abriu && player.playWhenReady && player.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE
+            if (andou || !temVideo || !deviaTocar) paradoDesde = agora
+            else if (agora - paradoDesde >= 2_000) {
+                congeladas++
+                paradoDesde = agora
+                val repetiu = destravou > 0 && agora - destravou < 15_000
+                destravou = agora
+                if (!repetiu && player.isCurrentMediaItemSeekable) player.seekTo(pos + 200)
+                else {
+                    if (!aoVivo()) retomarEm = pos
+                    player.stop()
+                    abrir()
+                    return
+                }
+            }
+            mao.postDelayed(this, 1_000)
+        }
     }
 
     /**
@@ -200,7 +248,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
             val b = recebidos.get()
             if (b != chegaram) { chegaram = b; chegouEm = agora }
             if (agora - chegouEm > 15_000 || agora - esperaDesde > 90_000) { falhas++; falhou(null); return }
-            if (abriu && agora - esperaDesde > 1_500) {
+            if (abriu && agora - esperaDesde > 1_500 && player.totalBufferedDuration < folga.meta()) {
                 val p = (player.totalBufferedDuration * 100 / folga.meta()).coerceIn(0, 99)
                 tela.aviso("Internet lenta. Carregando… $p%")
             }
@@ -250,7 +298,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
             naReserva = atual?.fonte in usaReserva && falhas % 2 == 0
             comoHls = false
             buscar(n)
-        }, minOf(400L shl minOf(falhas, 6), 15_000L))
+        }, if (falhas == 1) 100L else minOf(400L shl minOf(falhas, 6), 15_000L))
     }
 
     fun parar() {

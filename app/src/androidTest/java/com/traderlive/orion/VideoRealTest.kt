@@ -77,10 +77,11 @@ class VideoRealTest {
         val r = naTela {
             val c = a.rep.player.videoDecoderCounters
             c?.ensureUpdated()
-            contar("$n: abriu em $t ms, travadas ${a.rep.travadas}, parado $parado ms em ${seg}s, quadros perdidos ${c?.droppedBufferCount} de ${c?.renderedOutputBufferCount}, guardado ${a.rep.player.totalBufferedDuration} ms, ${a.rep.detalhes()}")
+            contar("$n: abriu em $t ms, travadas ${a.rep.travadas}, congelou ${a.rep.congeladas}, parado $parado ms em ${seg}s, quadros perdidos ${c?.droppedBufferCount} de ${c?.renderedOutputBufferCount}, guardado ${a.rep.player.totalBufferedDuration} ms, ${a.rep.detalhes()}")
             a.rep.travadas to a.rep.player.currentPosition
         }
         assertTrue("$n travou ${r.first} vezes", r.first <= maxTravadas)
+        assertTrue("$n ficou parado $parado ms", parado <= 1_000 + maxTravadas * 8_000 + 5_000 * (seg / 30))
         assertTrue("$n não andou", r.second != p0)
     }
 
@@ -97,7 +98,7 @@ class VideoRealTest {
         assertTrue("não abriu na internet péssima", abriu(60_000) >= 0)
         var tocando = 0; var caiu = 0
         repeat(600) { naTela { if (a.rep.player.isPlaying) tocando++; if (!a.rep.comSinal) caiu++ }; Thread.sleep(100) }
-        contar("Pessima HLS: tocou ${tocando / 10} s de 60, travadas ${naTela { a.rep.travadas }}, disse que caiu $caiu vezes")
+        contar("Pessima HLS: congelou ${naTela { a.rep.congeladas }}, tocou ${tocando / 10} s de 60, travadas ${naTela { a.rep.travadas }}, disse que caiu $caiu vezes")
         assertTrue("tocou pouco: $tocando", tocando > 250)
         assertEquals("tratou lentidão como queda", 0, caiu)
     }
@@ -150,8 +151,7 @@ class VideoRealTest {
         abriu(30_000)
         repeat(4) {
             ins.uiAutomation.executeShellCommand("input keyevent KEYCODE_HOME").close()
-            Thread.sleep(2_000)
-            assertTrue("continuou tocando em segundo plano", !naTela { a.rep.player.isPlaying })
+            assertTrue("continuou tocando em segundo plano", ate(8_000) { !a.rep.player.isPlaying } >= 0)
             ins.targetContext.startActivity(Intent(ins.targetContext, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             assertTrue("não voltou", abriu(20_000) >= 0)
         }
