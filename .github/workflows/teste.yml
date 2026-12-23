@@ -1,0 +1,12 @@
+name: Teste
+on:
+  push:
+    branches: [teste]
+permissions:
+  contents: read
+jobs:
+  oi:
+    runs-on: macos-latest
+    timeout-minutes: 5
+    steps:
+      - run: sw_vers; xcodebuild -version; uname -m
