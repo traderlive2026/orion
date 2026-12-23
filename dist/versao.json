@@ -1,7 +1,7 @@
 {
-  "codigo": 12,
-  "nome": "1.8.3",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/cd4f9f877dfdb6e58057b8766fa914fb56678c86/dist/Orion.apk",
-  "sha256": "dbe2caf0211ba8f07e47748f9b22a0f5b47c0f36866fa8ee606ce2baa42adc3c",
-  "novidades": "Canais adultos escondidos de fábrica e protegidos por senha. Dá para exibir pelo menu."
+  "codigo": 13,
+  "nome": "1.8.4",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/4d9ef33a2d04394c5ef33f00dd10a4de298c8d7a/dist/Orion.apk",
+  "sha256": "fa8d0eab0a547e7b357a9fd5dc44d4022129cb180ff49fba2af89415ef41dd0b",
+  "novidades": "Lista de canais nova, com o canal atual em destaque. Velocímetro com a internet e o vídeo guardado. Canais adultos escondidos e com senha."
 }
