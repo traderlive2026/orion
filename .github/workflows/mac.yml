@@ -6,6 +6,7 @@ on:
     paths: ['mac/**', 'testes/**', '.github/workflows/mac.yml']
 permissions:
   contents: write
+concurrency: { group: mac, cancel-in-progress: true }
 jobs:
   mac:
     strategy: { fail-fast: false, matrix: { os: [macos-15-intel] } }
@@ -20,7 +21,7 @@ jobs:
       - name: Testar
         continue-on-error: true
         run: |
-          brew install ffmpeg >/dev/null 2>&1 || true
+          python3 -m venv /tmp/py; /tmp/py/bin/pip -q install imageio-ffmpeg; mkdir -p /tmp/bin; ln -s "$(/tmp/py/bin/python -c 'import imageio_ffmpeg as f; print(f.get_ffmpeg_exe())')" /tmp/bin/ffmpeg; export PATH=/tmp/bin:$PATH
           testes/videos.sh /tmp/v; nohup python3 testes/servidor.py /tmp/v 8900 > /tmp/res/srv.txt 2>&1 &
           sleep 20
           export ORION_TESTE=http://localhost:8900 ORION_SAIDA=/tmp/res/teste.txt ORION_PASTA=/tmp/orion-dados
