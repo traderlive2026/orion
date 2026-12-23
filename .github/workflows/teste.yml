@@ -2,13 +2,14 @@ name: Teste em Android TV
 on:
   push:
     branches: [teste]
-    paths: ['app/**', 'testes/**', '.github/workflows/teste.yml']
+    paths: ['app/**', 'dist/**', 'testes/**', '.github/workflows/teste.yml']
 permissions:
   contents: write
+concurrency: { group: android, cancel-in-progress: true }
 jobs:
   android:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

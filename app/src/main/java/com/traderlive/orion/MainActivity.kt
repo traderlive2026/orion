@@ -683,6 +683,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
     fun abrirPainel() = abrir(Parear(this), FrameLayout.LayoutParams(minOf(dp(520), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, Gravity.CENTER))
 
     fun abrirMenu(titulo: String?, ops: List<Opcao>, canto: Boolean = false, foco: Int = 0) {
+        // O teclado da busca não pode ficar por cima do menu
+        (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(window.decorView.windowToken, 0)
         val v = MenuView(this, titulo, ops) { fecharTopo() }
         val lp = FrameLayout.LayoutParams(minOf(dp(420), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, if (canto) Gravity.TOP or Gravity.END else Gravity.CENTER)
         lp.setMargins(dp(28), dp(if (canto) 28 else 16), dp(28), dp(16))

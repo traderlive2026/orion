@@ -1,7 +1,7 @@
 {
-  "codigo": 8,
-  "nome": "1.7.0",
+  "codigo": 9,
+  "nome": "1.8.0",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "5a49b4fbe279afd05bbae8f0b3e317472113da4be0c7e637c0fee5d44df19f64",
-  "novidades": "Informações do canal centralizadas e mais dados no painel"
+  "sha256": "f49112d18271cadd1be5597ed321abca1952b99a420b3e868bb8f10fc57325cf",
+  "novidades": "Imagem que não trava em internet fraca, religa sozinho sem parar, logo dos canais e lista menor no canto esquerdo."
 }

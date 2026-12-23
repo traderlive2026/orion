@@ -24,4 +24,18 @@ adb shell monkey -p $P --pct-syskeys 0 --pct-nav 45 --pct-majornav 25 --pct-touc
 adb exec-out screencap -p > $R/monkey.png
 echo "quedas: $(adb logcat -d -b crash | grep -c 'FATAL EXCEPTION')  ANR: $(adb logcat -d | grep -c 'ANR in com.traderlive')" >> $R/resumo.txt
 adb logcat -d -b crash >> $R/quedas.txt; adb logcat -d | grep -iE "orion|ExoPlayer|AndroidRuntime" | tail -400 > $R/log.txt
+
+# A versão que vai para as pessoas (compactada e assinada), com a mesma lista: abre, troca e aguenta toques?
+if [ -f dist/Orion.apk ]; then
+  adb exec-out run-as $P tar cf - databases shared_prefs > /tmp/d.tar; adb uninstall $P.test; adb uninstall $P; adb logcat -c; adb logcat -b crash -c
+  adb install dist/Orion.apk; adb root; sleep 5; adb wait-for-device; adb push /tmp/d.tar /data/local/tmp/d.tar; D=/data/data/$P
+  adb shell "cd $D && tar xf /data/local/tmp/d.tar && chown -R \$(stat -c %u:%g $D) databases shared_prefs && restorecon -R $D"
+  echo "=== versão final: $(adb shell dumpsys package $P | grep -m1 versionName)" >> $R/resumo.txt
+  for i in 1 2 3 4 5; do adb shell am force-stop $P; sleep 2; adb shell am start -W -n $P/.MainActivity | grep TotalTime >> $R/resumo.txt; sleep 4; done
+  sleep 6; adb exec-out screencap -p > $R/final-tocando.png
+  for i in $(seq 1 15); do adb shell input keyevent KEYCODE_DPAD_DOWN; done; adb exec-out screencap -p > $R/final-lista.png; sleep 6; adb exec-out screencap -p > $R/final-depois.png
+  adb shell monkey -p $P --pct-syskeys 0 --pct-nav 45 --pct-majornav 25 --pct-touch 20 --pct-motion 10 --throttle 60 -s 11 --ignore-security-exceptions 5000 2>&1 | grep injected >> $R/resumo.txt
+  adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|TOTAL:" >> $R/resumo.txt
+  echo "final: quedas $(adb logcat -d -b crash | grep -c 'FATAL EXCEPTION')  ANR $(adb logcat -d | grep -c 'ANR in com.traderlive')" >> $R/resumo.txt; adb logcat -d -b crash >> $R/quedas.txt
+fi
 cat $R/resumo.txt

@@ -7,7 +7,8 @@ class App : Application() {
     val ajustes by lazy { Ajustes(this) }
     val painel by lazy { Painel(this, banco, enderecoPainel) { catalogo.atualizar(it) } }
     val catalogo: Catalogo by lazy { Catalogo(banco) { painel.credencial(it) } }
-    internal var enderecoPainel = BuildConfig.URL_PAINEL
+    /** Aparelho virtual (testes) não se apresenta ao painel de verdade. */
+    internal var enderecoPainel = if (android.os.Build.HARDWARE in setOf("ranchu", "goldfish")) "" else BuildConfig.URL_PAINEL
 
     override fun onCreate() {
         super.onCreate()
