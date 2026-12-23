@@ -19,8 +19,8 @@ android {
         applicationId = "com.traderlive.orion"
         minSdk = 23
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.4.0"
         buildConfigField("String", "URL_VERSAO",
             "\"https://raw.githubusercontent.com/traderlive2026/orion/main/dist/versao.json\"")
         // Endereço do painel no Cloudflare. Sem o arquivo, a opção não aparece no app

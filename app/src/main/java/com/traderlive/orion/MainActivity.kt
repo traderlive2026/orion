@@ -70,8 +70,26 @@ class MainActivity : Activity(), Reprodutor.Tela {
         montar()
         setContentView(raiz)
         carregar(inicio = true)
-        procurarAtualizacao(avisar = false)
+        verVersao.run()
         mao.postDelayed(verPainel, 1_500)
+    }
+
+    // TV que fica dias ligada também procura versão nova
+    private val verVersao = object : Runnable {
+        override fun run() {
+            procurarAtualizacao(avisar = false)
+            mao.postDelayed(this, 6 * 3_600_000L)
+        }
+    }
+
+    /** APK já baixado, esperando a pessoa sair do app para ser instalado sem interromper nada. */
+    private var pronta: Pair<Versao, java.io.File>? = null
+
+    private fun instalarAoSair() {
+        val (v, apk) = pronta ?: return
+        pronta = null
+        val ctx = applicationContext
+        Thread { runCatching { if (apk.exists()) Atualizador.instalar(ctx, apk, v.codigo) } }.start()
     }
 
     /** Busca no painel uma lista nova, ao abrir e a cada minuto. */
@@ -173,7 +191,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     private var parado = false
-    override fun onStop() { super.onStop(); parado = true; mao.removeCallbacks(verPainel); rep.parar() }
+    override fun onStop() { super.onStop(); parado = true; mao.removeCallbacks(verPainel); rep.parar(); instalarAoSair() }
     override fun onStart() {
         super.onStart()
         if (!parado) return
@@ -586,6 +604,12 @@ class MainActivity : Activity(), Reprodutor.Tela {
                     rep.aplicarQualidade()
                     refazer(::menuAjustes)
                 },
+                Opcao("Atualizar sozinho", if (aj.atualizarSozinho) "Ligado" else "Desligado",
+                    if (Atualizador.podeSozinho(this)) "Instala quando você sai do app" else if (android.os.Build.VERSION.SDK_INT < 31) "Este aparelho sempre pede confirmação" else "Começa depois da próxima atualização pelo menu") {
+                    aj.atualizarSozinho = !aj.atualizarSozinho
+                    if (!aj.atualizarSozinho) pronta = null
+                    refazer(::menuAjustes)
+                },
                 Opcao("Procurar atualização", "Versão ${BuildConfig.VERSION_NAME}") { procurarAtualizacao(avisar = true) },
                 Opcao("Sair do app") { rep.parar(); finish() },
             ),
@@ -670,6 +694,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
         fundo({ Atualizador.procurar() }, { if (avisar) recado("Não consegui procurar atualização agora.") }) { v ->
             novaVersao = v
             when {
+                v != null && !avisar && app.ajustes.atualizarSozinho && app.ajustes.versaoRecusada != v.codigo && Atualizador.podeSozinho(this) ->
+                    if (pronta?.first != v) fundo({ Atualizador.baixar(this, v) }) { pronta = v to it }
                 v == null -> if (avisar) recado("Você já tem a versão mais nova.")
                 // No simplificado o aviso fica só dentro do menu, para não atrapalhar
                 // Sem lista cadastrada não há como chegar ao menu, então avisa já na primeira tela
@@ -686,6 +712,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
             recado("Permita que o Órion instale atualizações e tente de novo.")
             return
         }
+        pronta = null
         fecharTudo()
         aviso("Baixando a versão ${v.nome}…")
         fundo({ Atualizador.instalar(this, Atualizador.baixar(this, v)) }, { aviso(null); recado(it); if (fonte == null) carregar(inicio = true) }) {

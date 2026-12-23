@@ -67,6 +67,30 @@ class TelasTest {
 
     private fun abrir(toque: Boolean = false) { androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(toque); a = Robolectric.buildActivity(MainActivity::class.java).setup().visible().get(); esperar() }
 
+    @Test fun atualizarSozinho() {
+        abrir()
+        val pm = org.robolectric.Shadows.shadowOf(app.packageManager)
+        assertTrue("instalado por outro app: não pode", !Atualizador.podeSozinho(app))
+        pm.setCanRequestPackageInstalls(true)
+        pm.setInstallSourceInfo(app.packageName, app.packageName, app.packageName)
+        assertTrue("instalado por ele mesmo: pode", Atualizador.podeSozinho(app))
+
+        // Se o Android pedir confirmação no modo silencioso, não abre nada na frente do idoso
+        val i = android.content.Intent().putExtra("sozinha", 9)
+            .putExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION)
+            .putExtra(android.content.Intent.EXTRA_INTENT, android.content.Intent("tela"))
+        shadowOf(app).clearNextStartedActivities()
+        InstalacaoReceiver().onReceive(app, i)
+        assertEquals(null, shadowOf(app).nextStartedActivity)
+        assertEquals(9, app.ajustes.versaoRecusada)
+        InstalacaoReceiver().onReceive(app, i.putExtra("sozinha", 0))
+        assertEquals("tela", shadowOf(app).nextStartedActivity.action)
+
+        val apk = File(app.cacheDir, "x.apk").apply { writeText("teste") }
+        Atualizador.instalar(app, apk, 9)
+        assertEquals(1, app.packageManager.packageInstaller.mySessions.size)
+    }
+
     @Test fun textosDoRodape() {
         assertEquals("6,2 Mb/s", Reprodutor.velocidade(6_200_000))
         assertEquals("480 kb/s", Reprodutor.velocidade(480_000))

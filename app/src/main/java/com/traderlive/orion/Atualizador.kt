@@ -48,15 +48,25 @@ object Atualizador {
 
     fun podeInstalar(ctx: Context) = Build.VERSION.SDK_INT < 26 || ctx.packageManager.canRequestPackageInstalls()
 
+    /**
+     * O Android 12 ou mais novo deixa o app se atualizar sem confirmação, desde que a versão
+     * atual já tenha sido instalada por ele mesmo. Por isso a primeira vez é sempre confirmada.
+     */
+    fun podeSozinho(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 31 && podeInstalar(ctx) && runCatching {
+        ctx.packageManager.getInstallSourceInfo(ctx.packageName).installingPackageName == ctx.packageName
+    }.getOrDefault(false)
+
     /** Abre a tela do Android onde se permite que este app instale atualizações. */
     fun pedirPermissao(ctx: Context): Boolean = Build.VERSION.SDK_INT >= 26 && runCatching {
         ctx.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}")))
     }.isSuccess
 
-    fun instalar(ctx: Context, apk: File) {
+    /** Com [sozinha] maior que zero, é a versão instalada em silêncio: se o Android pedir confirmação, desiste. */
+    fun instalar(ctx: Context, apk: File, sozinha: Int = 0) {
         val inst = ctx.packageManager.packageInstaller
         val p = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         p.setAppPackageName(ctx.packageName)
+        if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
         val id = inst.createSession(p)
         inst.openSession(id).use { s ->
             s.openWrite("app", 0, apk.length()).use { o ->
@@ -64,14 +74,24 @@ object Atualizador {
                 s.fsync(o)
             }
             val flags = PendingIntent.FLAG_UPDATE_CURRENT or (if (Build.VERSION.SDK_INT >= 31) PendingIntent.FLAG_MUTABLE else 0)
-            s.commit(PendingIntent.getBroadcast(ctx, id, Intent(ctx, InstalacaoReceiver::class.java), flags).intentSender)
+            s.commit(PendingIntent.getBroadcast(ctx, id, Intent(ctx, InstalacaoReceiver::class.java).putExtra("sozinha", sozinha), flags).intentSender)
         }
     }
 }
 
 class InstalacaoReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, i: Intent) {
-        when (i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)) {
+        val estado = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE)
+        val sozinha = i.getIntExtra("sozinha", 0)
+        if (sozinha > 0) {
+            // Nunca mostra nada na tela: a atualização continua disponível no menu
+            if (estado != PackageInstaller.STATUS_SUCCESS) {
+                Ajustes(ctx).versaoRecusada = sozinha
+                runCatching { ctx.packageManager.packageInstaller.abandonSession(i.getIntExtra(PackageInstaller.EXTRA_SESSION_ID, 0)) }
+            }
+            return
+        }
+        when (estado) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
                 @Suppress("DEPRECATION")
                 val tela = i.getParcelableExtra<Intent>(Intent.EXTRA_INTENT) ?: return

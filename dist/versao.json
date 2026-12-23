@@ -1,7 +1,7 @@
 {
-  "codigo": 4,
-  "nome": "1.3.0",
+  "codigo": 5,
+  "nome": "1.4.0",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "19c5e53cd1932ae3c6353a40f642abf528035facd22c809e8a688dbf754cdbd3",
-  "novidades": "O painel mostra quais TVs estão ligadas, e a troca de lista chega em até 1 minuto"
+  "sha256": "ab137ee51a2d7ba2fdc664df55ba0ebb1718436ded53bad4759f773ea92ec860",
+  "novidades": "Atualização automática no Android 12 ou mais novo"
 }

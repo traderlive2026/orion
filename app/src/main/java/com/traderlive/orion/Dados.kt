@@ -213,6 +213,16 @@ class Ajustes(ctx: Context) {
         get() = p.getInt("tempoInfo", 5)
         set(v) = p.edit().putInt("tempoInfo", v).apply()
 
+    /** Instalar versões novas sem perguntar, onde o Android permite. */
+    var atualizarSozinho: Boolean
+        get() = p.getBoolean("atualizarSozinho", true)
+        set(v) = p.edit().putBoolean("atualizarSozinho", v).apply()
+
+    /** Versão que o Android não deixou instalar sozinho, para não insistir nela. */
+    var versaoRecusada: Int
+        get() = p.getInt("versaoRecusada", 0)
+        set(v) = p.edit().putInt("versaoRecusada", v).apply()
+
     var fonte: Long
         get() = p.getLong("fonte", 0)
         set(v) = p.edit().putLong("fonte", v).apply()

@@ -27,6 +27,10 @@ O rodapé mostra resolução, codec e velocidade ao entrar em um canal. O tempo 
 Painel privado no Cloudflare para enviar listas às TVs. Na TV: **Minhas listas > Receber do painel**; no painel: **Ligar aparelho**.
 Para publicar ou trocar a senha, abra `painel/instalar.command` no Mac. As senhas ficam só no Cloudflare.
 
+## Atualização automática
+
+No Android 12 ou mais novo, o app instala a versão nova sozinho quando a pessoa sai dele. A primeira atualização é confirmada pelo menu; antes do Android 12, todas são.
+
 ## Lançar uma versão nova
 
 1. Aumente `versionCode` e `versionName` em `app/build.gradle.kts`
