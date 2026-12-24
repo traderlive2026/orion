@@ -363,6 +363,13 @@ class TelasTest {
         assertTrue(trilha.toString(), trilha.all { it in listOf("Todos", "Abertos", "Outros") })
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT); esperar(600)
         assertTrue(focada(), focada().startsWith("Canal "))
+        // Trocando de categoria e indo para os canais sem esperar, o foco não pode escapar
+        repeat(4) {
+            tecla(KeyEvent.KEYCODE_DPAD_LEFT); esperar(400)
+            tecla(KeyEvent.KEYCODE_DPAD_DOWN); shadowOf(Looper.getMainLooper()).idleFor(130, TimeUnit.MILLISECONDS)
+            tecla(KeyEvent.KEYCODE_DPAD_RIGHT); esperar(600)
+            assertTrue(focada(), focada().startsWith("Canal "))
+        }
         tecla(KeyEvent.KEYCODE_BACK)
         assertTrue(achar(Navegador::class.java) == null)
     }

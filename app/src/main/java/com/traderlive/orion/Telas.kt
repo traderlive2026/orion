@@ -221,6 +221,8 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
             val sem = !m.app.ajustes.mostrarAdultos
             m.fundo({ b.itens(fonte.id, t, c?.valor, soFavoritos = c?.fav == true, semAdultos = sem) }) { l ->
                 if (n != pedido) return@fundo
+                // Quem já passou para os canais enquanto a lista carregava continua neles
+                val estavaNosCanais = itensView.hasFocus()
                 itens.dados = l
                 vazio.text = when {
                     l.isNotEmpty() -> ""
@@ -232,7 +234,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
                 estado()
                 val i = l.indexOfFirst { tocando(it) }
                 if (focarItens && l.isNotEmpty()) itensView.focar(0)
-                if (focarAtual) { if (l.isEmpty()) focarCategoria() else itensView.focar(i.coerceAtLeast(0)) }
+                if (focarAtual || estavaNosCanais) { if (l.isEmpty()) focarCategoria() else itensView.focar(i.coerceAtLeast(0)) }
             }
         }, espera)
     }
