@@ -89,7 +89,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         val deitada = resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels
         val corpo = LinearLayout(m).apply { orientation = if (deitada) HORIZONTAL else VERTICAL; setPadding(dp(18), 0, dp(18), 0) }
         val listas = LinearLayout(m)
-        listas.addView(catsView, lp(dp(212), WRAP_CONTENT))
+        listas.addView(catsView, lp(dp(200), WRAP_CONTENT))
         val meio = FrameLayout(m)
         meio.addView(vazio, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
         meio.addView(itensView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.TOP))
@@ -100,7 +100,12 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         lado.addView(nomeCanal, lp(MATCH_PARENT, topo = dp(12)))
         lado.addView(dadosCanal, lp(MATCH_PARENT, topo = dp(4)))
         if (deitada) {
-            corpo.addView(listas, lp(0, MATCH_PARENT, 1.3f))
+            // A imagem fica no meio do lado direito; a folga embaixo compensa a barra de cima
+            lado.gravity = Gravity.CENTER_VERTICAL
+            lado.setPadding(0, 0, 0, dp(48))
+            // Sempre duas linhas de altura, para a imagem não pular quando aparece um aviso
+            dadosCanal.minLines = 2
+            corpo.addView(listas, lp(0, MATCH_PARENT, 1.08f))
             corpo.addView(lado, lp(0, MATCH_PARENT, 1f, esq = dp(12)))
         } else {
             // Em pé (tablet): a imagem em cima e as listas embaixo
