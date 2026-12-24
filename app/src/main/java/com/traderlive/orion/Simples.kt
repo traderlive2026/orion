@@ -158,7 +158,7 @@ private const val CLARO = 0xFFD8D8DE.toInt()
 private const val AZUL_CLARO = 0xFF4DA3FF.toInt()
 private const val VERDE_CLARO = 0xFF52D273.toInt()
 
-/** Em barras: as que sobem são a internet que está chegando; a fileira de baixo, o vídeo já guardado. */
+/** VU de aparelho de som: a velocidade em cima, NET é a internet que está chegando e BUF o vídeo já guardado. */
 class Velocimetro(c: Context) : View(c) {
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var escala = 12f
@@ -186,7 +186,7 @@ class Velocimetro(c: Context) : View(c) {
         val t = bps?.let { Reprodutor.velocidade(it) }?.split(' ')
         numero = t?.get(0) ?: "–"
         unidade = t?.getOrNull(1) ?: "Mb/s"
-        contentDescription = "Internet $numero $unidade"
+        contentDescription = "Internet $numero $unidade, ${guardadoMs / 1000} segundos guardados"
         val novo = (mb / escala).coerceIn(0f, 1f) to (guardadoMs / CHEIO).coerceIn(0f, 1f)
         if (novo == alvo) { invalidate(); return }
         de = agora
@@ -198,55 +198,58 @@ class Velocimetro(c: Context) : View(c) {
     override fun onDetachedFromWindow() { super.onDetachedFromWindow(); anima.cancel() }
 
     override fun onDraw(g: Canvas) {
-        val cx = width / 2f
         p.style = Paint.Style.FILL
+        p.textAlign = Paint.Align.LEFT
+        val rotulo = dp(38).toFloat()
+        val passo = (width - rotulo * 2) / LUZES
+        val larg = passo * .66f
+        val alt = dp(15).toFloat()
+        val yNet = height - alt * 2 - dp(8)
+        val yBuf = height - alt
 
-        // Internet: barras cada vez mais altas, como o sinal do celular
-        val vao = dp(3).toFloat()
-        val larg = (width - vao * (BARRAS - 1)) / BARRAS
-        val base = dp(44).toFloat()
-        val acesas = Math.ceil((agora.first * BARRAS).toDouble() - .05).toInt()
-        for (i in 0 until BARRAS) {
-            val alt = dp(10) + (base - dp(10)) * i / (BARRAS - 1)
-            val x = i * (larg + vao)
-            p.color = if (i < acesas) AZUL_CLARO else 0x40FFFFFF
-            g.drawRoundRect(x, base - alt, x + larg, base, larg / 3, larg / 3, p)
-        }
-
-        // Vídeo guardado: fileira fina embaixo
-        val guardadas = Math.ceil((agora.second * BARRAS).toDouble() - .05).toInt()
-        val y = height - dp(5).toFloat()
-        for (i in 0 until BARRAS) {
-            val x = i * (larg + vao)
-            p.color = if (i < guardadas) VERDE_CLARO else 0x33FFFFFF
-            g.drawRoundRect(x, y, x + larg, y + dp(5), dp(2).toFloat(), dp(2).toFloat(), p)
-        }
-
+        // Velocidade em cima, no meio
         p.setShadowLayer(dp(4).toFloat(), 0f, 0f, 0xB3000000.toInt())
         p.typeface = Letra.forte
         p.textSize = dp(28).toFloat()
         val w = p.measureText(numero)
         p.typeface = Letra.normal
         p.textSize = dp(13).toFloat()
-        val total = w + dp(5) + p.measureText(unidade)
-        p.textAlign = Paint.Align.LEFT
+        val x0 = width / 2f - (w + dp(5) + p.measureText(unidade)) / 2
+        val yNum = yNet - dp(12)
         p.color = CLARO
-        g.drawText(unidade, cx - total / 2 + w + dp(5), dp(72).toFloat(), p)
+        g.drawText(unidade, x0 + w + dp(5), yNum, p)
         p.color = Color.WHITE
         p.typeface = Letra.forte
         p.textSize = dp(28).toFloat()
-        g.drawText(numero, cx - total / 2, dp(72).toFloat(), p)
+        g.drawText(numero, x0, yNum, p)
+
+        p.textSize = dp(12).toFloat()
+        p.color = CLARO
+        g.drawText("NET", 0f, yNet + alt - dp(3), p)
+        g.drawText("BUF", 0f, yBuf + alt - dp(3), p)
         p.clearShadowLayer()
+
+        fileira(g, rotulo, passo, larg, yNet, alt, agora.first, VERDE_CLARO)
+        fileira(g, rotulo, passo, larg, yBuf, alt, agora.second, AZUL_CLARO)
     }
 
-    private companion object { const val CHEIO = 15_000f; const val BARRAS = 20 }
+    /** As últimas luzes ficam amarelas, como no VU de verdade. */
+    private fun fileira(g: Canvas, x0: Float, passo: Float, larg: Float, y: Float, alt: Float, parte: Float, cor: Int) {
+        val acesas = Math.ceil((parte * LUZES).toDouble() - .05).toInt()
+        for (i in 0 until LUZES) {
+            val x = x0 + i * passo
+            p.color = if (i >= acesas) 0x38FFFFFF else if (i < AMARELAS) cor else AMARELO
+            g.drawRoundRect(x, y, x + larg, y + alt, dp(2).toFloat(), dp(2).toFloat(), p)
+        }
+    }
+
+    private companion object { const val CHEIO = 15_000f; const val LUZES = 30; const val AMARELAS = 22; const val AMARELO = 0xFFFFC933.toInt() }
 }
 
 /** Rodapé do canal: velocímetro, nome e detalhes no meio exato da tela, sobre uma sombra suave. */
 @SuppressLint("ViewConstructor")
 class Faixa(c: Context) : FrameLayout(c) {
     private val velocimetro = Velocimetro(c)
-    private val guardado = c.texto(tam = 13f, cor = CLARO)
     private val nome = c.texto(tam = 20f, forte = true).umaLinha().apply { gravity = Gravity.CENTER }
     private val detalhe = c.texto(tam = 13f, cor = CLARO).umaLinha().apply { gravity = Gravity.CENTER }
     private var livre = 0
@@ -255,14 +258,7 @@ class Faixa(c: Context) : FrameLayout(c) {
     init {
         background = GradientDrawable(GradientDrawable.Orientation.BOTTOM_TOP, intArrayOf(0xEB0C0C10.toInt(), 0xB80C0C10.toInt(), 0x000C0C10))
         val col = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL }
-        col.addView(velocimetro, lp(dp(162), dp(90)))
-        val leg = linha(c)
-        fun bolinha(cor: Int) = View(c).apply { background = caixa(cor, dp(4).toFloat()) }
-        leg.addView(bolinha(AZUL_CLARO), lp(dp(8), dp(8)))
-        leg.addView(c.texto("Internet", 13f, CLARO), lp(esq = dp(6)))
-        leg.addView(bolinha(VERDE_CLARO), lp(dp(8), dp(8), esq = dp(16)))
-        leg.addView(guardado, lp(esq = dp(6)))
-        col.addView(leg, lp(topo = dp(5)))
+        col.addView(velocimetro, lp(dp(380), dp(90)))
         col.addView(nome, lp(topo = dp(10)))
         col.addView(detalhe, lp(topo = dp(3)))
         addView(col, LayoutParams(MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.BOTTOM).apply { bottomMargin = dp(21) })
@@ -288,8 +284,6 @@ class Faixa(c: Context) : FrameLayout(c) {
 
     fun medida(bps: Long?, guardadoMs: Long) {
         velocimetro.mostrar(bps, guardadoMs)
-        val t = "Vídeo guardado: ${guardadoMs / 1000} s"
-        if (guardado.text.toString() != t) guardado.text = t
     }
 
     fun detalhe(t: String) {
