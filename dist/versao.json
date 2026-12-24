@@ -1,7 +1,7 @@
 {
-  "codigo": 28,
-  "nome": "1.9.9",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/63126e6b35289f505b1b9c989374d5afb9bc5ac3/dist/Orion.apk",
-  "sha256": "2a96d02667633232bf06e7f295ccf9fc5c1e4de10144de0ec619d35e9b7a7ed3",
-  "novidades": "Telinha maior e no meio do lado direito; medidor sem o aviso escrito."
+  "codigo": 29,
+  "nome": "1.9.10",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/0fa20abc31aa1bf18b1937b63c1a9cab1340e70e/dist/Orion.apk",
+  "sha256": "3b54e25d0d4fe4d547bc5f166507180fc5fc6918ae4b70e748382787ad4743f8",
+  "novidades": "Tablet: tela se ajusta ao girar e nomes não são mais cortados; 3 toques no canto abrem o menu no modo simplificado; nova opção Canais na lista (HD, Full HD, 4K)"
 }
