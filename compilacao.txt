@@ -1,0 +1,36 @@
+Fontes/Tocador.swift:250:39: warning: 'numberOfReadBytesOnInput' is deprecated: Use -[VLCMedia statistics] instead [#DeprecatedDeclaration]
+248 |                 if b > 0 { fps = a / b }
+249 |             }
+250 |             total = Double(vlc.media?.numberOfReadBytesOnInput ?? 0)
+    |                                       `- warning: 'numberOfReadBytesOnInput' is deprecated: Use -[VLCMedia statistics] instead [#DeprecatedDeclaration]
+251 |             posicao = Double(vlc.time.intValue) / 1000
+252 |             duracao = aoVivo ? 0 : Double(vlc.media?.length.intValue ?? 0) / 1000
+
+Fontes/Tocador.swift:257:43: warning: 'formatDescriptions' was deprecated in macOS 13.0: Use load(.formatDescriptions) instead [#DeprecatedDeclaration]
+255 |             if let t = i.tracks.first(where: { $0.assetTrack?.mediaType == .video }) {
+256 |                 fps = Double(t.currentVideoFrameRate)
+257 |                 if let d = (t.assetTrack?.formatDescriptions as? [CMFormatDescription])?.first { codec = Self.nome(CMFormatDescriptionGetMediaSubType(d), invertido: false) }
+    |                                           `- warning: 'formatDescriptions' was deprecated in macOS 13.0: Use load(.formatDescriptions) instead [#DeprecatedDeclaration]
+258 |             }
+259 |             total = i.accessLog()?.events.reduce(0) { $0 + Double(max(0, $1.numberOfBytesTransferred)) } ?? 0
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+Fontes/Tocador.swift:250:39: warning: 'numberOfReadBytesOnInput' is deprecated: Use -[VLCMedia statistics] instead [#DeprecatedDeclaration]
+248 |                 if b > 0 { fps = a / b }
+249 |             }
+250 |             total = Double(vlc.media?.numberOfReadBytesOnInput ?? 0)
+    |                                       `- warning: 'numberOfReadBytesOnInput' is deprecated: Use -[VLCMedia statistics] instead [#DeprecatedDeclaration]
+251 |             posicao = Double(vlc.time.intValue) / 1000
+252 |             duracao = aoVivo ? 0 : Double(vlc.media?.length.intValue ?? 0) / 1000
+
+Fontes/Tocador.swift:257:43: warning: 'formatDescriptions' was deprecated in macOS 13.0: Use load(.formatDescriptions) instead [#DeprecatedDeclaration]
+255 |             if let t = i.tracks.first(where: { $0.assetTrack?.mediaType == .video }) {
+256 |                 fps = Double(t.currentVideoFrameRate)
+257 |                 if let d = (t.assetTrack?.formatDescriptions as? [CMFormatDescription])?.first { codec = Self.nome(CMFormatDescriptionGetMediaSubType(d), invertido: false) }
+    |                                           `- warning: 'formatDescriptions' was deprecated in macOS 13.0: Use load(.formatDescriptions) instead [#DeprecatedDeclaration]
+258 |             }
+259 |             total = i.accessLog()?.events.reduce(0) { $0 + Double(max(0, $1.numberOfBytesTransferred)) } ?? 0
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+/tmp/app/Orion.app/Contents/Frameworks/VLCKit.framework: replacing existing signature
+ 82M	/tmp/app/Orion.app
