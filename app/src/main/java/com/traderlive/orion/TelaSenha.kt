@@ -23,7 +23,7 @@ class TelaSenha(private val m: MainActivity, titulo: String, frase: String, priv
 
     init {
         val j = m.janela()
-        j.addView(m.barraTitulo(titulo) { m.voltar() }, lp(MATCH_PARENT, dp(44)))
+        j.addView(m.barraTitulo(titulo), lp(MATCH_PARENT, dp(44)))
         val c = coluna(m).apply { setPadding(dp(20), dp(6), dp(20), dp(20)) }
         c.addView(recado, lp(MATCH_PARENT))
         c.addView(pontos, lp(MATCH_PARENT, dp(48), topo = dp(6)))

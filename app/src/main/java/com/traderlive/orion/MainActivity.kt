@@ -44,6 +44,9 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private lateinit var raiz: FrameLayout
     private lateinit var quadro: AspectRatioFrameLayout
+    /** Onde o vídeo está: a tela toda, ou a imagem pequena ao lado da lista. */
+    private lateinit var palco: FrameLayout
+    private var navegador: Navegador? = null
     /** Cobre a imagem do canal anterior até a do novo chegar. */
     private lateinit var cortina: View
     private lateinit var legendas: SubtitleView
@@ -216,14 +219,16 @@ class MainActivity : Activity(), Reprodutor.Tela {
     @SuppressLint("ClickableViewAccessibility")
     private fun montar() {
         raiz = FrameLayout(this).apply { isFocusable = true; isFocusableInTouchMode = true }
+        palco = FrameLayout(this)
         quadro = AspectRatioFrameLayout(this)
         val sup = SurfaceView(this).apply { isFocusable = false }
         quadro.addView(sup, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        raiz.addView(quadro, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.CENTER))
+        palco.addView(quadro, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.CENTER))
+        raiz.addView(palco, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         rep.superficie(sup)
 
         cortina = View(this).apply { setBackgroundColor(android.graphics.Color.BLACK) }
-        raiz.addView(cortina, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        palco.addView(cortina, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
 
         legendas = SubtitleView(this).apply { setUserDefaultStyle(); setUserDefaultTextSize() }
         raiz.addView(legendas, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
@@ -330,6 +335,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     /** Lê a lista ativa. Com [inicio], abre direto no último canal não adulto. */
     private fun carregar(inicio: Boolean) {
+        if (pilha.none { it === navegador }) navegador = null
         val b = app.banco
         val aj = app.ajustes
         // Abre o último canal sem esperar a lista inteira ser lida
@@ -483,6 +489,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     fun marcado(i: Item) {
+        if (pilha.none { it === navegador }) navegador = null
         fila = fila.map { if (it.chave == i.chave) i else it }
         if (i.adulto && !app.ajustes.mostrarAdultos) {
             val atual = fila.getOrNull(pos)?.chave
@@ -552,6 +559,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
         raiz.width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels)
 
     private fun mostrarFaixa() {
+        // Com a lista aberta o vídeo é a imagem pequena: nada vai por cima
+        if (pilha.isNotEmpty()) return
         mostrarInfo()
         pontos.visibility = View.VISIBLE
         mao.removeCallbacks(sumirLista)
@@ -759,7 +768,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
     fun fecharTopo() {
         if (pilha.isEmpty()) return
         janelas.removeViewAt(janelas.childCount - 1)
-        pilha.removeAt(pilha.size - 1)
+        val saiu = pilha.removeAt(pilha.size - 1)
+        if (saiu is Navegador) { previa(null); raiz.background = null; mao.post { if (pilha.isEmpty()) mostrarInfo() } }
         mostrarAviso()
         val foco = focos.removeAt(focos.size - 1)
         (pilha.lastOrNull() as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
@@ -782,9 +792,34 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     fun abrirNavegador() {
         val f = fonte ?: return abrirFormulario(null)
-        val v = dp(24)
-        abrir(Navegador(this, f), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT).apply { setMargins(v, v, v, v) })
+        // A tela fica pronta na memória: voltar da tela cheia é na hora e no mesmo lugar
+        val guardado = navegador?.takeIf { it.fonte.id == f.id }
+        val n = guardado ?: Navegador(this, f).also { navegador = it }
+        if (pilha.any { it === n }) return
+        (n.parent as? ViewGroup)?.removeView(n)
+        n.descendantFocusability = ViewGroup.FOCUS_AFTER_DESCENDANTS
+        raiz.setBackgroundColor(0xFF16171C.toInt())
+        abrir(n, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        n.estado()
+        if (guardado != null) n.reaparecer()
     }
+
+    /** Encolhe o vídeo para dentro de [alvo]; sem alvo, volta à tela toda. */
+    fun previa(alvo: View?) {
+        val lp = if (alvo == null) FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT) else {
+            if (alvo.width == 0 || pilha.none { it is Navegador }) return
+            val r = android.graphics.Rect(0, 0, alvo.width, alvo.height)
+            raiz.offsetDescendantRectToMyCoords(alvo, r)
+            FrameLayout.LayoutParams(r.width(), r.height(), Gravity.TOP or Gravity.START).apply { leftMargin = r.left; topMargin = r.top }
+        }
+        val at = palco.layoutParams as FrameLayout.LayoutParams
+        if (at.width != lp.width || at.height != lp.height || at.leftMargin != lp.leftMargin || at.topMargin != lp.topMargin) palco.layoutParams = lp
+        legendas.visibility = if (alvo == null) View.VISIBLE else View.GONE
+    }
+
+    fun avisoAtual() = avisoView.text.toString()
+
+    private fun estadoDaPrevia() { pilha.forEach { (it as? Navegador)?.estado() } }
 
     private fun abrirFormulario(f: Fonte?) =
         abrir(Formulario(this, f), FrameLayout.LayoutParams(minOf(dp(560), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, Gravity.CENTER).apply { setMargins(0, dp(12), 0, dp(12)) })
@@ -794,7 +829,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     fun abrirMenu(titulo: String?, ops: List<Opcao>, canto: Boolean = false, foco: Int = 0) {
         // O teclado da busca não pode ficar por cima do menu
         (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager).hideSoftInputFromWindow(window.decorView.windowToken, 0)
-        val v = MenuView(this, titulo, ops) { fecharTopo() }
+        val v = MenuView(this, titulo, ops)
         val lp = FrameLayout.LayoutParams(minOf(dp(420), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, if (canto) Gravity.TOP or Gravity.END else Gravity.CENTER)
         lp.setMargins(dp(28), dp(if (canto) 28 else 16), dp(28), dp(16))
         abrir(v, lp)
@@ -810,7 +845,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     fun menuPontos(foco: Int = 0) {
         val ops = ArrayList<Opcao>()
-        ops += if (simples()) Opcao("Ir para o modo completo", detalhe = "Categorias, busca, filmes e séries") { trocarModo(false) }
+        ops += if (simples()) Opcao("Ir para o modo completo", detalhe = "Categorias, filmes e séries") { trocarModo(false) }
         else Opcao("Voltar ao modo simplificado", detalhe = "Só a lista numerada de canais") { trocarModo(true) }
         ops += Opcao("Minhas listas", fonte?.nome.orEmpty()) { menuListas() }
         ops += Opcao("Áudio") { menuFaixas(C.TRACK_TYPE_AUDIO) }
@@ -1027,6 +1062,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     override fun aviso(texto: String?) {
         avisoView.text = texto.orEmpty()
         mostrarAviso()
+        estadoDaPrevia()
     }
 
     /** O aviso do canal não aparece por trás de menus e janelas. */
@@ -1035,6 +1071,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     override fun qualidade(texto: String) {
         // Canal que demora a abrir: o tempo só começa a contar quando a imagem chega
         if (texto.isNotEmpty() && faixa.visibility == View.VISIBLE) contarInfo()
+        estadoDaPrevia()
     }
     override fun proporcao(largura: Int, altura: Int, pixel: Float) {
         quadro.setAspectRatio(largura * pixel / altura)

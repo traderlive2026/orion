@@ -48,6 +48,16 @@ if [ -f dist/Orion.apk ]; then
   for i in 1 2 3 4 5; do adb shell am force-stop $P; sleep 2; adb shell am start -W -n $P/.MainActivity | grep TotalTime >> $R/resumo.txt; sleep 4; done
   sleep 6; adb exec-out screencap -p > $R/final-tocando.png
   for i in $(seq 1 15); do adb shell input keyevent KEYCODE_DPAD_DOWN; done; adb exec-out screencap -p > $R/final-lista.png; sleep 6; adb exec-out screencap -p > $R/final-depois.png
+  # modo completo: a imagem ao lado da lista, tela cheia e volta; depois a lista até passar do fim
+  adb shell am force-stop $P; adb shell cat $D/shared_prefs/ajustes.xml > /tmp/aj.xml
+  sed -i '/"simplificado"/d; s#</map>#<boolean name="simplificado" value="false" /></map>#' /tmp/aj.xml
+  adb push /tmp/aj.xml /data/local/tmp/aj.xml; adb shell "cp /data/local/tmp/aj.xml $D/shared_prefs/ajustes.xml; chown \$(stat -c %u:%g $D) $D/shared_prefs/ajustes.xml; restorecon $D/shared_prefs/ajustes.xml"
+  k() { adb shell input keyevent $1; sleep $2; }
+  adb shell am start -W -n $P/.MainActivity > /dev/null; sleep 8; k 23 6; adb exec-out screencap -p > $R/completo1.png
+  k 20 1; k 23 9; adb exec-out screencap -p > $R/completo2-imagem.png
+  k 23 5; adb exec-out screencap -p > $R/completo3-cheia.png
+  k 23 5; adb exec-out screencap -p > $R/completo4-voltou.png
+  for i in $(seq 1 60); do adb shell input keyevent 20; done; sleep 3; adb exec-out screencap -p > $R/completo5-fim.png
   adb shell monkey -p $P --pct-syskeys 0 --pct-nav 45 --pct-majornav 25 --pct-touch 20 --pct-motion 10 --throttle 60 -s 11 --ignore-security-exceptions 5000 2>&1 | grep injected >> $R/resumo.txt
   adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|TOTAL:" >> $R/resumo.txt
   echo "final: quedas $(adb logcat -d -b crash | grep -c 'FATAL EXCEPTION')  ANR $(adb logcat -d | grep -c 'ANR in com.traderlive')" >> $R/resumo.txt; adb logcat -d -b crash >> $R/quedas.txt

@@ -35,7 +35,7 @@ class TelaAtualizacao(private val m: MainActivity, pronta: Versao?, comecar: Boo
 
     init {
         val j = m.janela()
-        j.addView(m.barraTitulo("Atualização do Órion") { m.voltar() }, lp(MATCH_PARENT, dp(44)))
+        j.addView(m.barraTitulo("Atualização do Órion"), lp(MATCH_PARENT, dp(44)))
         val c = coluna(m).apply { setPadding(dp(28), dp(16), dp(28), dp(24)) }
         c.addView(titulo, lp(MATCH_PARENT))
         c.addView(texto, lp(MATCH_PARENT, topo = dp(12)))

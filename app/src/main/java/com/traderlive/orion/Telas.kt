@@ -6,6 +6,7 @@ import android.graphics.Color
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
@@ -14,18 +15,25 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 
-/** Janela do modo completo: categorias à esquerda, canais à direita. */
+/**
+ * Modo completo: categorias, canais e a imagem do canal ao lado. O vídeo é o mesmo da tela cheia, só
+ * encolhido dentro de um espaço vazio desta tela, por isso ir e voltar não reabre o canal.
+ */
 @SuppressLint("ViewConstructor")
-class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLayout(m) {
-    private class Cat(val nome: String, val valor: String?, val fav: Boolean, val total: Int?)
+class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m) {
+    private class Cat(val nome: String, val valor: String?, val total: Int?, val acao: Int = 0, val fav: Boolean = false)
+    private val ABRIR_VOD = 1
+    private val VOLTAR = 2
 
     private var tipo = CANAL
     private var cat: Cat? = null
     private var serie: Item? = null
     private var pedido = 0
-    private val abas = listOf("Canais", "Filmes", "Séries").mapIndexed { i, t -> m.botao(t) { trocarTipo(i) } }
-    private val busca = m.campo("Buscar")
-    private val vazio = m.texto(tam = 16f, cor = Cor.SUAVE).apply { gravity = Gravity.CENTER }
+    private var filmes = 0
+    private var series = 0
+    private val vazio = m.texto(tam = 15f, cor = Cor.SUAVE).apply { gravity = Gravity.CENTER }
+    private val favoritos = m.botao("★  Favoritos") { verFavoritos() }
+    private val menu = m.botao("Menu") { m.menuPontos() }
 
     private val cats = Linhas<Cat>(40, { LinhaView(it, false) }, { v, c, _ ->
         (v as LinhaView).apply {
@@ -33,17 +41,23 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
             detalhe.text = c.total?.toString().orEmpty()
             marcar(c === cat)
             cores(isFocused)
-            aoFocar = { f -> if (f && !isInTouchMode) abrirCategoria(c, 250) }
+            aoFocar = { f -> if (f && !isInTouchMode && c.acao == 0) abrirCategoria(c, 120) }
         }
-    }, { c, _ -> abrirCategoria(c, 0); itensView.focar(0) })
+    }, { c, _ ->
+        when (c.acao) {
+            ABRIR_VOD -> abrirVod()
+            VOLTAR -> trocarTipo(CANAL)
+            else -> { abrirCategoria(c, 0); itensView.focar(0) }
+        }
+    })
 
-    private val itens = Linhas<Item>(42, { LinhaView(it, true) }, { v, i, _ ->
+    private val itens = Linhas<Item>(44, { LinhaView(it, true) }, { v, i, _ ->
         (v as LinhaView).apply {
             numero.text = i.num.toString()
             logo.mostrar(i)
             nome.text = i.nome
-            detalhe.text = listOfNotNull("Favorito".takeIf { i.favorito }, "18+".takeIf { i.adulto }).joinToString("  ")
-            marcar(i.chave == m.rep.atual?.chave && i.fonte == m.rep.atual?.fonte)
+            detalhe.text = listOfNotNull("★".takeIf { i.favorito }, "18+".takeIf { i.adulto }).joinToString("  ")
+            marcar(tocando(i))
             cores(isFocused)
         }
     }, { i, _ -> abrirItem(i) }, { i, p -> opcoes(i, p) })
@@ -51,100 +65,174 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
     private val catsView = ListaView(m).apply { adapter = cats }
     private val itensView = ListaView(m).apply { adapter = itens }
 
+    /** Espaço vazio onde o vídeo aparece, sempre em 16:9. */
+    private val janelaVideo = object : View(m) {
+        override fun onMeasure(w: Int, h: Int) = MeasureSpec.getSize(w).let { setMeasuredDimension(it, it * 9 / 16) }
+    }
+    private val nomeCanal = m.texto(tam = 19f, forte = true).umaLinha()
+    private val dadosCanal = m.texto(tam = 13f, cor = Cor.SUAVE)
+    private val dica = m.texto(tam = 13f, cor = Cor.SUAVE)
+
     init {
-        val j = m.janela()
-        val topo = linha(m)
-        topo.addView(m.barraTitulo(fonte.nome) { m.fecharTopo() }, lp(0, dp(56), 1f))
-        val seg = linha(m).apply { background = caixa(0x14FFFFFF, dp(8).toFloat()) }
-        abas.forEach { seg.addView(it, lp(WRAP_CONTENT, dp(36))) }
-        topo.addView(seg, lp())
-        topo.addView(busca, lp(dp(150), dp(38), esq = dp(10)))
-        topo.addView(m.botao("Menu") { m.menuPontos() }, lp(WRAP_CONTENT, dp(38), esq = dp(10)).apply { rightMargin = dp(12) })
-        j.addView(topo, lp(MATCH_PARENT, dp(56)))
-        j.addView(View(m).apply { setBackgroundColor(Cor.LINHA) }, lp(MATCH_PARENT, 1))
+        orientation = VERTICAL
+        isClickable = true
+        val topo = linha(m).apply { setPadding(dp(18), dp(12), dp(18), dp(10)) }
+        topo.addView(favoritos, lp(WRAP_CONTENT, dp(40)))
+        topo.addView(m.texto(fonte.nome, 16f, forte = true).umaLinha().apply { gravity = Gravity.CENTER }, lp(0, peso = 1f))
+        topo.addView(menu, lp(WRAP_CONTENT, dp(40)))
+        addView(topo, lp(MATCH_PARENT))
 
-        val corpo = LinearLayout(m)
-        catsView.background = caixa(Cor.LATERAL, 0f).apply { dp(13).toFloat().let { cornerRadii = floatArrayOf(0f, 0f, 0f, 0f, 0f, 0f, it, it) } }
-        catsView.setPadding(dp(8), dp(8), dp(8), dp(8))
-        itensView.setPadding(dp(8), dp(8), dp(8), dp(8))
-        corpo.addView(catsView, lp(dp(230), MATCH_PARENT))
-        val direita = FrameLayout(m)
-        direita.addView(vazio, LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
-        direita.addView(itensView, LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        corpo.addView(direita, lp(0, MATCH_PARENT, 1f))
-        j.addView(corpo, lp(MATCH_PARENT, 0, 1f))
-        addView(j, LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        val deitada = resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels
+        catsView.setPadding(0, 0, 0, dp(8))
+        itensView.setPadding(0, 0, 0, dp(8))
+        val corpo = LinearLayout(m).apply { orientation = if (deitada) HORIZONTAL else VERTICAL; setPadding(dp(18), 0, dp(18), 0) }
+        val listas = LinearLayout(m)
+        listas.addView(catsView, lp(dp(176), MATCH_PARENT))
+        val meio = FrameLayout(m)
+        meio.addView(vazio, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
+        meio.addView(itensView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        listas.addView(meio, lp(0, MATCH_PARENT, 1f, esq = dp(12)))
 
-        busca.addTextChangedListener(object : TextWatcher {
-            override fun afterTextChanged(s: Editable?) { serie = null; carregar(300) }
-            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
-            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
-        })
+        val lado = coluna(m)
+        lado.addView(janelaVideo, lp(MATCH_PARENT, WRAP_CONTENT))
+        lado.addView(nomeCanal, lp(topo = dp(10)))
+        lado.addView(dadosCanal, lp(topo = dp(3)))
+        lado.addView(dica, lp(topo = dp(10)))
+        if (deitada) {
+            corpo.addView(listas, lp(0, MATCH_PARENT, 1.55f))
+            corpo.addView(lado, lp(0, MATCH_PARENT, 1f, esq = dp(12)))
+        } else {
+            // Em pé (tablet): a imagem em cima e as listas embaixo
+            corpo.addView(lado, lp(MATCH_PARENT, WRAP_CONTENT))
+            corpo.addView(listas, lp(MATCH_PARENT, 0, 1f, topo = dp(10)))
+        }
+        addView(corpo, lp(MATCH_PARENT, 0, 1f))
+
+        janelaVideo.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> avisarPrevia() }
+        janelaVideo.isFocusable = false
+        janelaVideo.setOnClickListener { if (m.rep.atual != null) m.fecharTudo() }
         trocarTipo(CANAL)
     }
+
+    fun avisarPrevia() { post { if (isAttachedToWindow) m.previa(janelaVideo) } }
+
+    private fun tocando(i: Item) = i.chave == m.rep.atual?.chave && i.fonte == m.rep.atual?.fonte
+
+    /** Nome, resolução e avisos do canal que está na imagem. */
+    fun estado() {
+        val i = m.rep.atual
+        nomeCanal.text = i?.nome.orEmpty()
+        dadosCanal.text = if (i == null) "" else m.avisoAtual().ifEmpty {
+            listOfNotNull(i.num.takeIf { i.tipo == CANAL && it > 0 }?.toString(), m.rep.detalhes().ifEmpty { "Carregando…" }).joinToString("  ·  ")
+        }
+        dica.text = if (i == null) "Aperte OK em um canal para ver aqui" else "OK tela cheia  ·  OK de novo volta aqui"
+    }
+
+    private fun remarcar() {
+        if (itens.itemCount > 0) itens.notifyItemRangeChanged(0, itens.itemCount, 0)
+        estado()
+    }
+
+    /** Voltou da tela cheia: a mesma tela, no canal que está passando. */
+    fun reaparecer() {
+        remarcar()
+        avisarPrevia()
+        val p = itens.dados.indexOfFirst { tocando(it) }
+        when {
+            p >= 0 -> itensView.focar(p)
+            itens.dados.isNotEmpty() -> itensView.focar(0)
+            else -> focarCategoria()
+        }
+    }
+
+    private fun focarCategoria() = catsView.focar(cats.dados.indexOf(cat).coerceAtLeast(0))
 
     private fun trocarTipo(t: Int) {
         tipo = t
         serie = null
-        abas.forEachIndexed { i, b ->
-            b.background = android.graphics.drawable.StateListDrawable().apply {
-                val r = dp(7).toFloat()
-                addState(intArrayOf(android.R.attr.state_focused), caixa(Cor.AZUL, r, Color.WHITE, dp(2)))
-                addState(intArrayOf(), caixa(if (i == t) 0x40FFFFFF else Color.TRANSPARENT, r))
-            }
-            b.typeface = if (i == t) Letra.forte else Letra.normal
-        }
+        val n = ++pedido
         val b = m.app.banco
         val sem = !m.app.ajustes.mostrarAdultos
-        m.fundo({ b.categorias(fonte.id, t, sem) }) { l ->
-            if (tipo != t) return@fundo
-            cats.dados = listOf(Cat("Todos", null, false, l.sumOf { it.second }), Cat("Favoritos", null, true, null)) +
-                l.map { Cat(it.first, it.first, false, it.second) }
-            val tocando = m.rep.atual?.takeIf { it.tipo == t && it.fonte == fonte.id }
-            cat = cats.dados.firstOrNull { it.valor != null && it.valor == tocando?.categoria } ?: cats.dados[0]
-            cats.notifyItemRangeChanged(0, cats.itemCount)
-            catsView.scrollToPosition(cats.dados.indexOf(cat))
-            carregar(0, focarAtual = !busca.isFocused && abas.none { it.isFocused })
+        m.fundo({
+            val l = b.categorias(fonte.id, t, sem)
+            val vod = if (t == CANAL) b.categorias(fonte.id, FILME, sem).sumOf { it.second } to b.categorias(fonte.id, SERIE, sem).sumOf { it.second } else null
+            l to vod
+        }) { (l, vod) ->
+            if (tipo != t || n != pedido) return@fundo
+            if (vod != null) { filmes = vod.first; series = vod.second }
+            val todos = Cat("Todos", null, l.sumOf { it.second })
+            val lista = ArrayList<Cat>()
+            if (t != CANAL) lista += Cat("‹  Canais", null, null, VOLTAR)
+            lista += todos
+            l.forEach { lista += Cat(it.first, it.first, it.second) }
+            if (t == CANAL && filmes + series > 0) lista += Cat(nomeVod(), null, filmes + series, ABRIR_VOD)
+            cats.dados = lista
+            val atual = m.rep.atual?.takeIf { it.tipo == t && it.fonte == fonte.id }
+            cat = lista.firstOrNull { it.valor != null && it.valor == atual?.categoria } ?: todos
+            catsView.scrollToPosition(lista.indexOf(cat))
+            marcarFavoritos()
+            carregar(0, focarAtual = true)
         }
     }
 
-    private fun abrirCategoria(c: Cat, espera: Long) {
-        if (c === cat && serie == null) return
+    private fun nomeVod() = if (series == 0) "Filmes" else if (filmes == 0) "Séries" else "Filmes e séries"
+
+    private fun abrirVod() {
+        if (filmes == 0 || series == 0) return trocarTipo(if (filmes > 0) FILME else SERIE)
+        m.abrirMenu(nomeVod(), listOf(
+            Opcao("Filmes", filmes.toString()) { m.fecharTopo(); trocarTipo(FILME) },
+            Opcao("Séries", series.toString()) { m.fecharTopo(); trocarTipo(SERIE) },
+        ))
+    }
+
+    private fun verFavoritos() {
+        if (tipo != CANAL) { tipo = CANAL; trocarTipo(CANAL); post { postDelayed({ verFavoritos() }, 150) }; return }
+        abrirCategoria(Cat("Favoritos", null, null, fav = true), 0, focar = true)
+    }
+
+    private fun marcarFavoritos() {
+        val r = dp(9).toFloat()
+        favoritos.background = android.graphics.drawable.StateListDrawable().apply {
+            addState(intArrayOf(android.R.attr.state_focused), caixa(Cor.AZUL, r, Color.WHITE, dp(2)))
+            addState(intArrayOf(), caixa(if (cat?.fav == true) 0x52FFFFFF else 0x1FFFFFFF, r))
+        }
+    }
+
+    private fun abrirCategoria(c: Cat, espera: Long, focar: Boolean = false) {
+        if (c === cat && serie == null && !focar) return
         val antes = cats.dados.indexOf(cat)
         cat = c
         serie = null
-        catsView.post { cats.notifyItemChanged(antes, 0); cats.notifyItemChanged(cats.dados.indexOf(c), 0) }
-        if (busca.text.isNotEmpty()) busca.setText("")
-        carregar(espera)
+        catsView.post {
+            if (antes >= 0) cats.notifyItemChanged(antes, 0)
+            cats.dados.indexOf(c).let { if (it >= 0) cats.notifyItemChanged(it, 0) }
+        }
+        marcarFavoritos()
+        carregar(espera, focarItens = focar)
     }
 
-    private fun carregar(espera: Long, focarAtual: Boolean = false) {
+    private fun carregar(espera: Long, focarAtual: Boolean = false, focarItens: Boolean = false) {
         val n = ++pedido
         val c = cat
         postDelayed({
             if (n != pedido) return@postDelayed
-            val q = busca.text.toString()
             val b = m.app.banco
             val t = tipo
             val sem = !m.app.ajustes.mostrarAdultos
-            m.fundo({
-                if (q.isNotBlank()) b.itens(fonte.id, t, semAdultos = sem, busca = q)
-                else b.itens(fonte.id, t, c?.valor, soFavoritos = c?.fav == true, semAdultos = sem)
-            }) { l ->
+            m.fundo({ b.itens(fonte.id, t, c?.valor, soFavoritos = c?.fav == true, semAdultos = sem) }) { l ->
                 if (n != pedido) return@fundo
                 itens.dados = l
                 vazio.text = when {
                     l.isNotEmpty() -> ""
-                    q.isNotBlank() -> "Nada encontrado para “$q”"
                     c?.fav == true -> "Segure OK em um canal para favoritar"
                     t == CANAL -> "Nenhum canal nesta lista"
                     else -> "Esta lista não tem ${if (t == FILME) "filmes" else "séries"}"
                 }
                 itensView.scrollToPosition(0)
-                if (focarAtual) {
-                    val i = l.indexOfFirst { it.chave == m.rep.atual?.chave }
-                    if (l.isEmpty()) catsView.focar(0) else itensView.focar(i.coerceAtLeast(0))
-                }
+                estado()
+                val i = l.indexOfFirst { tocando(it) }
+                if (focarItens && l.isNotEmpty()) itensView.focar(0)
+                if (focarAtual) { if (l.isEmpty()) focarCategoria() else itensView.focar(i.coerceAtLeast(0)) }
             }
         }, espera)
     }
@@ -154,6 +242,7 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
 
     private fun abrirItem(i: Item) { if (i.adulto) m.comSenha { abrirLiberado(i) } else abrirLiberado(i) }
 
+    /** Primeiro OK passa o canal na imagem ao lado; o segundo abre em tela cheia. */
     private fun abrirLiberado(i: Item) {
         if (i.tipo == SERIE && i.chave.startsWith("series:")) {
             vazio.text = "Carregando episódios…"
@@ -168,18 +257,19 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
             }
             return
         }
-        m.tocar(i, itens.dados)
-        m.fecharTudo()
+        val jaEsta = tocando(i)
+        if (!jaEsta) m.tocar(i, itens.dados)
+        if (jaEsta || i.tipo != CANAL) m.fecharTudo() else remarcar()
     }
 
     private fun opcoes(i: Item, pos: Int) {
         if (serie != null) return
         fun trocar(novo: Item) {
-            val some = novo.adulto && !m.app.ajustes.mostrarAdultos
+            val some = (novo.adulto && !m.app.ajustes.mostrarAdultos) || (cat?.fav == true && !novo.favorito)
             itens.dados = itens.dados.toMutableList().also { if (some) it.removeAt(pos) else it[pos] = novo }
             m.marcado(novo)
             m.fecharTopo()
-            if (itens.dados.isNotEmpty()) itensView.focar(minOf(pos, itens.dados.size - 1)) else catsView.focar(0)
+            if (itens.dados.isNotEmpty()) itensView.focar(minOf(pos, itens.dados.size - 1)) else focarCategoria()
         }
         m.abrirMenu(
             i.nome,
@@ -193,10 +283,27 @@ class Navegador(private val m: MainActivity, private val fonte: Fonte) : FrameLa
         )
     }
 
-    /** Voltar: sai da busca ou dos episódios antes de fechar a janela. */
+    /** Esquerda e direita trocam de coluna, sempre para o mesmo lugar. */
+    override fun dispatchKeyEvent(e: KeyEvent): Boolean {
+        val k = e.keyCode
+        val desceu = e.action == KeyEvent.ACTION_DOWN
+        fun ir(acao: () -> Unit): Boolean { if (desceu) acao(); return true }
+        return when {
+            itensView.hasFocus() && k == KeyEvent.KEYCODE_DPAD_LEFT -> ir { focarCategoria() }
+            itensView.hasFocus() && k == KeyEvent.KEYCODE_DPAD_RIGHT -> true
+            catsView.hasFocus() && k == KeyEvent.KEYCODE_DPAD_RIGHT ->
+                ir { if (itens.itemCount > 0) itensView.focar(itens.dados.indexOfFirst { tocando(it) }.coerceAtLeast(0)) }
+            catsView.hasFocus() && k == KeyEvent.KEYCODE_DPAD_LEFT -> true
+            favoritos.isFocused && k == KeyEvent.KEYCODE_DPAD_DOWN -> ir { focarCategoria() }
+            menu.isFocused && k == KeyEvent.KEYCODE_DPAD_DOWN -> ir { if (itens.itemCount > 0) itensView.focar(0) else focarCategoria() }
+            else -> super.dispatchKeyEvent(e)
+        }
+    }
+
+    /** Voltar: sai dos episódios ou dos filmes antes de ir para a tela cheia. */
     fun voltar(): Boolean {
         if (serie != null) { serie = null; carregar(0, focarAtual = true); return true }
-        if (busca.text.isNotEmpty()) { busca.setText(""); return true }
+        if (tipo != CANAL) { trocarTipo(CANAL); return true }
         return false
     }
 }
@@ -221,7 +328,7 @@ class Formulario(private val m: MainActivity, private val antiga: Fonte?) : Fram
 
     init {
         val j = m.janela()
-        j.addView(m.barraTitulo(if (antiga == null) "Nova lista" else "Editar lista") { m.voltar() }, lp(MATCH_PARENT, dp(44)))
+        j.addView(m.barraTitulo(if (antiga == null) "Nova lista" else "Editar lista"), lp(MATCH_PARENT, dp(44)))
         val c = coluna(m).apply { setPadding(dp(20), dp(4), dp(20), dp(18)) }
         val seg = linha(m)
         abas.forEachIndexed { i, b -> seg.addView(b.apply { setPadding(dp(4), 0, dp(4), 0) }, lp(0, dp(40), 1f, esq = if (i == 0) 0 else dp(8))) }

@@ -212,7 +212,7 @@ class Parear(private val m: MainActivity) : FrameLayout(m) {
 
     init {
         val j = m.janela()
-        j.addView(m.barraTitulo("Receber do painel") { m.voltar() }, lp(MATCH_PARENT, dp(44)))
+        j.addView(m.barraTitulo("Receber do painel"), lp(MATCH_PARENT, dp(44)))
         val c = coluna(m).apply { setPadding(dp(24), dp(12), dp(24), dp(20)) }
         c.addView(codigo, lp(MATCH_PARENT))
         c.addView(passos, lp(MATCH_PARENT, topo = dp(14)))

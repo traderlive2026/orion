@@ -10,6 +10,7 @@ import android.graphics.drawable.StateListDrawable
 import android.text.InputType
 import android.text.TextUtils
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -119,23 +120,9 @@ fun Context.campo(dica: String, senha: Boolean = false, valor: String = "") = Ed
     }
 }
 
-/** Barra de título com os três botões coloridos. No toque, o vermelho fecha. */
-fun Context.barraTitulo(titulo: String, fechar: () -> Unit) = linha(this).apply {
-    setPadding(dp(16), 0, dp(12), 0)
-    for (c in intArrayOf(Cor.VERMELHO, Cor.AMARELO, Cor.VERDE)) {
-        val bola = View(context).apply { background = caixa(c, dp(7).toFloat()) }
-        if (c == Cor.VERMELHO) {
-            // Área de toque maior que o círculo; fora do caminho do controle remoto
-            val area = FrameLayout(context).apply {
-                addView(bola, FrameLayout.LayoutParams(dp(13), dp(13), Gravity.CENTER))
-                contentDescription = "Fechar"
-                isFocusable = false
-                setOnClickListener { fechar() }
-            }
-            addView(area, lp(dp(24), dp(44)))
-        } else addView(bola, lp(dp(13), dp(13), esq = dp(if (c == Cor.AMARELO) 2 else 8)))
-    }
-    addView(texto(titulo, 15f, forte = true).umaLinha(), lp(esq = dp(14)))
+fun Context.barraTitulo(titulo: String) = linha(this).apply {
+    setPadding(dp(18), 0, dp(18), 0)
+    addView(texto(titulo, 15f, forte = true).umaLinha(), lp())
 }
 
 fun Context.janela() = coluna(this).apply {
@@ -162,8 +149,43 @@ class ListaView(c: Context) : RecyclerView(c) {
     fun focar(pos: Int) {
         val lm = layoutManager as LinearLayoutManager
         val alvo = pos.coerceIn(0, ((adapter?.itemCount ?: 1) - 1).coerceAtLeast(0))
+        // Já está na tela: foca na hora, sem tirar a lista do lugar
+        lm.findViewByPosition(alvo)?.takeIf { it.top >= 0 && it.bottom <= height && !isLayoutRequested }?.let { it.requestFocus(); return }
         lm.scrollToPositionWithOffset(alvo, height / 3)
         post { findViewHolderForAdapterPosition(alvo)?.itemView?.requestFocus() ?: requestFocus() }
+    }
+
+    /**
+     * Cima e baixo são tratados aqui. Deixando com o Android, o foco escapava da lista no fim dela e o
+     * controle parecia travado. Embaixo do último volta ao primeiro.
+     */
+    override fun dispatchKeyEvent(e: KeyEvent?): Boolean {
+        if (e == null) return false
+        val passo = when (e.keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP -> -1
+            KeyEvent.KEYCODE_DPAD_DOWN -> 1
+            KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP -> -8
+            KeyEvent.KEYCODE_CHANNEL_DOWN, KeyEvent.KEYCODE_PAGE_DOWN -> 8
+            else -> return super.dispatchKeyEvent(e)
+        }
+        val atual = posicaoFocada()
+        val total = adapter?.itemCount ?: 0
+        // No primeiro, para cima sai da lista para os botões do topo
+        if (atual == NO_POSITION || total == 0 || (atual == 0 && passo < 0)) return super.dispatchKeyEvent(e)
+        if (e.action != KeyEvent.ACTION_DOWN) return true
+        val alvo = if (atual == total - 1 && passo > 0) 0 else (atual + passo).coerceIn(0, total - 1)
+        val lm = layoutManager as LinearLayoutManager
+        if (lm.findViewByPosition(alvo) == null && kotlin.math.abs(alvo - atual) == 1) scrollBy(0, passo * (focusedChild?.height ?: 0))
+        val v = lm.findViewByPosition(alvo)
+        if (v == null) { focar(alvo); return true }
+        val fora = when {
+            v.bottom > height - paddingBottom -> v.bottom - (height - paddingBottom)
+            v.top < paddingTop -> v.top - paddingTop
+            else -> 0
+        }
+        if (fora != 0) scrollBy(0, fora)
+        v.requestFocus()
+        return true
     }
 
     fun posicaoFocada(): Int = focusedChild?.let { getChildAdapterPosition(it) } ?: NO_POSITION
@@ -237,12 +259,12 @@ class LinhaView(c: Context, comNumero: Boolean) : LinearLayout(c) {
 class Opcao(val titulo: String, val valor: String = "", val detalhe: String = "", val acao: () -> Unit)
 
 /** Menu no estilo macOS, usado para tudo: 3 pontinhos, ajustes, áudio, legenda... */
-class MenuView(c: Context, titulo: String?, opcoes: List<Opcao>, fechar: () -> Unit) : FrameLayout(c) {
+class MenuView(c: Context, titulo: String?, opcoes: List<Opcao>) : FrameLayout(c) {
     private val col = coluna(c)
 
     init {
         val j = c.janela()
-        if (titulo != null) j.addView(c.barraTitulo(titulo, fechar), lp(MATCH_PARENT, dp(44)))
+        if (titulo != null) j.addView(c.barraTitulo(titulo), lp(MATCH_PARENT, dp(44)))
         col.setPadding(dp(8), if (titulo == null) dp(8) else 0, dp(8), dp(8))
         opcoes.forEach { o ->
             val l = linha(c).apply {

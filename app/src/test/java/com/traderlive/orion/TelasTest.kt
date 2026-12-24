@@ -325,6 +325,44 @@ class TelasTest {
         assertTrue(app.ajustes.mostrarAdultos)
     }
 
+    @Test fun listaComImagem() {
+        val id = preparar()
+        app.banco.substituir(id) { add -> repeat(40) { add(Item(chave = "c$it", nome = "Canal $it", url = "http://127.0.0.1:9/$it", categoria = if (it < 30) "Abertos" else "Outros")) } }
+        app.ajustes.simplificado = false
+        abrir()
+        a.abrirNavegador(); esperar(600); esperar(600)
+        val nav = achar(Navegador::class.java)!!
+        fun focada(): String = (a.window.decorView.findFocus() as? LinhaView)?.nome?.text?.toString() ?: a.window.decorView.findFocus().toString()
+
+        // Desce além do fim: nunca perde o foco, e do último volta ao primeiro
+        val vistos = (1..45).map { tecla(KeyEvent.KEYCODE_DPAD_DOWN); focada() }
+        assertEquals("do último volta ao primeiro $vistos", "Canal 0", vistos[vistos.indexOf("Canal 29") + 1])
+        assertTrue(vistos.toString(), vistos.all { it.startsWith("Canal ") })
+
+        // Primeiro OK: passa na imagem ao lado. Segundo: tela cheia. Na tela cheia, OK volta ao mesmo lugar
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN)
+        val escolhido = focada()
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER); esperar(600)
+        assertEquals(escolhido, a.rep.atual?.nome)
+        assertTrue("continua na lista", achar(Navegador::class.java) != null)
+        foto("6b-com-imagem")
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER); esperar(600)
+        assertTrue("tela cheia", achar(Navegador::class.java) == null)
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER); esperar(600)
+        assertTrue("a mesma tela", achar(Navegador::class.java) === nav)
+        assertEquals(escolhido, focada())
+
+        // Esquerda vai para as categorias, direita volta para os canais
+        tecla(KeyEvent.KEYCODE_DPAD_LEFT); esperar(400)
+        assertEquals("Abertos", focada())
+        repeat(6) { tecla(KeyEvent.KEYCODE_DPAD_DOWN) }
+        assertTrue(focada(), focada() in listOf("Todos", "Abertos", "Outros"))
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); esperar(600)
+        assertTrue(focada(), focada().startsWith("Canal "))
+        tecla(KeyEvent.KEYCODE_BACK)
+        assertTrue(achar(Navegador::class.java) == null)
+    }
+
     @Test @Config(sdk = [35], qualifiers = "w800dp-h1280dp-port-hdpi")
     fun tablet() {
         preparar()
