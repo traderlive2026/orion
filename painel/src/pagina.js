@@ -44,7 +44,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:1
 <main id="login" hidden><div class="cx"><h1>Painel do Órion</h1>
 <form id="fLogin"><label>Senha do painel<input type="password" id="senha" autocomplete="current-password" required></label><button class="p">Entrar</button></form></div></main>
 <main id="tudo" hidden>
-<section><div class="cab"><div><h1>Minhas TVs</h1><p id="conta"></p></div><button id="bLigar">Adicionar TV</button></div>
+<section><div class="cab"><div><h1>Minhas TVs</h1><p id="conta"></p></div><button id="bDet" class="p">Detectar nova TV</button><button id="bLigar">Adicionar TV</button></div>
 <div id="testes"></div><div id="novas"></div><div id="aps"></div></section>
 <section><div class="cab"><div><h2>Minhas listas</h2></div><button id="bLista">Nova lista</button></div><div id="ls"></div></section>
 <div><button id="bSair">Sair do painel</button></div></main>
@@ -52,6 +52,8 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:1
 <label>Código da TV<input id="codigo" maxlength="9" autocomplete="off" required></label>
 <label>Nome<input id="apNome" maxlength="40" placeholder="Ex.: TV da sala" required></label><label>Lista<select id="apLista"></select></label>
 <div class="linha"><button class="p">Adicionar</button><button type="button" data-fecha="dLigar">Cancelar</button></div></form></dialog>
+<dialog id="dDet" aria-labelledby="tDet"><h2 id="tDet">Detectar nova TV</h2><p class="sub">Deixe o Órion aberto na TV nova.</p><p id="detEstado" role="status"></p><div id="detAjuda" hidden><ol class="sub"><li>Confira se a TV está com internet.</li><li>Feche o Órion na TV e abra de novo.</li><li>No app, em Menu, toque em Atualizar o app.</li></ol></div><div id="detBloq"></div>
+<div class="linha"><button type="button" class="p" id="bDetDeNovo">Procurar de novo</button><button type="button" id="bDetCod">Usar o código da TV</button><button type="button" data-fecha="dDet">Fechar</button></div></dialog>
 <dialog id="dCtl" aria-labelledby="cTit"><h2 id="cTit"></h2><form id="fCtl"><p class="sub" id="cInfo"></p>
 <label for="cCanal">Mudar o canal da TV<span class="ir"><input id="cCanal" placeholder="Número ou nome" autocomplete="off"><button type="button" id="cIr">Mudar</button></span></label>
 <label>Nome da TV<input id="cNome" maxlength="40" required></label>
@@ -132,7 +134,7 @@ function desenharNovas(L){const at=document.activeElement;if(at&&$("novas").cont
 $("novas").replaceChildren(...L.map(a=>{const n=el("input",{value:v[a.id]??(a.info.nome||""),maxLength:40,placeholder:"Ex.: TV do quarto"}),s=el("select");n.dataset.id=s.dataset.id=a.id;opcoes(s,w[a.id]??(D.listas.length===1?D.listas[0].id:""));
 return el("div",{className:"nova"},el("div",{},el("h2",{textContent:"TV nova quer entrar"}),el("small",{className:"sub",textContent:[a.info.nome||a.modelo,"código "+a.codigo].join(" · ")})),
 el("div",{className:"duas"},el("label",{},"Nome",n),el("label",{},"Lista",s)),el("div",{className:"linha"},el("button",{className:"p",textContent:"Aceitar",onclick:faz(async()=>{await api("POST","/api/aceitar",{id:a.id,nome:n.value,lista:s.value});aviso("TV aceita. Ela recebe a lista em até 1 minuto.");n.blur();await carregar()})}),
-el("button",{className:"x",textContent:"Recusar",onclick:faz(async()=>{if(confirm("Recusar essa TV? Ela não aparece mais, a não ser que peça de novo.")){await api("POST","/api/recusar",{id:a.id});await carregar()}})})))}))}
+el("button",{className:"x",textContent:"Recusar",onclick:faz(async()=>{if(confirm("Recusar essa TV? Ela fica escondida. Dá para liberar depois em Detectar nova TV.")){await api("POST","/api/recusar",{id:a.id});await carregar()}})})))}))}
 
 function desenhar(){const testes=[...D.aparelhos,...D.novas].filter(deTeste),T=D.aparelhos.filter(a=>!deTeste(a)),on=T.filter(ligada),off=T.filter(a=>!ligada(a)).sort((a,b)=>(b.visto||0)-(a.visto||0)),v=on.filter(velha);
 $("conta").textContent=T.length?(on.length?on.length+" de "+T.length+(on.length===1?" ligada agora":" ligadas agora"):"Nenhuma ligada agora"):"";
@@ -150,6 +152,15 @@ function formLista(l,tv){editando=l||null;paraTv=tv||null;$("fLista").reset();$(
 $("lCola").oninput=()=>{const x=lerLink($("lCola").value);if(!x)return;$("lTipo").value=x.tipo;campos();$("lUrl").value=x.url;$("lUsu").value=x.usuario||"";$("lSen").value=x.senha||""};
 $("fEnviar").onsubmit=faz(async()=>{const t=marcadas("eTvs");if(!t.length)throw Error("Escolha pelo menos uma TV.");await enviar(enviando,t);$("dEnviar").close()});
 $("lTipo").onchange=campos;$("bLista").onclick=()=>formLista();
+let busca=0;
+function bloqueadas(){const L=(D.bloqueadas||[]).filter(a=>!deTeste(a));$("detBloq").replaceChildren(...(L.length?[el("p",{className:"sub",textContent:"TVs que foram recusadas. Libere para ela aparecer de novo:"}),...L.map(a=>el("div",{className:"linha",style:"align-items:center;margin:8px 0"},el("span",{textContent:a.info.nome||a.modelo||"TV",style:"flex:1"}),el("button",{type:"button",textContent:"Liberar",onclick:faz(async()=>{await api("DELETE","/api/aparelho/"+a.id);await detectar()})})))]:[]))}
+// A TV fala com o painel a cada 30 segundos: procura por um pouco mais que isso
+async function detectar(){const n=++busca,d=$("dDet");$("detAjuda").hidden=true;$("bDetDeNovo").hidden=true;$("detEstado").textContent="Procurando…";if(!d.open)d.showModal();
+for(let v=0;v<15;v++){await carregar();if(n!==busca||!d.open)return;bloqueadas();if(D.novas.some(a=>!deTeste(a))){d.close();$("novas").scrollIntoView({behavior:"smooth",block:"center"});aviso("TV nova encontrada. Dê um nome e toque em Aceitar.");return}
+await new Promise(r=>setTimeout(r,3000));if(n!==busca||!d.open)return}
+$("detEstado").textContent="Nenhuma TV nova apareceu.";$("detAjuda").hidden=false;$("bDetDeNovo").hidden=false}
+$("bDet").onclick=$("bDetDeNovo").onclick=faz(detectar);
+$("bDetCod").onclick=()=>{$("dDet").close();$("bLigar").click()};
 $("bLigar").onclick=()=>{$("fLigar").reset();opcoes($("apLista"),D.listas.length===1?D.listas[0].id:"");$("dLigar").showModal();$("codigo").focus()};
 document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>$(b.dataset.fecha).close());
 $("fLogin").onsubmit=faz(async()=>{await api("POST","/api/entrar",{senha:$("senha").value});$("senha").value="";await carregar()});

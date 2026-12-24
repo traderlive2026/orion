@@ -129,9 +129,12 @@ async function painel(req, env, c, m) {
     // TVs que instalaram o app e esperam sua aprovação
     const novas = (await bd.prepare("SELECT id,modelo,codigo,visto,app FROM aparelho WHERE codigo IS NOT NULL AND codigo NOT LIKE 'X:%' AND expira>? ORDER BY visto DESC LIMIT 50").bind(Date.now()).all()).results;
     for (const a of novas) { a.info = ler(extra.get(a.id)?.dados, {}); a.codigo = a.codigo.slice(0, 4) + "-" + a.codigo.slice(4); }
+    // Recusadas ficam escondidas; aparecem só na busca, para poder liberar
+    const bloqueadas = (await bd.prepare("SELECT id,modelo,visto FROM aparelho WHERE codigo LIKE 'X:%' ORDER BY visto DESC LIMIT 20").all()).results;
+    for (const a of bloqueadas) a.info = ler(extra.get(a.id)?.dados, {});
     let ultima = "";
     try { ultima = (await (await fetch(VERSAO_APP, { cf: { cacheTtl: 300 }, signal: AbortSignal.timeout(3000) })).json()).nome; } catch {}
-    return json({ listas, aparelhos, novas, ultima, agora: Date.now() });
+    return json({ listas, aparelhos, novas, bloqueadas, ultima, agora: Date.now() });
   }
 
   if (c === "/api/ligar" && m === "POST") {
