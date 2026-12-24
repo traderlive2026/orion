@@ -548,7 +548,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         lista.mostrar(fila, pos)
         mostrarInfo()
         arrumarFaixa()
-        pontos.visibility = View.VISIBLE
+        if (toque) pontos.visibility = View.VISIBLE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, SOME_LISTA)
     }
@@ -562,7 +562,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         // Com a lista aberta o vídeo é a imagem pequena: nada vai por cima
         if (pilha.isNotEmpty()) return
         mostrarInfo()
-        pontos.visibility = View.VISIBLE
+        if (toque) pontos.visibility = View.VISIBLE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, SOME_LISTA)
     }
@@ -627,8 +627,9 @@ class MainActivity : Activity(), Reprodutor.Tela {
         return true
     }
 
-    // Modo simples: OK mostra a lista; direita duas vezes leva aos 3 pontinhos, e aí o OK abre o menu
+    // Modo simples: OK mostra a lista; direita três vezes chama os 3 pontinhos, e aí o OK abre o menu
     private var ultimaDireita = 0L
+    private var direitas = 0
     private var ultimoMenu = 0L
     private var pontosProntos = false
     private val largarPontos = Runnable { soltarPontos() }
@@ -640,9 +641,10 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     private fun direitaSimples() {
         val agora = SystemClock.uptimeMillis()
-        val segunda = agora - ultimaDireita < 1_500
-        ultimaDireita = if (segunda) 0 else agora
-        if (!segunda || pontosProntos) return
+        direitas = if (agora - ultimaDireita < 1_500) direitas + 1 else 1
+        ultimaDireita = agora
+        if (direitas < 3 || pontosProntos) return
+        direitas = 0
         pontosProntos = true
         pontos.marcado = true
         pontos.visibility = View.VISIBLE
@@ -654,6 +656,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         mao.removeCallbacks(largarPontos)
         pontosProntos = false
         pontos.marcado = false
+        if (!toque) pontos.visibility = View.GONE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, 1_500)
     }
@@ -739,6 +742,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         val antes = segurandoDesde > 0
         segurandoDesde = 0
         pontos.progresso = 0f
+        if (!toque && !pontosProntos) pontos.visibility = View.GONE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, 1_500)
         return antes

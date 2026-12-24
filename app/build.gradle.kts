@@ -20,8 +20,8 @@ android {
         minSdk = 23
         targetSdk = 35
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        versionCode = 19
-        versionName = "1.9.0"
+        versionCode = 20
+        versionName = "1.9.1"
         buildConfigField("String", "URL_VERSAO",
             "\"https://raw.githubusercontent.com/traderlive2026/orion/main/dist/versao.json\"")
         // Endereço do painel no Cloudflare. Sem o arquivo, a opção não aparece no app

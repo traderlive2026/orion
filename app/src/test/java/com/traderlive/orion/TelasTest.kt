@@ -215,19 +215,23 @@ class TelasTest {
         assertTrue("botão de menu duas vezes", achar(MenuView::class.java) != null)
         tecla(KeyEvent.KEYCODE_BACK)
 
-        // Direita duas vezes leva aos pontinhos; outra tecla desiste; OK abre
+        // Trocar de canal não mostra os pontinhos
+        assertEquals(View.GONE, achar(Pontinhos::class.java)!!.visibility)
+        // Direita três vezes leva aos pontinhos; outra tecla desiste; OK abre
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
         esperar(2_000)
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
         assertTrue("duas vezes devagar não vale", !achar(Pontinhos::class.java)!!.marcado)
         esperar(2_000)
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue("duas vezes não bastam", !achar(Pontinhos::class.java)!!.marcado)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
         assertTrue(achar(Pontinhos::class.java)!!.marcado)
         foto("11-pontinhos")
         tecla(KeyEvent.KEYCODE_DPAD_LEFT)
         assertTrue(!achar(Pontinhos::class.java)!!.marcado && achar(MenuView::class.java) == null)
         esperar(2_000)
-        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
+        tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_RIGHT); tecla(KeyEvent.KEYCODE_DPAD_RIGHT)
         tecla(KeyEvent.KEYCODE_DPAD_CENTER)
         assertTrue("OK nos pontinhos abre o menu", achar(MenuView::class.java) != null)
         tecla(KeyEvent.KEYCODE_BACK)
