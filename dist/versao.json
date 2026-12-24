@@ -1,7 +1,7 @@
 {
-  "codigo": 29,
-  "nome": "1.9.10",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/0fa20abc31aa1bf18b1937b63c1a9cab1340e70e/dist/Orion.apk",
-  "sha256": "3b54e25d0d4fe4d547bc5f166507180fc5fc6918ae4b70e748382787ad4743f8",
-  "novidades": "Tablet: tela se ajusta ao girar e nomes não são mais cortados; 3 toques no canto abrem o menu no modo simplificado; nova opção Canais na lista (HD, Full HD, 4K)"
+  "codigo": 30,
+  "nome": "1.9.11",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/d6eeeb8eea2493f991be5f42538b00a304330f9c/dist/Orion.apk",
+  "sha256": "2921cd3aafd6209667599a8089e559e28c737f5ac1452b59a416b1e2ecf1369a",
+  "novidades": "Filtro Só 4K passa a usar a resolução real dos canais já abertos"
 }
