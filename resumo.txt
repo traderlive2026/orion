@@ -1,0 +1,72 @@
+tv31 Thu Dec 24 19:02:58 UTC 2026
+--------- beginning of main
+tela pronta em 1378 ms
+Cai TS: maior parada depois de queda 100 ms
+HLS H264: abriu em 314 ms, travadas 0, congelou 0, parado 0 ms em 8s, quadros perdidos 1 de 237, guardado 16143 ms, 1280 × 720  ·  H.264
+tela pronta em 785 ms
+Rede falha TS: abriu em 2586 ms, travadas 1, congelou 1, parado 11000 ms em 60s, quadros perdidos 1 de 560, guardado 6535 ms, 1280 × 720  ·  H.264
+Rede falha TS: 1 travadas no 1o minuto, 0 no 2o
+tela pronta em 548 ms
+maratona de 20 min: maior parada 4200 ms, memória por minuto em MB [77, 76, 80, 80, 77, 79, 78, 82, 80, 77, 80, 78, 80, 80, 78, 81, 78, 80, 82, 80]
+tela pronta em 696 ms
+Rede fraca HLS: abriu em 2582 ms, travadas 0, congelou 3, parado 10200 ms em 60s, quadros perdidos null de null, guardado 0 ms, 
+Oscila HLS: abriu em 1555 ms, travadas 0, congelou 2, parado 10200 ms em 60s, quadros perdidos 3 de 604, guardado 21852 ms, 1280 × 720  ·  H.264
+Pessima HLS: congelou 1, tocou 35 s de 60, travadas 1, disse que caiu 0 vezes
+tela pronta em 804 ms
+Sem extensao: abriu em 426 ms, travadas 0, congelou 0, parado 0 ms em 8s, quadros perdidos 2 de 240, guardado 11987 ms, 1280 × 720  ·  H.264
+Redireciona: abriu em 2550 ms, travadas 0, congelou 0, parado 0 ms em 8s, quadros perdidos 7 de 242, guardado 2440 ms, 1280 × 720  ·  H.264
+tela pronta em 599 ms
+saiu e voltou 4 vezes sem problema
+tela pronta em 569 ms
+depois de 150 trocas seguidas abriu em 445 ms no canal HLS H264
+troca de canal: [532, 527, 597, 491, 520, 493, 500, 525] ms
+tela pronta em 569 ms
+4K, opção 1: abriu em 752 ms em 3840 × 2160  ·  H.264, tela {id=1, width=1920, height=1080, fps=60.000004, alternativeRefreshRates=[]}
+4K, opção 1080: abriu em 571 ms em 1280 × 720  ·  H.264, tela {id=1, width=1920, height=1080, fps=60.000004, alternativeRefreshRates=[]}
+tela pronta em 594 ms
+HLS H264: abriu em 290 ms, travadas 0, congelou 1, parado 1600 ms em 20s, quadros perdidos 0 de 203, guardado 13257 ms, 1280 × 720  ·  H.264
+HLS H265: abriu em 266 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 6 de 531, guardado 10080 ms, 1280 × 720  ·  H.265
+TS H264: abriu em 2399 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 7 de 591, guardado 2734 ms, 1280 × 720  ·  H.264
+TS H265: abriu em 2346 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 6 de 553, guardado 4054 ms, 1280 × 720  ·  H.265
+OK (9 tests)
+TotalTime: 654
+TotalTime: 652
+TotalTime: 689
+Total frames rendered: 69
+Janky frames: 46 (66.67%)
+50th percentile: 46ms
+90th percentile: 77ms
+95th percentile: 81ms
+99th percentile: 200ms
+50th gpu percentile: 23ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+  Native Heap    19655    19632        0       42    20704    33236    19973     2199
+           Java Heap:    12632                          22568
+         Native Heap:    19632                          20704
+           TOTAL PSS:    60983            TOTAL RSS:   149112       TOTAL SWAP PSS:      255
+data="7"
+arg="--ignore-security-exceptions" mCurArgData="null" mNextArg=17 argwas="--ignore-security-exceptions" nextarg="4000"
+Events injected: 4000
+## Network stats: elapsed time=123548ms (0ms mobile, 0ms wifi, 123548ms not connected)
+quedas: 0  ANR: 0
+nao achei: update install instalar atualizar continue
+atualizou pela tela: ok (    lastUpdateTime=2026-12-24 19:03:05 ->     lastUpdateTime=2026-12-24 19:34:47)
+=== versão final:     versionName=1.9.15
+TotalTime: 698
+TotalTime: 595
+TotalTime: 629
+TotalTime: 619
+TotalTime: 600
+Events injected: 5000
+           TOTAL PSS:    25855            TOTAL RSS:   117812       TOTAL SWAP PSS:      300
+final: quedas 0  ANR 0
+aberto: sim
+opção: 
+aberto: sim
+sem liberar: na tela antes=nao (mWakefulness=Asleep), depois de acordar=nao
+aberto: sim
+vigia: 0
+liberado: na tela antes=nao (mWakefulness=Asleep), depois de acordar=nao
+depois de reiniciar: nao em 150 s

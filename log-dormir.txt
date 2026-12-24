@@ -1,0 +1,463 @@
+--------- beginning of main
+12-24 19:41:42.853   513   967 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:42.853   513   967 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:42.853   513   967 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:42.853   513   967 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:42.853   513   967 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:42.853   513   967 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:42.896   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f07e9000 0x3f0fd2000]
+12-24 19:41:42.907   347   405 D goldfish-address-space: claimShared: Ask to claim region [0x3f17bb000 0x3f1fa4000]
+12-24 19:41:42.909 29107 29148 D EGL_emulation: app_time_stats: avg=8784.30ms min=8784.30ms max=8784.30ms count=1
+12-24 19:41:42.925   347   405 D goldfish-address-space: claimShared: Ask to claim region [0x3f1fa4000 0x3f278d000]
+12-24 19:41:42.951   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f4000000 0x3f47e9000]
+12-24 19:41:42.961   788   788 D TvPipController: onTaskStackChanged()
+12-24 19:41:42.981   347   398 D goldfish-address-space: claimShared: Ask to claim region [0x3f47e9000 0x3f4fd2000]
+12-24 19:41:43.010  1197  1197 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3466 
+12-24 19:41:43.010  1197  1197 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2045 
+12-24 19:41:43.012  1197  1197 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-24 19:41:43.034   347   398 D goldfish-address-space: claimShared: Ask to claim region [0x3f1fa4000 0x3f278d000]
+12-24 19:41:43.043   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f47e9000 0x3f4fd2000]
+12-24 19:41:43.120   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f4fd2000 0x3f57bb000]
+12-24 19:41:43.148   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f57bb000 0x3f5fa4000]
+12-24 19:41:43.451   513  3174 W InputManager-JNI: Input channel object '712e91e Splash Screen com.traderlive.orion (client)' was disposed without first being removed with the input manager!
+12-24 19:41:44.502 23923 23942 D EGL_emulation: app_time_stats: avg=495.21ms min=47.79ms max=1382.63ms count=3
+--------- beginning of system
+12-24 19:41:45.855   513  2327 E TaskPersister: File error accessing recents directory (directory doesn't exist?).
+12-24 19:41:50.885   788   788 D TvPipMenuController: hideMenu(), movePipWindow=true
+12-24 19:41:50.885   513   550 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.tvlauncher/.MainActivity (has extras)} from uid 0
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.887   513   550 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 19:41:50.888   513   552 W ProcessStats: Tracking association SourceState{ad8ca79 system/1000 BTopFgs #9250} whose proc state 2 is better than process ProcessState{31d2d3d com.google.android.gms.persistent/10057 pkg=com.google.android.gms} proc state 3 (42 skipped)
+12-24 19:41:50.902 29107 23792 E ActivityThread: Failed to find provider info for tvlauncher.mic
+12-24 19:41:50.927 29107 29107 W HomeController: onResume: List view global layout completed.
+12-24 19:41:50.927   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f0000000 0x3f07e9000]
+12-24 19:41:50.936   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f3610000 0x3f3df9000]
+12-24 19:41:50.938   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f0fd2000 0x3f17bb000]
+12-24 19:41:50.987   788   788 D TvPipController: onTaskStackChanged()
+12-24 19:41:51.019  1197  1197 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3466 
+12-24 19:41:51.019  1197  1197 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2045 
+12-24 19:41:51.019  1197  1197 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-24 19:41:51.164 29107 29107 W HomeController: list is still computing layout => schedule item metadata change
+12-24 19:41:54.227 29107 29107 E Clearcut-EventLogger: Unexpected log parameter tray_notification_count
+12-24 19:41:54.242 29107 29148 D EGL_emulation: app_time_stats: avg=816.40ms min=61.21ms max=2821.61ms count=4
+12-24 19:41:55.912   513  3174 I WindowManager: sleepRelease() calling goToSleep(GO_TO_SLEEP_REASON_SLEEP_BUTTON)
+12-24 19:41:55.912   513  3174 I PowerManagerService: Powering off display group due to sleep_button (groupId= 0, uid= 1000)...
+12-24 19:41:55.912   513  3174 I PowerManagerService: Going to sleep due to sleep_button (uid 1000)...
+12-24 19:41:55.913   513   576 I PowerManagerService: Sleeping display group (groupId=0, uid=1000)...
+12-24 19:41:55.913   513   576 I PowerManagerService: Sleeping (uid 1000)...
+12-24 19:41:55.914   395   418 E HWComposer: getSupportedContentTypes: getSupportedContentTypes failed for display 4619827622076541440: Unsupported (8)
+12-24 19:41:55.914   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f07e9000 0x3f0fd2000]
+12-24 19:41:55.916  1197  1197 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3466 
+12-24 19:41:55.929   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f17bb000 0x3f1fa4000]
+12-24 19:41:55.929   513   576 E EGL_emulation: eglQueryContext 32c0  EGL_BAD_ATTRIBUTE
+12-24 19:41:55.930   513   576 E EGL_emulation: tid 576: eglQueryContext(2160): error 0x3004 (EGL_BAD_ATTRIBUTE)
+12-24 19:41:56.011   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f1fa4000 0x3f278d000]
+12-24 19:41:56.055   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f4000000 0x3f47e9000]
+12-24 19:41:56.566   513   576 I DisplayPowerController[0]: Blocking screen off
+12-24 19:41:56.566   513   576 I DisplayPowerController[0]: Unblocked screen off after 0 ms
+12-24 19:41:56.567   513   767 E DisplayDeviceConfig: requesting nits when no mapping exists.
+12-24 19:41:56.567   513   767 E DisplayDeviceConfig: requesting nits when no mapping exists.
+12-24 19:41:56.570   513   560 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+12-24 19:41:56.570   513   567 D KernelCpuUidUserSysTimeReader: Removing uids 10080-10080
+12-24 19:41:56.571   513   560 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+12-24 19:41:56.572   513   576 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP_SLEEPING
+12-24 19:41:56.576   513   576 E Surface : freeAllBuffers: 1 buffers were freed while being dequeued!
+12-24 19:41:56.586   513   576 E Surface : getSlotFromBufferLocked: unknown buffer: 0x0
+12-24 19:41:56.588   513   576 V DisplayPowerController[0]: Brightness [0.0] reason changing to: 'screen_off', previous reason: 'manual'.
+12-24 19:41:56.588   395   395 D SurfaceFlinger: Setting power mode 0 on display 4619827622076541440
+12-24 19:41:56.588   395   395 D SurfaceFlinger: Finished setting power mode 0 on display 4619827622076541440
+12-24 19:41:56.590   513   552 I DisplayDeviceRepository: Display device changed state: "Built-in Screen", OFF
+12-24 19:41:56.593   513   552 I InputManager-JNI: Viewport [0] to add: local:4619827622076541440, isActive: false
+12-24 19:41:56.594   513   627 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO | 
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.594   513   627 I InputReader: Disabling virtio_input_multi_touch_1 (device 8) because the associated viewport is not active
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.594   513   627 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:41:56.597  1197  1197 I DeviceStatusMonitor: DeviceStatusMonitor$1.onReceive():58 onReceive() : Action = android.intent.action.SCREEN_OFF
+12-24 19:41:56.597  1197  1197 I InputBundle: InputBundle.consumeEvent():945 Skip consuming an event as imeStatus is 0
+12-24 19:41:56.597  1197  1197 I DeviceStatusMonitor: DeviceStatusMonitor.updateCountryInfo():121 updateCountryInfo(), notifyAnyway = false
+12-24 19:41:56.602  1197  1197 I PeriodicStatsRunner: PeriodicStatsRunner.maybeRunTask():132 Run PeriodicStats manually.
+12-24 19:41:56.602  1197  1197 I PeriodicTaskRunner: PeriodicTaskRunner.maybeRunTask():150 Run PeriodicTask manually.
+12-24 19:41:56.603  1197  1230 I PeriodicStatsRunner: PeriodicStatsRunner.call():202 call()
+12-24 19:41:56.604  1197  1230 I PeriodicStatsRunner: PeriodicStatsRunner.call():248 call() : Finished in 1 ms
+12-24 19:41:56.604  1197  1230 I PeriodicTaskRunner: PeriodicTaskRunner.call():236 call()
+12-24 19:41:56.604  6294  6354 I katniss_interactor_ScreenOffModeAudioPolicyEnforcerImpl: handleScreenOff: muting the device
+12-24 19:41:56.605  6294  6354 W katniss_interactor_VolumeManagerImpl: Set mute state: true
+12-24 19:41:56.606   788  1031 I vol.Events: writeEvent mute_changed STREAM_VOICE_CALL true
+12-24 19:41:56.607   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=15
+12-24 19:41:56.607   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 1 device 0x2
+12-24 19:41:56.608   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:41:56.608   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=15
+12-24 19:41:56.608   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 1 device 0x40000000
+12-24 19:41:56.608   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:41:56.608   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=7
+12-24 19:41:56.608   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 2 device 0x2
+12-24 19:41:56.608   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:41:56.608   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=7
+12-24 19:41:56.608   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 2 device 0x40000000
+12-24 19:41:56.608   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:41:56.608   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=7
+12-24 19:41:56.608   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 2 device 0x2
+12-24 19:41:56.608   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:41:56.608   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=7
+12-24 19:41:56.608   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 2 device 0x40000000
+12-24 19:41:56.608   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:41:56.608   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=15
+12-24 19:41:56.608   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 1 device 0x2
+12-24 19:41:56.608   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:41:56.608   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=15
+12-24 19:41:56.608   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 1 device 0x40000000
+12-24 19:41:56.608   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:41:56.612  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.612  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.612  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.612   788  1031 I vol.Events: writeEvent mute_changed STREAM_SYSTEM true
+12-24 19:41:56.613   788  1031 I vol.Events: writeEvent mute_changed STREAM_RING true
+12-24 19:41:56.613   788  1031 I vol.Events: writeEvent mute_changed STREAM_MUSIC true
+12-24 19:41:56.613   788  1031 I vol.Events: writeEvent mute_changed STREAM_ALARM true
+12-24 19:41:56.615  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.615 16020 16020 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+12-24 19:41:56.615 16020 16020 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+12-24 19:41:56.615 16020 16020 I BndSvcConfigHelper: No bound-service is registered for action: com.google.android.gms.languageprofile.service.START
+12-24 19:41:56.615 16020 16020 I BoundBrokerSvc: Bound service not available for: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+12-24 19:41:56.616 16020 16020 I ChimeraSrvcProxy: com.google.android.gms.chimera.GmsBoundBrokerService returning NullBinder for action com.google.android.gms.languageprofile.service.START
+12-24 19:41:56.616  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.616  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.616  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.616  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.616 29107 29148 D EGL_emulation: app_time_stats: avg=2373.56ms min=2373.56ms max=2373.56ms count=1
+12-24 19:41:56.616  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.616  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.616  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.616  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.617  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.617  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.617  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.617  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.617  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.617  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.618  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.621  2677  2677 I chromium: [2677:2677:INFO:shlib_volume_manager.cc(267)] New mute state for MEDIA: 1 (USER)
+12-24 19:41:56.621  2677  2677 I chromium: [2677:2677:INFO:shlib_volume_manager.cc(267)] New mute state for ALARM: 1 (USER)
+12-24 19:41:56.621  2677  2677 I chromium: [2677:2677:INFO:shlib_volume_manager.cc(267)] New mute state for COMMUNICATION: 1 (USER)
+12-24 19:41:56.624  2677  2677 D cr_AvSettingsAndroid: [AvSettingsAndroid.java:245] Got intent: android.intent.action.SCREEN_OFF
+12-24 19:41:56.626  6294  6294 I katniss_interactor_DisplayBroadcastReceiver: onReceive: android.intent.action.SCREEN_OFF
+12-24 19:41:56.626  6294  6294 I katniss_interactor_DspManager: Screen state changed to: false
+12-24 19:41:56.626  6294  6294 I katniss_interactor_DspManager: DspManager not initialized yet.
+12-24 19:41:56.626 16020 20382 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 19:41:56.626  2677  2749 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:41:56.626  6294  6294 I katniss_interactor_AssistantWrapperImpl: isHotwordSupported=false, isHotwordAcceptedAndToggled=false, isScreenOn=false, isScreenlessEnabled=true, isDeviceProvisioned=true, hardwareHotwordMicOn=true
+12-24 19:41:56.627  2677  2749 I chromium: [2677:2749:INFO:media_manager_impl.cc(947)] New active state: new_state=1, old_state=3
+12-24 19:41:56.627  6294  6294 I katniss_interactor_AssistantWrapperImpl: Stop hotword detection due to screen state change.
+12-24 19:41:56.627  6294  6294 I assistant: [INFO:assistant_manager_native.cc(242)] StopAudioInput:0
+12-24 19:41:56.627  6294  6294 I assistant: [INFO:assistant_manager_native.cc(266)] StopReferenceAudio
+12-24 19:41:56.627  6294  6761 W native  : W0000 00:00:1798141316.627083    6761 android_audio_input.cc:197] StopCapture: Cannot stop capture, nothing is running!
+12-24 19:41:56.627  2677  2677 I chromium: [2677:2677:INFO:metrics_recorder.cc(188)] Record action: Cast.CecHdmiInputState.ActiveToInactive
+12-24 19:41:56.627  2677  2677 I chromium: [2677:2677:INFO:metrics_recorder.cc(188)] Record action: Cast.CecStandby.OnToStandby
+12-24 19:41:56.640  1197  1390 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 452)
+12-24 19:41:56.641  1197  1390 W GmsClient: IGmsServiceBroker.getService failed
+12-24 19:41:56.641  1197  1390 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 19:41:56.641  1197  1390 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 19:41:56.641  1197  1390 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:571)
+12-24 19:41:56.641  1197  1390 W GmsClient: 	at dnt.t(PG:14)
+12-24 19:41:56.641  1197  1390 W GmsClient: 	at dmn.run(PG:5)
+12-24 19:41:56.641  1197  1390 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 19:41:56.641  1197  1390 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 19:41:56.641  1197  1390 W GmsClient: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-24 19:41:56.641  1197  1390 W GmsClient: 	at android.os.Looper.loop(Looper.java:288)
+12-24 19:41:56.641  1197  1390 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 19:41:56.642  1197  1230 I putmethod.lati: Explicit concurrent copying GC freed 11486(761KB) AllocSpace objects, 0(0B) LOS objects, 24% free, 6128KB/8171KB, paused 17us,14us total 38.126ms
+12-24 19:41:56.652  1197  1230 I PeriodicTaskRunner: PeriodicTaskRunner.reportResult():267 call() : Success in 47 ms
+12-24 19:41:56.652  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.unloadLanguageModel():821 unloadLanguageModel() : 3, version [n/a]
+12-24 19:41:56.655  1197  1230 I DynamicLanguageModelOperation: DynamicLanguageModelOperation.perform():38 perform() : 3 : bua : Completed
+12-24 19:41:56.655  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():615 loadLanguageModel() : 3, version [n/a]
+12-24 19:41:56.655  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():653 Loaded dynamic LM 3.en
+12-24 19:41:56.655  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.unloadLanguageModel():821 unloadLanguageModel() : 4, version [n/a]
+12-24 19:41:56.656  1197  1230 W DynamicLanguageModelPruner: DynamicLanguageModelPruner.getPruneRequest():110 getPruneRequest() : Unexpected LM type: 4
+12-24 19:41:56.656  1197  1230 I DynamicLanguageModelOperation: DynamicLanguageModelOperation.perform():38 perform() : 4 : bua : Completed
+12-24 19:41:56.656  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():615 loadLanguageModel() : 4, version [n/a]
+12-24 19:41:56.656  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():653 Loaded dynamic LM 4.en
+12-24 19:41:56.656  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.unloadLanguageModel():821 unloadLanguageModel() : 3, version [n/a]
+12-24 19:41:56.657  1197  1230 I DynamicLanguageModelOperation: DynamicLanguageModelOperation.perform():38 perform() : 3 : col : Completed
+12-24 19:41:56.657  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():615 loadLanguageModel() : 3, version [n/a]
+12-24 19:41:56.658  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():653 Loaded dynamic LM 3.en
+12-24 19:41:56.658  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.unloadLanguageModel():821 unloadLanguageModel() : 4, version [n/a]
+12-24 19:41:56.658  1197  1230 I DynamicLanguageModelOperation: DynamicLanguageModelOperation.perform():38 perform() : 4 : col : Completed
+12-24 19:41:56.658  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():615 loadLanguageModel() : 4, version [n/a]
+12-24 19:41:56.658  1197  1670 I Delight5Decoder: Delight5DecoderWrapper.loadLanguageModel():653 Loaded dynamic LM 4.en
+12-24 19:41:56.689   788   788 D TvPipController: onTaskStackChanged()
+12-24 19:41:58.571   513   560 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-24 19:41:58.572   513   560 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 19:42:01.682 16020 16542 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 19:42:01.691  1197  1390 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 452)
+12-24 19:42:01.691  1197  1390 W GmsClient: IGmsServiceBroker.getService failed
+12-24 19:42:01.691  1197  1390 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 19:42:01.691  1197  1390 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 19:42:01.691  1197  1390 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:571)
+12-24 19:42:01.691  1197  1390 W GmsClient: 	at dnt.t(PG:14)
+12-24 19:42:01.691  1197  1390 W GmsClient: 	at dmn.run(PG:5)
+12-24 19:42:01.691  1197  1390 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 19:42:01.691  1197  1390 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 19:42:01.691  1197  1390 W GmsClient: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-24 19:42:01.691  1197  1390 W GmsClient: 	at android.os.Looper.loop(Looper.java:288)
+12-24 19:42:01.691  1197  1390 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 19:42:01.952   513  2907 I PowerManagerService: Powering on display group fromAsleep (groupId=0, uid=1000, reason=WAKE_REASON_WAKE_KEY, details=android.policy:KEY)...
+12-24 19:42:01.952   513  2907 I PowerManagerService: Waking up from Asleep (uid=1000, reason=WAKE_REASON_WAKE_KEY, details=android.policy:KEY)...
+12-24 19:42:01.952   513   513 W ProcessStats: Tracking association SourceState{188dd7f com.google.android.tvlauncher/10051 Top #9310} whose proc state 1 is better than process ProcessState{9fd314c com.google.android.tvrecommendations/10056 pkg=com.google.android.tvrecommendations} proc state 2 (242 skipped)
+12-24 19:42:01.952   513   576 I DisplayPowerController[0]: Blocking screen on until initial contents have been drawn.
+12-24 19:42:01.952   513   576 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_8 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_9 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_3 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_10 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_6 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_5 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_2 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_11 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_4 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.953   513   576 W InputReader: Device virtio_input_multi_touch_7 is associated with display ADISPLAY_ID_NONE.
+12-24 19:42:01.954   513   576 V DisplayPowerController[0]: Brightness [0.39763778] reason changing to: 'manual', previous reason: 'screen_off'.
+12-24 19:42:01.955   513   552 I DisplayDeviceRepository: Display device changed state: "Built-in Screen", ON
+12-24 19:42:01.955   513   552 I InputManager-JNI: Viewport [0] to add: local:4619827622076541440, isActive: true
+12-24 19:42:01.955   395   395 D SurfaceFlinger: Setting power mode 2 on display 4619827622076541440
+12-24 19:42:01.955   395   395 D SurfaceFlinger: Finished setting power mode 2 on display 4619827622076541440
+12-24 19:42:01.955   513   576 I DisplayPowerController[0]: Unblocked screen on after 3 ms
+12-24 19:42:01.955   513   627 I InputReader: Reconfiguring input devices, changes=DISPLAY_INFO | 
+12-24 19:42:01.955   513   627 I InputReader: Touch device 'virtio_input_multi_touch_8' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.955   513   627 I InputReader: Touch device 'virtio_input_multi_touch_9' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.956   513   627 I InputReader: Touch device 'virtio_input_multi_touch_3' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.956   513   627 I InputReader: Touch device 'virtio_input_multi_touch_10' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.956   513   627 I InputReader: Touch device 'virtio_input_multi_touch_6' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.956   513   627 I InputReader: Touch device 'virtio_input_multi_touch_4' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.956   513   627 I InputReader: Device reconfigured: id=8, name='virtio_input_multi_touch_1', size 1920x1080, orientation 0, mode 1, display id 0
+12-24 19:42:01.956   513   627 I InputReader: Touch device 'virtio_input_multi_touch_5' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.956   513   627 I InputReader: Touch device 'virtio_input_multi_touch_2' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.956   513   627 I InputReader: Touch device 'virtio_input_multi_touch_7' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.956   513   627 I InputReader: Touch device 'virtio_input_multi_touch_11' could not query the properties of its associated display.  The device will be inoperable until the display size becomes available.
+12-24 19:42:01.956  6294  6354 I katniss_interactor_ScreenOffModeAudioPolicyEnforcerImpl: handleScreenOn: unmuting the device
+12-24 19:42:01.956  6294  6354 W katniss_interactor_VolumeManagerImpl: Set mute state: false
+12-24 19:42:01.956   513   767 E DisplayDeviceConfig: requesting nits when no mapping exists.
+12-24 19:42:01.956   513   767 E DisplayDeviceConfig: requesting nits when no mapping exists.
+12-24 19:42:01.956   513   560 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+12-24 19:42:01.956   513   513 E SensorManager: sensor or listener is null
+12-24 19:42:01.958   513   560 I DropBoxManagerService: add tag=system_server_wtf isTagEnabled=true flags=0x2
+12-24 19:42:01.958   788  1031 I vol.Events: writeEvent mute_changed STREAM_VOICE_CALL false
+12-24 19:42:01.959   788  1031 I vol.Events: writeEvent mute_changed STREAM_SYSTEM false
+12-24 19:42:01.960  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.960  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.960  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.961   348   407 W RanchuHwc: presentDisplay display has no layers to compose, flushing client target buffer.
+12-24 19:42:01.962  1197  1197 I DeviceStatusMonitor: DeviceStatusMonitor$1.onReceive():58 onReceive() : Action = android.intent.action.SCREEN_ON
+12-24 19:42:01.962  1197  1197 I DeviceStatusMonitor: DeviceStatusMonitor.updateCountryInfo():121 updateCountryInfo(), notifyAnyway = false
+12-24 19:42:01.963   788  1031 I vol.Events: writeEvent mute_changed STREAM_RING false
+12-24 19:42:01.963 29107 23792 E ActivityThread: Failed to find provider info for tvlauncher.mic
+12-24 19:42:01.964  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.964  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.964  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.964  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.964  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.964  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.966   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=15
+12-24 19:42:01.966   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 1 device 0x2
+12-24 19:42:01.966   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:42:01.966   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=15
+12-24 19:42:01.966   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 1 device 0x40000000
+12-24 19:42:01.966   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:42:01.967   788  1031 I vol.Events: writeEvent mute_changed STREAM_MUSIC false
+12-24 19:42:01.967   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=7
+12-24 19:42:01.967   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 2 device 0x2
+12-24 19:42:01.967   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:42:01.967   389 20434 D APM_AudioPolicyManager: setVolumeCurveIndex: wrong index 0 min=1 max=7
+12-24 19:42:01.967   389 20434 E APM_AudioPolicyManager: setVolumeIndexForAttributes failed to set curve index for group 2 device 0x40000000
+12-24 19:42:01.967   513   730 E AudioSystem-JNI: Command failed for android_media_AudioSystem_setStreamVolumeIndex: -22
+12-24 19:42:01.969  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.969   788  1031 I vol.Events: writeEvent mute_changed STREAM_ALARM false
+12-24 19:42:01.969  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.969  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.973  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.973  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.973  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.973  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.973  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.973  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.974  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.974  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.974  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.974  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.974  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.975  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.975  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.975  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.975  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.975  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.975  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.975  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.975  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.975  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.976  2677  2677 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:01.977  2677  2677 I chromium: [2677:2677:INFO:shlib_volume_manager.cc(267)] New mute state for MEDIA: 0 (USER)
+12-24 19:42:01.978  2677  2677 I chromium: [2677:2677:INFO:shlib_volume_manager.cc(267)] New mute state for ALARM: 0 (USER)
+12-24 19:42:01.978  2677  2677 I chromium: [2677:2677:INFO:shlib_volume_manager.cc(267)] New mute state for COMMUNICATION: 0 (USER)
+12-24 19:42:01.979   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f0000000 0x3f07e9000]
+12-24 19:42:01.980 29107 29107 W HomeController: onResume: List view global layout completed.
+12-24 19:42:01.981   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f3610000 0x3f3df9000]
+12-24 19:42:01.984   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f0fd2000 0x3f17bb000]
+12-24 19:42:01.995   348   407 W RanchuHwc: presentDisplay display has no layers to compose, flushing client target buffer.
+12-24 19:42:01.997   513  1783 D WifiNl80211Manager: Scan result ready event
+12-24 19:42:01.997   513  1783 D WifiNative: Scan result ready event
+12-24 19:42:02.019  2677  2677 D cr_AvSettingsAndroid: [AvSettingsAndroid.java:245] Got intent: android.intent.action.SCREEN_ON
+12-24 19:42:02.020  2677  2749 W SystemServiceRegistry: No service published for: hdmi_control
+12-24 19:42:02.020  2677  2749 I chromium: [2677:2749:INFO:media_manager_impl.cc(947)] New active state: new_state=3, old_state=1
+12-24 19:42:02.021  6294  6294 I katniss_interactor_DisplayBroadcastReceiver: onReceive: android.intent.action.SCREEN_ON
+12-24 19:42:02.021  6294  6294 I katniss_interactor_DspManager: Screen state changed to: true
+12-24 19:42:02.021  6294  6294 I katniss_interactor_DspManager: DspManager not initialized yet.
+12-24 19:42:02.022  6294  6294 I katniss_interactor_AssistantWrapperImpl: isHotwordSupported=false, isHotwordAcceptedAndToggled=false, isScreenOn=true, isScreenlessEnabled=true, isDeviceProvisioned=true, hardwareHotwordMicOn=true
+12-24 19:42:02.022  6294  6294 I katniss_interactor_AssistantWrapperImpl: Stop hotword detection due to screen state change.
+12-24 19:42:02.022  6294  6294 I assistant: [INFO:assistant_manager_native.cc(242)] StopAudioInput:0
+12-24 19:42:02.022  6294  6294 I assistant: [INFO:assistant_manager_native.cc(266)] StopReferenceAudio
+12-24 19:42:02.022  2677  2677 I chromium: [2677:2677:INFO:metrics_recorder.cc(188)] Record action: Cast.CecHdmiInputState.InactiveToActive
+12-24 19:42:02.022  2677  2677 I chromium: [2677:2677:INFO:metrics_recorder.cc(188)] Record action: Cast.CecStandby.StandbyToOn
+12-24 19:42:02.027  6294  6333 I katniss_interactor_AssistantWrapperImpl: Restarted TokenUpdater.
+12-24 19:42:02.027  6294  6761 W native  : W0000 00:00:1798141322.027661    6761 android_audio_input.cc:197] StopCapture: Cannot stop capture, nothing is running!
+12-24 19:42:02.029   513  2662 W WifiService: Permission violation - getConfiguredNetworks not allowed for uid=10056, packageName=com.google.android.tvrecommendations, reason=java.lang.SecurityException: UID 10056 has no location permission
+12-24 19:42:02.030  6294 24009 I katniss_interactor_AssistantWrapperImpl: In state[RUNNING] received signal[TOKEN_REFRESHED].
+12-24 19:42:02.030  6294 24009 I assistant: [INFO:assistant_manager_native.cc(158)] Setting Assistant access tokens.
+12-24 19:42:02.030  6294  6766 I katniss_interactor_AssistantWrapperImpl: LibAssistant received Auth Token in sign-out mode.
+12-24 19:42:02.030  6294  6766 W chromium: [FTL:6294:6766:WARNING:publisher.cc(34)] No subscribers for event
+12-24 19:42:02.030  6294  6766 W chromium: "assistant.api.events.DeviceStateEvent" from publisher "InitializeInternal"
+12-24 19:42:02.042  1197  1197 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2045 
+12-24 19:42:02.043  1197  1197 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-24 19:42:02.195 29107 29107 W HomeController: list is still computing layout => schedule item metadata change
+12-24 19:42:03.060  2677  2677 I chromium: [2677:2677:INFO:service_base.h(78)] Size of the map for type AuthTokenResponse is 0
+12-24 19:42:03.062  2677  2677 I chromium: [2677:2677:INFO:service_base.h(246)] Container sizes for type CloudSetting are (session_info_map: 0), (topic_info_map: 21), (pending_events: 0).
+12-24 19:42:03.119  2677  2677 I chromium: [2677:2677:INFO:service_base.h(78)] Size of the map for type LocalDeviceInfo is 0
+12-24 19:42:03.119  2677  2677 I chromium: [2677:2677:INFO:service_base.h(78)] Size of the map for type NetworkInfo is 0
+12-24 19:42:03.157  2677  2677 I chromium: [2677:2677:INFO:metrics_stat_logger.cc(55)] Metrics stat for the past 60 secs : total=11
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] Cast.CecHdmiInputState.ActiveToInactive=1
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] Cast.CecHdmiInputState.InactiveToActive=2
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] Cast.CecHdmiInputState.UnknownToInactive=1
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] Cast.CecStandby.OnToStandby=1
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] Cast.CecStandby.StandbyToOn=2
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] Cast.CecStandby.UnknownToStandby=1
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] CastV2.Receiver.DeviceStatus.Out=16
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] CastV2.Receiver.DeviceStatus.Out.Broadcast=8
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] Usonia.DirectoryService.SendHeartbeat=2
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] VolumeMuted=2
+12-24 19:42:03.157  2677  2677 I chromium: [metrics_stat_logger] VolumeUnmuted=2
+12-24 19:42:03.960   513   560 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.stats.service.DropBoxEntryAddedReceiver
+12-24 19:42:03.960   513   560 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.DROPBOX_ENTRY_ADDED flg=0x10 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-24 19:42:05.277 29107 29107 E Clearcut-EventLogger: Unexpected log parameter tray_notification_count
+12-24 19:42:05.293 29107 29148 D EGL_emulation: app_time_stats: avg=657.69ms min=30.96ms max=2881.58ms count=5
+12-24 19:42:06.291   969   978 W rkstack.proces: Reducing the number of considered missed Gc histogram windows from 235 to 100
+12-24 19:42:06.707 16020 16542 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 19:42:06.715  1197  1390 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 452)
+12-24 19:42:06.715  1197  1390 W GmsClient: IGmsServiceBroker.getService failed
+12-24 19:42:06.715  1197  1390 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 19:42:06.715  1197  1390 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 19:42:06.715  1197  1390 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:571)
+12-24 19:42:06.715  1197  1390 W GmsClient: 	at dnt.t(PG:14)
+12-24 19:42:06.715  1197  1390 W GmsClient: 	at dmn.run(PG:5)
+12-24 19:42:06.715  1197  1390 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 19:42:06.715  1197  1390 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 19:42:06.715  1197  1390 W GmsClient: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-24 19:42:06.715  1197  1390 W GmsClient: 	at android.os.Looper.loop(Looper.java:288)
+12-24 19:42:06.715  1197  1390 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 19:42:06.726 16020 16020 D BoundBrokerSvc: onUnbind: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+12-24 19:42:11.728 16020 16020 D BoundBrokerSvc: onBind: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+12-24 19:42:11.728 16020 16020 D BoundBrokerSvc: Loading bound service for intent: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+12-24 19:42:11.728 16020 16020 I BndSvcConfigHelper: No bound-service is registered for action: com.google.android.gms.languageprofile.service.START
+12-24 19:42:11.728 16020 16020 I BoundBrokerSvc: Bound service not available for: Intent { act=com.google.android.gms.languageprofile.service.START pkg=com.google.android.gms }
+12-24 19:42:11.728 16020 16020 I ChimeraSrvcProxy: com.google.android.gms.chimera.GmsBoundBrokerService returning NullBinder for action com.google.android.gms.languageprofile.service.START
+12-24 19:42:11.757 16020 20382 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 19:42:11.765  1197  1390 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 452)
+12-24 19:42:11.765  1197  1390 W GmsClient: IGmsServiceBroker.getService failed
+12-24 19:42:11.765  1197  1390 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 19:42:11.765  1197  1390 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 19:42:11.765  1197  1390 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:571)
+12-24 19:42:11.765  1197  1390 W GmsClient: 	at dnt.t(PG:14)
+12-24 19:42:11.765  1197  1390 W GmsClient: 	at dmn.run(PG:5)
+12-24 19:42:11.765  1197  1390 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 19:42:11.765  1197  1390 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 19:42:11.765  1197  1390 W GmsClient: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-24 19:42:11.765  1197  1390 W GmsClient: 	at android.os.Looper.loop(Looper.java:288)
+12-24 19:42:11.765  1197  1390 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
+12-24 19:42:14.017   347   347 D goldfish-address-space: claimShared: Ask to claim region [0x3f17bb000 0x3f1fa4000]
+12-24 19:42:14.024   194   194 I hwservicemanager: getTransport: Cannot find entry android.hardware.graphics.mapper@4.0::IMapper/default in either framework or device VINTF manifest.
+12-24 19:42:14.025 24071 24072 I Gralloc4: mapper 4.x is not supported
+12-24 19:42:14.028 24071 24072 D HostConnection: createUnique: call
+12-24 19:42:14.029 24071 24072 D HostConnection: HostConnection::get() New Host Connection established 0xf7080b70, tid 24072
+12-24 19:42:14.029 24071 24072 D goldfish-address-space: allocate: Ask for block of size 0x100
+12-24 19:42:14.029 24071 24072 D goldfish-address-space: allocate: ioctl allocate returned offset 0x3efffe000 size 0x2000
+12-24 19:42:14.037 24071 24072 D HostConnection: HostComposition ext ANDROID_EMU_CHECKSUM_HELPER_v1 ANDROID_EMU_native_sync_v2 ANDROID_EMU_dma_v1 ANDROID_EMU_direct_mem ANDROID_EMU_host_composition_v1 ANDROID_EMU_host_composition_v2 ANDROID_EMU_vulkan ANDROID_EMU_deferred_vulkan_commands ANDROID_EMU_vulkan_null_optional_strings ANDROID_EMU_vulkan_create_resources_with_requirements ANDROID_EMU_YUV_Cache ANDROID_EMU_vulkan_ignored_handles ANDROID_EMU_has_shared_slots_host_memory_allocator ANDROID_EMU_vulkan_free_memory_sync ANDROID_EMU_vulkan_shader_float16_int8 ANDROID_EMU_vulkan_async_queue_submit ANDROID_EMU_vulkan_queue_submit_with_commands ANDROID_EMU_sync_buffer_data ANDROID_EMU_vulkan_async_qsri ANDROID_EMU_read_color_buffer_dma ANDROID_EMU_hwc_color_transform ANDROID_EMU_hwc_display_power_mode GL_OES_EGL_image_external_essl3 GL_OES_vertex_array_object GL_KHR_texture_compression_astc_ldr ANDROID_EMU_host_side_tracing ANDROID_EMU_gles_max_version_3_0 
+12-24 19:42:14.532   788   788 D TvPipMenuController: hideMenu(), movePipWindow=true
+12-24 19:42:14.533   513   550 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.tvlauncher/.MainActivity (has extras)} from uid 0
+12-24 19:42:14.536   513   560 W ProcessStats: Tracking association SourceState{ad8ca79 system/1000 BTopFgs #9364} whose proc state 2 is better than process ProcessState{31d2d3d com.google.android.gms.persistent/10057 pkg=com.google.android.gms} proc state 3 (175 skipped)
+12-24 19:42:14.536 29107 29107 E Clearcut-EventLogger: Unexpected log parameter shown_channel_count
+12-24 19:42:14.548  1197  1197 I GoogleInputMethodService: GoogleInputMethodService.onFinishInput():3466 
+12-24 19:42:14.549  1197  1197 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():2045 
+12-24 19:42:14.549  1197  1197 I DeviceUnlockedTag: DeviceUnlockedTag.notifyDeviceLockStatusChanged():38 Notify device unlocked.
+12-24 19:42:14.564 29107 29148 D EGL_emulation: app_time_stats: avg=9271.00ms min=9271.00ms max=9271.00ms count=1
+12-24 19:42:15.576 29107 29148 D EGL_emulation: app_time_stats: avg=12.27ms min=2.12ms max=50.12ms count=50
+12-24 19:42:16.589 29107 29148 D EGL_emulation: app_time_stats: avg=7.08ms min=1.70ms max=23.03ms count=60
+12-24 19:42:16.798 16020 20382 I ChimeraSrvcProxy: NullBinder for com.google.android.gms.languageprofile.service.START triggering remote TransactionTooLargeException due to Service without Chimera impl
+12-24 19:42:16.821  1197  1390 E JavaBinder: !!! FAILED BINDER TRANSACTION !!!  (parcel size = 452)
+12-24 19:42:16.821  1197  1390 W GmsClient: IGmsServiceBroker.getService failed
+12-24 19:42:16.821  1197  1390 W GmsClient: android.os.DeadObjectException: Transaction failed on small parcel; remote process probably died
+12-24 19:42:16.821  1197  1390 W GmsClient: 	at android.os.BinderProxy.transactNative(Native Method)
+12-24 19:42:16.821  1197  1390 W GmsClient: 	at android.os.BinderProxy.transact(BinderProxy.java:571)
+12-24 19:42:16.821  1197  1390 W GmsClient: 	at dnt.t(PG:14)
+12-24 19:42:16.821  1197  1390 W GmsClient: 	at dmn.run(PG:5)
+12-24 19:42:16.821  1197  1390 W GmsClient: 	at android.os.Handler.handleCallback(Handler.java:938)
+12-24 19:42:16.821  1197  1390 W GmsClient: 	at android.os.Handler.dispatchMessage(Handler.java:99)
+12-24 19:42:16.821  1197  1390 W GmsClient: 	at android.os.Looper.loopOnce(Looper.java:201)
+12-24 19:42:16.821  1197  1390 W GmsClient: 	at android.os.Looper.loop(Looper.java:288)
+12-24 19:42:16.821  1197  1390 W GmsClient: 	at android.os.HandlerThread.run(HandlerThread.java:67)
