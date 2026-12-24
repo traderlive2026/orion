@@ -1,7 +1,7 @@
 {
-  "codigo": 25,
-  "nome": "1.9.6",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/21b354a4c00823c5b05bf97df3a3256d473d2d4f/dist/Orion.apk",
-  "sha256": "d7457dd60d48bffb0132bc9a78574b7ae19d4ae7f3a653382297c3a74626b3b1",
-  "novidades": "Telinha maior, informações do canal centralizadas e sem a frase de ajuda."
+  "codigo": 26,
+  "nome": "1.9.7",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/df610f867499211a213e8dd1bc5f42dc3250c45f/dist/Orion.apk",
+  "sha256": "96c5f7c8e95d872e0221dcc0a150c7763a077db5ad3f7acd1231e66d5c556dce",
+  "novidades": "Medidor novo no rodapé: internet e segundos guardados."
 }
