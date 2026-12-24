@@ -773,6 +773,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         if (pilha.isEmpty()) return
         janelas.removeViewAt(janelas.childCount - 1)
         val saiu = pilha.removeAt(pilha.size - 1)
+        if (saiu is TelaVelocidade) { saiu.cancelar(); continuarVideo() }
         if (saiu is Navegador) { previa(null); raiz.background = null; mao.post { if (pilha.isEmpty()) mostrarInfo() } }
         mostrarAviso()
         val foco = focos.removeAt(focos.size - 1)
@@ -856,8 +857,16 @@ class MainActivity : Activity(), Reprodutor.Tela {
         ops += Opcao("Legenda") { menuFaixas(C.TRACK_TYPE_TEXT) }
         ops += opcaoAdultos(::menuPontos)
         ops += Opcao("Ajustes") { menuAjustes() }
+        ops += Opcao("Velocidade da internet", detalhe = "Medir agora") { abrirVelocidade() }
         ops += Opcao("Atualizar o app", novaVersao?.nome ?: BuildConfig.VERSION_NAME, if (novaVersao != null) "Versão nova disponível" else "Procurar versão nova") { abrirAtualizacao() }
         abrirMenu("Menu", ops, canto = true, foco = foco)
+    }
+
+    /** O canal para enquanto mede, senão ele disputa a internet com o medidor. */
+    private fun abrirVelocidade() {
+        fecharTopo()
+        pausarVideo()
+        abrir(TelaVelocidade(this), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
     private fun trocarModo(simplificado: Boolean) {

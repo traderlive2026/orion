@@ -158,10 +158,9 @@ private const val CLARO = 0xFFD8D8DE.toInt()
 private const val AZUL_CLARO = 0xFF4DA3FF.toInt()
 private const val VERDE_CLARO = 0xFF52D273.toInt()
 
-/** Dois arcos: por fora a internet que está chegando, por dentro o vídeo já guardado. */
+/** Em barras: as que sobem são a internet que está chegando; a fileira de baixo, o vídeo já guardado. */
 class Velocimetro(c: Context) : View(c) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeCap = Paint.Cap.ROUND; textAlign = Paint.Align.CENTER }
-    private val area = android.graphics.RectF()
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     private var escala = 12f
     private var alvo = 0f to 0f
     private var de = 0f to 0f
@@ -200,33 +199,47 @@ class Velocimetro(c: Context) : View(c) {
 
     override fun onDraw(g: Canvas) {
         val cx = width / 2f
-        val cy = height - dp(9).toFloat()
-        val traco = dp(7).toFloat()
-        arco(g, cx, cy, cx - traco, agora.first, AZUL_CLARO, traco)
-        arco(g, cx, cy, cx - traco - dp(12), agora.second, VERDE_CLARO, traco)
         p.style = Paint.Style.FILL
+
+        // Internet: barras cada vez mais altas, como o sinal do celular
+        val vao = dp(3).toFloat()
+        val larg = (width - vao * (BARRAS - 1)) / BARRAS
+        val base = dp(44).toFloat()
+        val acesas = Math.ceil((agora.first * BARRAS).toDouble() - .05).toInt()
+        for (i in 0 until BARRAS) {
+            val alt = dp(10) + (base - dp(10)) * i / (BARRAS - 1)
+            val x = i * (larg + vao)
+            p.color = if (i < acesas) AZUL_CLARO else 0x40FFFFFF
+            g.drawRoundRect(x, base - alt, x + larg, base, larg / 3, larg / 3, p)
+        }
+
+        // Vídeo guardado: fileira fina embaixo
+        val guardadas = Math.ceil((agora.second * BARRAS).toDouble() - .05).toInt()
+        val y = height - dp(5).toFloat()
+        for (i in 0 until BARRAS) {
+            val x = i * (larg + vao)
+            p.color = if (i < guardadas) VERDE_CLARO else 0x33FFFFFF
+            g.drawRoundRect(x, y, x + larg, y + dp(5), dp(2).toFloat(), dp(2).toFloat(), p)
+        }
+
         p.setShadowLayer(dp(4).toFloat(), 0f, 0f, 0xB3000000.toInt())
-        p.color = Color.WHITE
         p.typeface = Letra.forte
-        p.textSize = dp(30).toFloat()
-        g.drawText(numero, cx, cy - dp(14), p)
-        p.color = CLARO
+        p.textSize = dp(28).toFloat()
+        val w = p.measureText(numero)
         p.typeface = Letra.normal
         p.textSize = dp(13).toFloat()
-        g.drawText(unidade, cx, cy + dp(4), p)
+        val total = w + dp(5) + p.measureText(unidade)
+        p.textAlign = Paint.Align.LEFT
+        p.color = CLARO
+        g.drawText(unidade, cx - total / 2 + w + dp(5), dp(72).toFloat(), p)
+        p.color = Color.WHITE
+        p.typeface = Letra.forte
+        p.textSize = dp(28).toFloat()
+        g.drawText(numero, cx - total / 2, dp(72).toFloat(), p)
         p.clearShadowLayer()
     }
 
-    private fun arco(g: Canvas, cx: Float, cy: Float, r: Float, parte: Float, cor: Int, traco: Float) {
-        p.style = Paint.Style.STROKE
-        p.strokeWidth = traco
-        area.set(cx - r, cy - r, cx + r, cy + r)
-        p.color = 0x59FFFFFF
-        g.drawArc(area, 180f, 180f, false, p)
-        if (parte > .005f) { p.color = cor; g.drawArc(area, 180f, 180f * parte, false, p) }
-    }
-
-    private companion object { const val CHEIO = 15_000f }
+    private companion object { const val CHEIO = 15_000f; const val BARRAS = 20 }
 }
 
 /** Rodapé do canal: velocímetro, nome e detalhes no meio exato da tela, sobre uma sombra suave. */

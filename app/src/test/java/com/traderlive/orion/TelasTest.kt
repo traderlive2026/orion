@@ -367,6 +367,53 @@ class TelasTest {
         assertTrue(achar(Navegador::class.java) == null)
     }
 
+    @Test fun velocidade() {
+        preparar()
+        val s = java.net.ServerSocket(0)
+        kotlin.concurrent.thread(isDaemon = true) {
+            while (!s.isClosed) runCatching {
+                val c = s.accept()
+                kotlin.concurrent.thread(isDaemon = true) {
+                    runCatching {
+                        c.use {
+                            val pedido = c.getInputStream().bufferedReader()
+                            val n = pedido.readLine().substringAfter("bytes=").substringBefore(' ').toInt()
+                            while (pedido.readLine().isNotEmpty()) Unit
+                            val o = c.getOutputStream()
+                            o.write("HTTP/1.1 200 OK\r\nContent-Length: $n\r\nConnection: close\r\n\r\n".toByteArray())
+                            // Devagar de propósito, como uma internet comum
+                            val b = ByteArray(50_000)
+                            repeat(n / b.size) { o.write(b); o.flush(); Thread.sleep(10) }
+                        }
+                    }
+                }
+            }
+        }
+        TelaVelocidade.url = "http://127.0.0.1:${s.localPort}/d?bytes="
+        TelaVelocidade.duracao = 1_500
+        try {
+            abrir()
+            // Barras do rodapé com um valor conhecido
+            val barras = Velocimetro(a)
+            barras.measure(View.MeasureSpec.makeMeasureSpec(324, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(180, View.MeasureSpec.EXACTLY))
+            barras.layout(0, 0, 324, 180)
+            barras.mostrar(8_400_000L, 9_000L)
+            val bmp = Bitmap.createBitmap(324, 180, Bitmap.Config.ARGB_8888)
+            barras.draw(Canvas(bmp).apply { drawColor(0xFF101014.toInt()) })
+            File("build/telas").apply { mkdirs() }.resolve("19-barras.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            a.menuPontos(); esperar(); achar(MenuView::class.java)!!.focar(6); esperar()
+            tecla(KeyEvent.KEYCODE_DPAD_CENTER)
+            val tela = achar(TelaVelocidade::class.java)!!
+            val ate = System.currentTimeMillis() + 20_000
+            while (System.currentTimeMillis() < ate && tela.qualidade() == "–") esperar(200)
+            assertTrue(tela.contentDescription.toString(), tela.qualidade().startsWith("até"))
+            esperar(1_000); esperar(1_000)
+            repeat(40) { foto("18-velocidade") }
+            tecla(KeyEvent.KEYCODE_BACK)
+            assertTrue(achar(TelaVelocidade::class.java) == null)
+        } finally { s.close() }
+    }
+
     @Test @Config(sdk = [35], qualifiers = "w800dp-h1280dp-port-hdpi")
     fun tablet() {
         preparar()
