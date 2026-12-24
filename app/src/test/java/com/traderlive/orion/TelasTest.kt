@@ -416,6 +416,23 @@ class TelasTest {
         assertEquals("o 4K fica de reserva", listOf("c3"), Filtro.FULL_HD_E_4K.aplicar(l, 3)[0].outros.map { it.chave })
     }
 
+    @Test fun resolucaoRealValeMaisQueONome() {
+        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("teste-res", 0)
+        Repetidos.lembrarEm(prefs)
+        val falso = Item(chave = "a", num = 1, nome = "Band UHD", url = "u")
+        val escondido = Item(chave = "b", num = 2, nome = "Canal Sem Marca", url = "u")
+        val l = listOf(falso, escondido)
+        assertEquals(listOf("a"), Filtro.UHD.aplicar(l, 3).map { it.chave })
+        Repetidos.medir(falso, 1920, 1080)
+        Repetidos.medir(escondido, 3840, 2160)
+        assertEquals(listOf("b"), Filtro.UHD.aplicar(l, 3).map { it.chave })
+        assertEquals(listOf("a"), Filtro.FULL_HD.aplicar(l, 3).map { it.chave })
+        Repetidos.lembrarEm(prefs)
+        assertEquals("continua guardado", listOf("b"), Filtro.UHD.aplicar(l, 3).map { it.chave })
+        prefs.edit().clear().commit()
+        Repetidos.lembrarEm(prefs)
+    }
+
     @Test fun listaComImagem() {
         val id = preparar()
         app.banco.substituir(id) { add -> repeat(40) { add(Item(chave = "c$it", nome = if (it == 21) "Canal 21 Discovery Channel Full HD Alternativo" else "Canal $it", url = "http://127.0.0.1:9/$it", categoria = if (it < 30) "Canais | Abertos" else "Canais | Documentários e Variedades")) } }

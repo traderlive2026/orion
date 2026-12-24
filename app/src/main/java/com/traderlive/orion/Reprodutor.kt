@@ -124,8 +124,18 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
                 if (v.width == 0) return
                 tela.proporcao(v.width, v.height, v.pixelWidthHeightRatio)
                 tela.qualidade(nomeQualidade(v.width, v.height))
+                medir(v.width, v.height)
             }
         })
+    }
+
+    /** Guarda a maior resolução que o canal oferece, mesmo que o ajuste de qualidade esteja tocando uma menor. */
+    private fun medir(largura: Int, altura: Int) {
+        var w = largura
+        var h = altura
+        for (g in player.currentTracks.groups) if (g.type == C.TRACK_TYPE_VIDEO)
+            for (n in 0 until g.length) g.getTrackFormat(n).let { if (it.width > w) w = it.width; if (it.height > h) h = it.height }
+        alvo()?.let { Repetidos.medir(it, w, h) }
     }
 
     /** Falso depois de duas tentativas sem conseguir abrir o canal. */

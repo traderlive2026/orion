@@ -17,6 +17,7 @@ class App : Application() {
         super.onCreate()
         Letra.iniciar(this)
         Logos.iniciar(this)
+        Repetidos.lembrarEm(getSharedPreferences("resolucoes", MODE_PRIVATE))
         runCatching { if (enderecoPainel.startsWith("http")) BuscaDeLista.agendar(this) }
         // Abre o banco enquanto a tela é montada
         Thread { runCatching { banco.readableDatabase } }.start()
