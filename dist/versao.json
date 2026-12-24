@@ -1,7 +1,7 @@
 {
-  "codigo": 27,
-  "nome": "1.9.8",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/7a6327e0d3bff34fca6de7d244fc30d18977a9c5/dist/Orion.apk",
-  "sha256": "1934e01d71dcbf78895997928b5e15565563dd6fb4f03419dd43463b80b872a8",
-  "novidades": "Lista completa com letras maiores, sem número, grupos mais largos e sem linha cortada."
+  "codigo": 28,
+  "nome": "1.9.9",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/63126e6b35289f505b1b9c989374d5afb9bc5ac3/dist/Orion.apk",
+  "sha256": "2a96d02667633232bf06e7f295ccf9fc5c1e4de10144de0ec619d35e9b7a7ed3",
+  "novidades": "Telinha maior e no meio do lado direito; medidor sem o aviso escrito."
 }
