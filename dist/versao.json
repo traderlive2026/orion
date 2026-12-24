@@ -1,7 +1,7 @@
 {
   "codigo": 32,
   "nome": "1.9.13",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/6f8022197295aa6786d604378b1849bbee491eb7/dist/Orion.apk",
-  "sha256": "9181205b4a6d52cdce900a4f79a01c0b134f4ec9e8ba0fe0cf77b983b7bf9929",
-  "novidades": "Minha região agora reconhece RecordTV e mais nomes de afiliadas"
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/7277e7fd8a9303b4b6a91b4f5570631923021ba2/dist/Orion.apk",
+  "sha256": "8cb5f109d722d5850e65a80d565a9c2208added488a371c6727273546036b832",
+  "novidades": "Minha região reconhece RecordTV; menu com Modo completo e Modo simples"
 }
