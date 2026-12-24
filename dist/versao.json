@@ -1,7 +1,7 @@
 {
-  "codigo": 23,
-  "nome": "1.9.4",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/e3c213cab70b291d53a2bca3d77d6dd34b51986e/dist/Orion.apk",
-  "sha256": "5da2ff4c2276920411bf0c8dfa11a5cee2d1c6f3b110cfa17b5729b5450a8b59",
-  "novidades": "Menu > Canais repetidos: junta SD, HD e FHD em um só. Tela de canais sem o nome da lista no alto."
+  "codigo": 24,
+  "nome": "1.9.5",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/bdb919d3562d27ee9ab6e77b660e8c296bf7f608/dist/Orion.apk",
+  "sha256": "ae4c69769b5cdacb97a39c2d16281893568334e22683388ad439649b8dc4eff1",
+  "novidades": "Na lista completa o canal marcado já abre na imagem ao lado; OK joga na tela inteira."
 }
