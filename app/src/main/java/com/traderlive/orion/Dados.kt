@@ -39,7 +39,12 @@ data class Item(
     val adulto: Boolean = false,
     val favorito: Boolean = false,
     val logo: String = "",
-)
+    /** Cópias do mesmo canal que foram escondidas (ver [Repetidos]). */
+    val outros: List<Item> = emptyList(),
+) {
+    fun tem(c: String?) = chave == c || outros.any { it.chave == c }
+    fun temNumero(n: Int) = num == n || outros.any { it.num == n }
+}
 
 /** Tira do nome as marcas que as listas gratuitas acrescentam, como "(720p)" e "[Not 24/7]". */
 object Nome {
@@ -300,6 +305,10 @@ class Ajustes(ctx: Context) {
         set(v) = p.edit().putInt("regraAdultos", v).apply()
 
     /** 0 = automática, 1 = sempre a máxima, ou a altura limite (1080, 720). */
+    var semRepetidos: Boolean
+        get() = p.getBoolean("semRepetidos", false)
+        set(v) = p.edit().putBoolean("semRepetidos", v).apply()
+
     var qualidade: Int
         get() = p.getInt("qualidade", 0)
         set(v) = p.edit().putInt("qualidade", v).apply()

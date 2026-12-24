@@ -67,6 +67,16 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     private var transmissao: Transmissao? = null
     private var pedido = 0
     private var falhas = 0
+    /** Qual cópia do canal está tocando: 0 é a principal, as outras são as de reserva. */
+    private var copia = 0
+    private fun alvo() = atual?.let { if (copia == 0) it else it.outros.getOrNull(copia - 1) ?: it }
+    private fun copias() = 1 + (atual?.outros?.size ?: 0)
+
+    /** O canal que já está tocando passa a conhecer as suas cópias. */
+    fun reservas(i: Item) {
+        val a = atual ?: return
+        if (a.outros.isEmpty() && i.tem(a.chave)) atual = a.copy(outros = (listOf(i) + i.outros).filter { it.chave != a.chave })
+    }
     private var comoHls = false
     private var naReserva = false
     private var retomarEm = 0L
@@ -119,7 +129,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     }
 
     /** Falso depois de duas tentativas sem conseguir abrir o canal. */
-    val comSinal get() = falhas < 2
+    val comSinal get() = falhas < 1 + copias()
 
     fun bytesRecebidos() = recebidos.get()
 
@@ -142,6 +152,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         if (liberado) return
         atual = i
         falhas = 0
+        copia = 0
         comoHls = false
         naReserva = i.fonte in usaReserva
         retomarEm = 0
@@ -161,7 +172,7 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     }
 
     private fun buscar(n: Int) {
-        val i = atual ?: return
+        val i = alvo() ?: return
         if (liberado) return
         fundo.execute {
             val r = runCatching { catalogo.transmissao(i) }
@@ -277,6 +288,8 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
                     mao.postDelayed({ if (n == pedido) abrir() }, 700)
                     return
                 }
+                // Tem outra cópia do canal (em geral uma qualidade menor): tenta ela
+                if (falhas < copias() - 1) { player.stop(); tentarDeNovo("Sem sinal neste canal"); return }
                 tela.aviso("Este aparelho não consegue abrir esse vídeo."); return }
         }
         if (!naReserva && transmissao?.reserva != null) { naReserva = true; abrir(); return }
@@ -294,16 +307,18 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
         falhas++
         abriu = false
         if (!aoVivo() && falhas > 3) { tela.aviso(motivo); return }
-        if (falhas > 1) tela.aviso("$motivo\nTentando de novo…")
+        if (falhas > copias()) tela.aviso("$motivo\nTentando de novo…")
+        // Passa para a próxima cópia do mesmo canal
+        if (copias() > 1) { copia = (copia + 1) % copias(); semDecodificador = 0; naReserva = false }
         val n = pedido
         if (!aoVivo() && player.currentPosition > 0) retomarEm = player.currentPosition
         mao.postDelayed({
             if (n != pedido) return@postDelayed
             // Alterna entre o endereço principal e o reserva a cada tentativa
-            naReserva = atual?.fonte in usaReserva && falhas % 2 == 0
+            naReserva = atual?.fonte in usaReserva && (falhas / copias()) % 2 == 0
             comoHls = false
             buscar(n)
-        }, if (falhas == 1) 100L else minOf(400L shl minOf(falhas, 6), 15_000L))
+        }, if (falhas == 1 || falhas < copias()) 100L else minOf(400L shl minOf(falhas, 6), 15_000L))
     }
 
     fun tentarJa() { if (!liberado && aoVivo()) atual?.let { tocar(it) } }

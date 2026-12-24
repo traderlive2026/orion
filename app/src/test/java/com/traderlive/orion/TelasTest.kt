@@ -329,6 +329,43 @@ class TelasTest {
         assertTrue(app.ajustes.mostrarAdultos)
     }
 
+    @Test fun canaisRepetidos() {
+        val id = preparar()
+        // Servidor que anota o que foi pedido e responde sempre "não existe"
+        val pedidos = java.util.Collections.synchronizedList(ArrayList<String>())
+        val servidor = java.net.ServerSocket(0)
+        Thread {
+            runCatching {
+                while (true) servidor.accept().use { s ->
+                    pedidos += s.getInputStream().bufferedReader().readLine().orEmpty().split(' ').getOrElse(1) { "" }
+                    s.getOutputStream().write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                }
+            }
+        }.start()
+        val nomes = listOf("Globo SD", "Globo HD", "Globo FHD", "Band HD", "Band SD", "SBT")
+        app.banco.substituir(id) { add -> nomes.forEachIndexed { n, s -> add(Item(chave = "c$n", num = n + 1, nome = s, categoria = "Abertos", url = "http://127.0.0.1:${servidor.localPort}/c$n")) } }
+        app.ajustes.simplificado = false
+        app.ajustes.semRepetidos = true
+        abrir()
+        a.abrirNavegador(); esperar(600); esperar(600)
+        foto("20-sem-repetidos")
+        fun textos(v: android.view.View): List<String> = when (v) {
+            is android.widget.TextView -> listOf(v.text.toString())
+            is android.view.ViewGroup -> (0 until v.childCount).flatMap { textos(v.getChildAt(it)) }
+            else -> emptyList()
+        }
+        val naTela = textos(a.window.decorView)
+        assertTrue(naTela.toString(), "Globo" in naTela && "Band" in naTela && "SBT" in naTela && naTela.none { it.startsWith("Globo ") })
+        assertTrue("o nome da lista não aparece", "Casa" !in naTela)
+
+        // Não abriu a melhor: tenta as outras cópias do mesmo canal
+        var voltas = 0
+        while (voltas++ < 90 && !listOf("/c2", "/c1", "/c0").all { it in pedidos }) { esperar(1_000); Thread.sleep(50) }
+        assertTrue(pedidos.toString(), listOf("/c2", "/c1", "/c0").all { it in pedidos })
+        assertTrue("só as cópias do mesmo canal: $pedidos", pedidos.none { it in listOf("/c3", "/c4", "/c5") })
+        servidor.close()
+    }
+
     @Test fun listaComImagem() {
         val id = preparar()
         app.banco.substituir(id) { add -> repeat(40) { add(Item(chave = "c$it", nome = "Canal $it", url = "http://127.0.0.1:9/$it", categoria = if (it < 30) "Abertos" else "Outros")) } }

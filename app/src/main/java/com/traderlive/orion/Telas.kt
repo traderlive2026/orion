@@ -78,7 +78,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         isClickable = true
         val topo = linha(m).apply { setPadding(dp(18), dp(12), dp(18), dp(10)) }
         topo.addView(favoritos, lp(WRAP_CONTENT, dp(40)))
-        topo.addView(m.texto(fonte.nome, 16f, forte = true).umaLinha().apply { gravity = Gravity.CENTER }, lp(0, peso = 1f))
+        topo.addView(View(m), lp(0, 1, 1f))
         topo.addView(menu, lp(WRAP_CONTENT, dp(40)))
         addView(topo, lp(MATCH_PARENT))
 
@@ -116,7 +116,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
 
     fun avisarPrevia() { post { if (isAttachedToWindow) m.previa(janelaVideo) } }
 
-    private fun tocando(i: Item) = i.chave == m.rep.atual?.chave && i.fonte == m.rep.atual?.fonte
+    private fun tocando(i: Item) = i.fonte == m.rep.atual?.fonte && i.tem(m.rep.atual?.chave)
 
     /** Nome, resolução e avisos do canal que está na imagem. */
     fun estado() {
@@ -154,13 +154,23 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         val b = m.app.banco
         val sem = !m.app.ajustes.mostrarAdultos
         m.fundo({
-            val l = b.categorias(fonte.id, t, sem)
+            // Sem repetidos, os números ao lado das categorias contam o que vai aparecer
+            val juntos = m.app.ajustes.semRepetidos && t == CANAL
+            var total = -1
+            val l = b.categorias(fonte.id, t, sem).let { cs ->
+                if (!juntos) cs else {
+                    val todos = b.itens(fonte.id, t, semAdultos = sem)
+                    total = m.juntar(todos).size
+                    val por = todos.groupBy { it.categoria }
+                    cs.map { it.first to (por[it.first]?.let { g -> m.juntar(g).size } ?: it.second) }
+                }
+            }
             val vod = if (t == CANAL) b.categorias(fonte.id, FILME, sem).sumOf { it.second } to b.categorias(fonte.id, SERIE, sem).sumOf { it.second } else null
-            l to vod
-        }) { (l, vod) ->
+            Triple(l, vod, total)
+        }) { (l, vod, total) ->
             if (tipo != t || n != pedido) return@fundo
             if (vod != null) { filmes = vod.first; series = vod.second }
-            val todos = Cat("Todos", null, l.sumOf { it.second })
+            val todos = Cat("Todos", null, if (total >= 0) total else l.sumOf { it.second })
             val lista = ArrayList<Cat>()
             if (t != CANAL) lista += Cat("‹  Canais", null, null, VOLTAR)
             lista += todos
@@ -219,7 +229,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
             val b = m.app.banco
             val t = tipo
             val sem = !m.app.ajustes.mostrarAdultos
-            m.fundo({ b.itens(fonte.id, t, c?.valor, soFavoritos = c?.fav == true, semAdultos = sem) }) { l ->
+            m.fundo({ m.juntar(b.itens(fonte.id, t, c?.valor, soFavoritos = c?.fav == true, semAdultos = sem)) }) { l ->
                 if (n != pedido) return@fundo
                 // Quem já passou para os canais enquanto a lista carregava continua neles
                 val estavaNosCanais = itensView.hasFocus()

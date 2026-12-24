@@ -209,7 +209,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     private fun procurarCanal(t: String): Int {
-        t.toIntOrNull()?.let { n -> return if (simples()) (n - 1).takeIf { it in fila.indices } ?: -1 else fila.indexOfFirst { it.num == n } }
+        t.toIntOrNull()?.let { n -> return if (simples()) (n - 1).takeIf { it in fila.indices } ?: -1 else fila.indexOfFirst { it.temNumero(n) } }
         fun limpo(x: String) = java.text.Normalizer.normalize(x, java.text.Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "").lowercase()
         val q = limpo(t)
         val exato = fila.indexOfFirst { limpo(it.nome) == q }
@@ -351,6 +351,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
                 val sem = !aj.mostrarAdultos
                 if (aj.simplificado && aj.soFavoritos) l = b.itens(f.id, CANAL, soFavoritos = true, semAdultos = sem)
                 if (l.isEmpty()) l = b.itens(f.id, CANAL, semAdultos = sem)
+                l = juntar(l)
             }
             f to l
         }) { (f, l) ->
@@ -358,12 +359,14 @@ class MainActivity : Activity(), Reprodutor.Tela {
             if (f == null) { if (pilha.isEmpty()) abrirFormulario(null); return@fundo }
             fila = l
             val atual = rep.atual
-            pos = l.indexOfFirst { it.chave == (atual?.chave ?: aj.ultimo(f.id)) }.coerceAtLeast(0)
+            pos = l.indexOfFirst { it.tem(atual?.chave ?: aj.ultimo(f.id)) }.coerceAtLeast(0)
+            // O canal que abriu antes da lista ganha as cópias de reserva
+            if (atual != null) l.getOrNull(pos)?.takeIf { it.tem(atual.chave) }?.let { rep.reservas(it) }
             // Trocar para o simplificado durante um canal adulto (ou filme) volta ao último canal normal
-            val jaAberto = inicio && atual != null && l.getOrNull(pos)?.chave == atual.chave
+            val jaAberto = inicio && atual != null && l.getOrNull(pos)?.tem(atual.chave) == true
             if (jaAberto) mostrarFaixa()
             else if (inicio || atual == null || (atual.adulto && !(aj.mostrarAdultos && liberado)) || (simples() && atual.tipo != CANAL)) {
-                if (atual != null) pos = l.indexOfFirst { it.chave == aj.ultimo(f.id) }.coerceAtLeast(0)
+                if (atual != null) pos = l.indexOfFirst { it.tem(aj.ultimo(f.id)) }.coerceAtLeast(0)
                 // Nunca começa em um adulto
                 if (l.getOrNull(pos)?.adulto == true) pos = l.indexOfFirst { !it.adulto }.coerceAtLeast(0)
                 if (l.isEmpty()) aviso("Esta lista não tem canais para mostrar.") else tocarPosicao(0)
@@ -484,8 +487,20 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     /** Grava favorito e adulto fora da tela, sem esperar o banco. */
     fun marcar(i: Item, favorito: Boolean = i.favorito, adulto: Boolean = i.adulto): Item {
-        fundo({ app.banco.marcar(i, favorito, adulto) }) {}
-        return i.copy(favorito = favorito, adulto = adulto)
+        // Com repetidos juntos, a marca vale para todas as cópias
+        fundo({ (listOf(i) + i.outros).forEach { app.banco.marcar(it, favorito, adulto) } }) {}
+        return i.copy(favorito = favorito, adulto = adulto, outros = i.outros.map { it.copy(favorito = favorito, adulto = adulto) })
+    }
+
+    /** A lista como deve aparecer: com ou sem os canais repetidos. */
+    fun juntar(l: List<Item>) = if (app.ajustes.semRepetidos) Repetidos.filtrar(l, Repetidos.teto(app.ajustes.qualidade)) else l
+
+    private fun alternarRepetidos() {
+        app.ajustes.semRepetidos = !app.ajustes.semRepetidos
+        fecharTopo()
+        navegador?.recarregar()
+        carregar(inicio = false)
+        mao.post { menuPontos() }
     }
 
     fun marcado(i: Item) {
@@ -694,7 +709,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     private val confirmarNumero = Runnable {
         val n = digitado.toIntOrNull() ?: 0
         digitado = ""
-        irPara(if (simples()) n - 1 else fila.indexOfFirst { it.num == n })
+        irPara(if (simples()) n - 1 else fila.indexOfFirst { it.temNumero(n) })
     }
 
     private fun digito(d: Int) {
@@ -858,6 +873,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         ops += opcaoAdultos(::menuPontos)
         ops += Opcao("Ajustes") { menuAjustes() }
         ops += Opcao("Velocidade da internet", detalhe = "Medir agora") { abrirVelocidade() }
+        ops += Opcao("Canais repetidos", if (app.ajustes.semRepetidos) "Esconder" else "Mostrar", "SD, HD e FHD viram um só") { alternarRepetidos() }
         ops += Opcao("Atualizar o app", novaVersao?.nome ?: BuildConfig.VERSION_NAME, if (novaVersao != null) "Versão nova disponível" else "Procurar versão nova") { abrirAtualizacao() }
         abrirMenu("Menu", ops, canto = true, foco = foco)
     }
