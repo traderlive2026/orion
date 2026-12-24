@@ -37,6 +37,8 @@ private const val REGRA_ADULTOS = 1
 /** Uma tela só: o vídeo fica atrás e as janelas abrem por cima. */
 @OptIn(UnstableApi::class)
 class MainActivity : Activity(), Reprodutor.Tela {
+    /** Onde fica "Canais na lista" no menu. */
+    private val POSICAO_FILTRO = 7
     val app get() = application as App
     lateinit var rep: Reprodutor
     private val mao = Handler(Looper.getMainLooper())
@@ -353,7 +355,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
                 val sem = !aj.mostrarAdultos
                 if (aj.simplificado && aj.soFavoritos) l = b.itens(f.id, CANAL, soFavoritos = true, semAdultos = sem)
                 if (l.isEmpty()) l = b.itens(f.id, CANAL, semAdultos = sem)
-                l = juntar(l)
+                l = juntar(l).ifEmpty { l } // o modo simplificado nunca fica sem canal
             }
             f to l
         }) { (f, l) ->
@@ -494,15 +496,24 @@ class MainActivity : Activity(), Reprodutor.Tela {
         return i.copy(favorito = favorito, adulto = adulto, outros = i.outros.map { it.copy(favorito = favorito, adulto = adulto) })
     }
 
-    /** A lista como deve aparecer: com ou sem os canais repetidos. */
-    fun juntar(l: List<Item>) = if (app.ajustes.semRepetidos) Repetidos.filtrar(l, Repetidos.teto(app.ajustes.qualidade)) else l
+    /** A lista como deve aparecer, conforme a opção "Canais na lista". */
+    fun juntar(l: List<Item>) = app.ajustes.filtro.aplicar(l, Repetidos.teto(app.ajustes.qualidade))
 
-    private fun alternarRepetidos() {
-        app.ajustes.semRepetidos = !app.ajustes.semRepetidos
-        fecharTopo()
-        navegador?.recarregar()
-        carregar(inicio = false)
-        mao.post { menuPontos() }
+    private fun menuFiltro(foco: Int = app.ajustes.filtro.ordinal) = abrirMenu("Canais na lista",
+        Filtro.values().map { f -> Opcao(f.nome, if (f == app.ajustes.filtro) "✓" else "", f.explica) { escolherFiltro(f) } }, foco = foco)
+
+    private fun escolherFiltro(f: Filtro) {
+        val id = fonte?.id ?: return
+        val teto = Repetidos.teto(app.ajustes.qualidade)
+        // Um filtro que esvaziaria a lista não é aceito
+        fundo({ app.banco.itens(id, CANAL).let { it.isEmpty() || f.aplicar(it, teto).isNotEmpty() } }) { sobra ->
+            if (!sobra) { Toast.makeText(this, "Essa lista não tem canais desse tipo", Toast.LENGTH_LONG).show(); return@fundo }
+            app.ajustes.filtro = f
+            fecharTopo()
+            navegador?.recarregar()
+            carregar(inicio = false)
+            mao.post { menuPontos(POSICAO_FILTRO) }
+        }
     }
 
     fun marcado(i: Item) {
@@ -565,7 +576,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         lista.mostrar(fila, pos)
         mostrarInfo()
         arrumarFaixa()
-        if (toque) pontos.visibility = View.VISIBLE
+        if (toque && !simples()) pontos.visibility = View.VISIBLE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, SOME_LISTA)
     }
@@ -579,7 +590,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         // Com a lista aberta o vídeo é a imagem pequena: nada vai por cima
         if (pilha.isNotEmpty()) return
         mostrarInfo()
-        if (toque) pontos.visibility = View.VISIBLE
+        if (toque && !simples()) pontos.visibility = View.VISIBLE
         mao.removeCallbacks(sumirLista)
         mao.postDelayed(sumirLista, SOME_LISTA)
     }
@@ -765,7 +776,33 @@ class MainActivity : Activity(), Reprodutor.Tela {
         return antes
     }
 
-    override fun dispatchTouchEvent(e: MotionEvent): Boolean { toque = true; return super.dispatchTouchEvent(e).also { if (e.actionMasked == MotionEvent.ACTION_UP) toque = false } }
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+        // Os toques no canto são só para o menu: não abrem a lista nem fazem outra coisa
+        if (e.actionMasked == MotionEvent.ACTION_DOWN) noCanto = noCantoDoMenu(e)
+        if (noCanto) {
+            if (e.actionMasked == MotionEvent.ACTION_UP && contarToqueNoCanto()) { toque = true; menuPontos(); toque = false }
+            return true
+        }
+        toque = true
+        return super.dispatchTouchEvent(e).also { if (e.actionMasked == MotionEvent.ACTION_UP) toque = false }
+    }
+
+    private var noCanto = false
+    private var toquesNoCanto = 0
+    private var ultimoToqueNoCanto = 0L
+
+    private fun noCantoDoMenu(e: MotionEvent) = simples() && pilha.isEmpty() && pontos.visibility != View.VISIBLE &&
+        e.x >= raiz.width - dp(110) && e.y <= dp(110)
+
+    /** No modo simplificado, três toques no canto de cima à direita abrem o menu. */
+    private fun contarToqueNoCanto(): Boolean {
+        val agora = SystemClock.uptimeMillis()
+        toquesNoCanto = if (agora - ultimoToqueNoCanto < 900) toquesNoCanto + 1 else 1
+        ultimoToqueNoCanto = agora
+        if (toquesNoCanto < 3) return false
+        toquesNoCanto = 0
+        return true
+    }
 
     // ------------------------------------------------------------ janelas
 
@@ -875,7 +912,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         ops += opcaoAdultos(::menuPontos)
         ops += Opcao("Ajustes") { menuAjustes() }
         ops += Opcao("Velocidade da internet", detalhe = "Medir agora") { abrirVelocidade() }
-        ops += Opcao("Canais repetidos", if (app.ajustes.semRepetidos) "Esconder" else "Mostrar", "SD, HD e FHD viram um só") { alternarRepetidos() }
+        ops += Opcao("Canais na lista", app.ajustes.filtro.nome, "Sem repetidos, só HD, Full HD ou 4K") { fecharTopo(); menuFiltro() }
         ops += Opcao("Atualizar o app", novaVersao?.nome ?: BuildConfig.VERSION_NAME, if (novaVersao != null) "Versão nova disponível" else "Procurar versão nova") { abrirAtualizacao() }
         abrirMenu("Menu", ops, canto = true, foco = foco)
     }

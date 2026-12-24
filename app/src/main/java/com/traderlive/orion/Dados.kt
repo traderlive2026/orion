@@ -305,9 +305,10 @@ class Ajustes(ctx: Context) {
         set(v) = p.edit().putInt("regraAdultos", v).apply()
 
     /** 0 = automática, 1 = sempre a máxima, ou a altura limite (1080, 720). */
-    var semRepetidos: Boolean
-        get() = p.getBoolean("semRepetidos", false)
-        set(v) = p.edit().putBoolean("semRepetidos", v).apply()
+    /** Quais canais aparecem na lista (ver [Filtro]). Quem já escondia os repetidos continua assim. */
+    var filtro: Filtro
+        get() = Filtro.values().getOrElse(p.getInt("filtro", if (p.getBoolean("semRepetidos", false)) 1 else 0)) { Filtro.TODOS }
+        set(v) = p.edit().putInt("filtro", v.ordinal).apply()
 
     var qualidade: Int
         get() = p.getInt("qualidade", 0)

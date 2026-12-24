@@ -1,5 +1,6 @@
 package com.traderlive.orion
 
+import android.content.res.Configuration
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
@@ -36,7 +37,12 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
     private val favoritos = m.botao("★  Favoritos") { verFavoritos() }
     private val menu = m.botao("Menu") { m.menuPontos() }
 
-    private val cats = Linhas<Cat>(40, { LinhaView(it, false).apply { nome.textSize = 17f; nome.ateDuasLinhas() } }, { v, c, _ ->
+    /** Com a letra do aparelho aumentada (comum em tablet), as linhas crescem para caber dois andares. */
+    private val escala = m.resources.configuration.fontScale
+    private val alturaGrupo = if (escala <= 1f) 40 else (42 * escala).toInt() + 5
+    private val alturaCanal = if (escala <= 1f) 46 else (44 * escala).toInt() + 5
+
+    private val cats = Linhas<Cat>(alturaGrupo, { LinhaView(it, false).apply { nome.textSize = 17f; nome.ateDuasLinhas() } }, { v, c, _ ->
         (v as LinhaView).apply {
             nome.text = c.nome
             detalhe.text = c.total?.toString().orEmpty()
@@ -52,7 +58,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         }
     })
 
-    private val itens = Linhas<Item>(46, {
+    private val itens = Linhas<Item>(alturaCanal, {
         // Sem o número do canal: sobra lugar para o nome maior
         LinhaView(it, true).apply { numero.visibility = View.GONE; nome.textSize = 18f; nome.ateDuasLinhas() }
     }, { v, i, _ ->
@@ -67,8 +73,8 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         }
     }, { i, _ -> abrirItem(i) }, { i, p -> opcoes(i, p) })
 
-    private val catsView = ListaView(m).apply { adapter = cats; passo = dp(40) + dp(2) }
-    private val itensView = ListaView(m).apply { adapter = itens; passo = dp(46) + dp(2) }
+    private val catsView = ListaView(m).apply { adapter = cats; passo = dp(alturaGrupo) + dp(2) }
+    private val itensView = ListaView(m).apply { adapter = itens; passo = dp(alturaCanal) + dp(2) }
 
     /** Espaço vazio onde o vídeo aparece, sempre em 16:9. */
     private val janelaVideo = object : View(m) {
@@ -76,6 +82,10 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
     }
     private val nomeCanal = m.texto(tam = 20f, forte = true).umaLinha().apply { gravity = Gravity.CENTER_HORIZONTAL }
     private val dadosCanal = m.texto(tam = 14f, cor = Cor.SUAVE).apply { gravity = Gravity.CENTER_HORIZONTAL }
+
+    private val corpo = LinearLayout(m)
+    private val listas = LinearLayout(m)
+    private val lado = coluna(m)
 
     init {
         orientation = VERTICAL
@@ -86,38 +96,67 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         topo.addView(menu, lp(WRAP_CONTENT, dp(40)))
         addView(topo, lp(MATCH_PARENT))
 
-        val deitada = resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels
-        val corpo = LinearLayout(m).apply { orientation = if (deitada) HORIZONTAL else VERTICAL; setPadding(dp(18), 0, dp(18), 0) }
-        val listas = LinearLayout(m)
-        listas.addView(catsView, lp(dp(200), WRAP_CONTENT))
-        val meio = FrameLayout(m)
-        meio.addView(vazio, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
-        meio.addView(itensView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.TOP))
-        listas.addView(meio, lp(0, MATCH_PARENT, 1f, esq = dp(12)))
-
-        val lado = coluna(m)
         lado.addView(janelaVideo, lp(MATCH_PARENT, WRAP_CONTENT))
         lado.addView(nomeCanal, lp(MATCH_PARENT, topo = dp(12)))
         lado.addView(dadosCanal, lp(MATCH_PARENT, topo = dp(4)))
-        if (deitada) {
-            // A imagem fica no meio do lado direito; a folga embaixo compensa a barra de cima
-            lado.gravity = Gravity.CENTER_VERTICAL
-            lado.setPadding(0, 0, 0, dp(48))
-            // Sempre duas linhas de altura, para a imagem não pular quando aparece um aviso
-            dadosCanal.minLines = 2
-            corpo.addView(listas, lp(0, MATCH_PARENT, 1.08f))
-            corpo.addView(lado, lp(0, MATCH_PARENT, 1f, esq = dp(12)))
-        } else {
-            // Em pé (tablet): a imagem em cima e as listas embaixo
-            corpo.addView(lado, lp(MATCH_PARENT, WRAP_CONTENT))
-            corpo.addView(listas, lp(MATCH_PARENT, 0, 1f, topo = dp(10)))
-        }
+        corpo.setPadding(dp(18), 0, dp(18), 0)
+        listas.addView(catsView)
+        val meio = FrameLayout(m)
+        meio.addView(vazio, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
+        meio.addView(itensView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.TOP))
+        listas.addView(meio)
+        arrumar(resources.configuration.orientation)
         addView(corpo, lp(MATCH_PARENT, 0, 1f))
 
         janelaVideo.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> avisarPrevia() }
         janelaVideo.isFocusable = false
         janelaVideo.setOnClickListener { if (m.rep.atual != null) m.fecharTudo() }
         trocarTipo(CANAL)
+    }
+
+    private var sentido = Configuration.ORIENTATION_UNDEFINED
+
+    /** Deitada (TV e tablet de lado): listas à esquerda, imagem à direita. Em pé: imagem em cima. */
+    private fun arrumar(novo: Int) {
+        if (novo == sentido) return
+        sentido = novo
+        val deitada = novo != Configuration.ORIENTATION_PORTRAIT
+        val meio = listas.getChildAt(1)
+        if (deitada) {
+            catsView.layoutParams = lp(dp(200), WRAP_CONTENT)
+            meio.layoutParams = lp(0, MATCH_PARENT, 1f, esq = dp(12))
+        } else {
+            // Em pé as duas listas dividem a largura
+            catsView.layoutParams = lp(0, WRAP_CONTENT, 2f)
+            meio.layoutParams = lp(0, MATCH_PARENT, 3f, esq = dp(12))
+        }
+        corpo.removeAllViews()
+        corpo.orientation = if (deitada) HORIZONTAL else VERTICAL
+        // A imagem fica no meio do lado direito; a folga embaixo compensa a barra de cima
+        lado.gravity = if (deitada) Gravity.CENTER_VERTICAL else Gravity.TOP
+        lado.setPadding(0, 0, 0, if (deitada) dp(48) else 0)
+        // Sempre duas linhas de altura, para a imagem não pular quando aparece um aviso
+        dadosCanal.minLines = if (deitada) 2 else 1
+        if (deitada) {
+            corpo.addView(listas, lp(0, MATCH_PARENT, 1.08f))
+            corpo.addView(lado, lp(0, MATCH_PARENT, 1f, esq = dp(12)))
+        } else {
+            corpo.addView(lado, lp(MATCH_PARENT, WRAP_CONTENT))
+            corpo.addView(listas, lp(MATCH_PARENT, 0, 1f, topo = dp(10)))
+        }
+    }
+
+    /** Girou o tablet: a tela se rearruma sem perder o lugar. */
+    override fun onConfigurationChanged(c: Configuration) {
+        super.onConfigurationChanged(c)
+        arrumar(c.orientation)
+        post { avisarPrevia() }
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        // Pode ter girado enquanto a tela estava guardada
+        arrumar(resources.configuration.orientation)
     }
 
     fun avisarPrevia() { post { if (isAttachedToWindow) m.previa(janelaVideo) } }
@@ -160,14 +199,14 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         val sem = !m.app.ajustes.mostrarAdultos
         m.fundo({
             // Sem repetidos, os números ao lado das categorias contam o que vai aparecer
-            val juntos = m.app.ajustes.semRepetidos && t == CANAL
+            val juntos = m.app.ajustes.filtro != Filtro.TODOS && t == CANAL
             var total = -1
             val l = b.categorias(fonte.id, t, sem).let { cs ->
                 if (!juntos) cs else {
                     val todos = b.itens(fonte.id, t, semAdultos = sem)
                     total = m.juntar(todos).size
                     val por = todos.groupBy { it.categoria }
-                    cs.map { it.first to (por[it.first]?.let { g -> m.juntar(g).size } ?: it.second) }
+                    cs.map { it.first to (por[it.first]?.let { g -> m.juntar(g).size } ?: it.second) }.filter { it.second > 0 }
                 }
             }
             val vod = if (t == CANAL) b.categorias(fonte.id, FILME, sem).sumOf { it.second } to b.categorias(fonte.id, SERIE, sem).sumOf { it.second } else null

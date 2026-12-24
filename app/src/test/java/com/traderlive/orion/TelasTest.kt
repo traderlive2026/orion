@@ -345,7 +345,7 @@ class TelasTest {
         val nomes = listOf("Globo SD", "Globo HD", "Globo FHD", "Band HD", "Band SD", "SBT")
         app.banco.substituir(id) { add -> nomes.forEachIndexed { n, s -> add(Item(chave = "c$n", num = n + 1, nome = s, categoria = "Abertos", url = "http://127.0.0.1:${servidor.localPort}/c$n")) } }
         app.ajustes.simplificado = false
-        app.ajustes.semRepetidos = true
+        app.ajustes.filtro = Filtro.SEM_REPETIDOS
         abrir()
         a.abrirNavegador(); esperar(600); esperar(600)
         foto("20-sem-repetidos")
@@ -364,6 +364,56 @@ class TelasTest {
         assertTrue(pedidos.toString(), listOf("/c2", "/c1", "/c0").all { it in pedidos })
         assertTrue("só as cópias do mesmo canal: $pedidos", pedidos.none { it in listOf("/c3", "/c4", "/c5") })
         servidor.close()
+    }
+
+    private fun toqueEm(x: Float, y: Float) {
+        val t = android.os.SystemClock.uptimeMillis()
+        for (acao in intArrayOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP))
+            android.view.MotionEvent.obtain(t, t, acao, x, y, 0).let { a.dispatchTouchEvent(it); it.recycle() }
+        esperar()
+    }
+
+    @Test @Config(sdk = [35], qualifiers = "w800dp-h1280dp-port-hdpi", fontScale = 1.2f)
+    fun tabletGiraETresToques() {
+        preparar()
+        app.ajustes.simplificado = false
+        val c = Robolectric.buildActivity(MainActivity::class.java)
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(true)
+        a = c.setup().visible().get(); esperar()
+        a.abrirNavegador(); esperar(600); esperar(600)
+        foto("22-tablet-em-pe")
+        val nav = achar(Navegador::class.java)!!
+        val corpo = nav.getChildAt(1) as android.widget.LinearLayout
+        assertEquals(android.widget.LinearLayout.VERTICAL, corpo.orientation)
+        RuntimeEnvironment.setQualifiers("+w1280dp-h800dp-land")
+        c.configurationChange(); esperar(600); esperar(600)
+        foto("23-tablet-deitado")
+        assertTrue("a mesma tela", achar(Navegador::class.java) === nav)
+        assertEquals("girou: igual à TV", android.widget.LinearLayout.HORIZONTAL, corpo.orientation)
+        assertTrue("imagem à direita", corpo.getChildAt(1).left > corpo.getChildAt(0).left)
+
+        // Modo simplificado: três toques no canto de cima à direita abrem o menu
+        app.ajustes.simplificado = true
+        a.fecharTudo(); esperar(600)
+        val x = a.window.decorView.width - 40f
+        toqueEm(x, 40f); toqueEm(x, 40f)
+        assertTrue("dois toques ainda não", achar(MenuView::class.java) == null)
+        toqueEm(x, 40f); esperar(600)
+        assertTrue("três toques abrem o menu", achar(MenuView::class.java) != null)
+        foto("24-tres-toques")
+    }
+
+    @Test fun filtroDeQualidade() {
+        val l = listOf("Globo SD", "Globo HD", "Globo FHD", "Globo 4K", "Band HD", "SBT", "TNT UHD")
+            .mapIndexed { n, s -> Item(chave = "c$n", num = n + 1, nome = s, url = "u") }
+        fun nomes(f: Filtro) = f.aplicar(l, 3).map { it.chave }
+        assertEquals(7, nomes(Filtro.TODOS).size)
+        assertEquals(listOf("c2", "c4", "c5", "c6"), nomes(Filtro.SEM_REPETIDOS))
+        assertEquals(listOf("c1", "c4", "c5"), nomes(Filtro.HD))
+        assertEquals(listOf("c2"), nomes(Filtro.FULL_HD))
+        assertEquals(listOf("c3", "c6"), nomes(Filtro.UHD))
+        assertEquals(listOf("c2", "c6"), nomes(Filtro.FULL_HD_E_4K))
+        assertEquals("o 4K fica de reserva", listOf("c3"), Filtro.FULL_HD_E_4K.aplicar(l, 3)[0].outros.map { it.chave })
     }
 
     @Test fun listaComImagem() {

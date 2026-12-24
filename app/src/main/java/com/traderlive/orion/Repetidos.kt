@@ -2,6 +2,23 @@ package com.traderlive.orion
 
 import java.text.Normalizer
 
+/** O que aparece na lista de canais. [niveis] são os de [Repetidos.nivel]; a ordem não pode mudar. */
+enum class Filtro(val nome: String, val explica: String, val niveis: Set<Int>?) {
+    TODOS("Todos", "A lista inteira, como veio", null),
+    SEM_REPETIDOS("Sem repetidos", "Cada canal uma vez só", null),
+    HD("Só HD", "Canais HD e sem marca de qualidade", setOf(2)),
+    FULL_HD("Só Full HD", "Canais FHD", setOf(3)),
+    UHD("Só 4K", "Canais 4K e UHD", setOf(4)),
+    FULL_HD_E_4K("Full HD e 4K", "Canais FHD, 4K e UHD juntos", setOf(3, 4));
+
+    /** A lista como deve aparecer. Fora do [TODOS], o mesmo canal nunca aparece duas vezes. */
+    fun aplicar(lista: List<Item>, teto: Int): List<Item> {
+        if (this == TODOS) return lista
+        val n = niveis ?: return Repetidos.filtrar(lista, teto)
+        return Repetidos.filtrar(lista.filter { it.tipo != CANAL || Repetidos.nivel(it.nome) in n }, teto)
+    }
+}
+
 /**
  * Junta o mesmo canal repetido e nas várias qualidades (SD, HD, FHD, 4K) em um só. Nada é apagado da
  * lista: as outras cópias ficam guardadas no canal, de reserva para quando ele falhar.
