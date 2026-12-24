@@ -30,12 +30,13 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
     private var serie: Item? = null
     private var pedido = 0
     private var filmes = 0
+    private val prefixo = Regex("""^\s*(canais|filmes|s[eé]ries)\s*[|:]\s*""", RegexOption.IGNORE_CASE)
     private var series = 0
     private val vazio = m.texto(tam = 15f, cor = Cor.SUAVE).apply { gravity = Gravity.CENTER }
     private val favoritos = m.botao("★  Favoritos") { verFavoritos() }
     private val menu = m.botao("Menu") { m.menuPontos() }
 
-    private val cats = Linhas<Cat>(40, { LinhaView(it, false) }, { v, c, _ ->
+    private val cats = Linhas<Cat>(40, { LinhaView(it, false).apply { nome.textSize = 17f; nome.ateDuasLinhas() } }, { v, c, _ ->
         (v as LinhaView).apply {
             nome.text = c.nome
             detalhe.text = c.total?.toString().orEmpty()
@@ -51,7 +52,10 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         }
     })
 
-    private val itens = Linhas<Item>(44, { LinhaView(it, true) }, { v, i, _ ->
+    private val itens = Linhas<Item>(46, {
+        // Sem o número do canal: sobra lugar para o nome maior
+        LinhaView(it, true).apply { numero.visibility = View.GONE; nome.textSize = 18f; nome.ateDuasLinhas() }
+    }, { v, i, _ ->
         (v as LinhaView).apply {
             numero.text = i.num.toString()
             logo.mostrar(i)
@@ -63,8 +67,8 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         }
     }, { i, _ -> abrirItem(i) }, { i, p -> opcoes(i, p) })
 
-    private val catsView = ListaView(m).apply { adapter = cats }
-    private val itensView = ListaView(m).apply { adapter = itens }
+    private val catsView = ListaView(m).apply { adapter = cats; passo = dp(40) + dp(2) }
+    private val itensView = ListaView(m).apply { adapter = itens; passo = dp(46) + dp(2) }
 
     /** Espaço vazio onde o vídeo aparece, sempre em 16:9. */
     private val janelaVideo = object : View(m) {
@@ -76,21 +80,19 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
     init {
         orientation = VERTICAL
         isClickable = true
-        val topo = linha(m).apply { setPadding(dp(18), dp(12), dp(18), dp(10)) }
+        val topo = linha(m).apply { setPadding(dp(18), dp(10), dp(18), dp(8)) }
         topo.addView(favoritos, lp(WRAP_CONTENT, dp(40)))
         topo.addView(View(m), lp(0, 1, 1f))
         topo.addView(menu, lp(WRAP_CONTENT, dp(40)))
         addView(topo, lp(MATCH_PARENT))
 
         val deitada = resources.displayMetrics.widthPixels > resources.displayMetrics.heightPixels
-        catsView.setPadding(0, 0, 0, dp(8))
-        itensView.setPadding(0, 0, 0, dp(8))
         val corpo = LinearLayout(m).apply { orientation = if (deitada) HORIZONTAL else VERTICAL; setPadding(dp(18), 0, dp(18), 0) }
         val listas = LinearLayout(m)
-        listas.addView(catsView, lp(dp(176), MATCH_PARENT))
+        listas.addView(catsView, lp(dp(212), WRAP_CONTENT))
         val meio = FrameLayout(m)
         meio.addView(vazio, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.CENTER))
-        meio.addView(itensView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        meio.addView(itensView, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.TOP))
         listas.addView(meio, lp(0, MATCH_PARENT, 1f, esq = dp(12)))
 
         val lado = coluna(m)
@@ -98,7 +100,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         lado.addView(nomeCanal, lp(MATCH_PARENT, topo = dp(12)))
         lado.addView(dadosCanal, lp(MATCH_PARENT, topo = dp(4)))
         if (deitada) {
-            corpo.addView(listas, lp(0, MATCH_PARENT, 1.18f))
+            corpo.addView(listas, lp(0, MATCH_PARENT, 1.3f))
             corpo.addView(lado, lp(0, MATCH_PARENT, 1f, esq = dp(12)))
         } else {
             // Em pé (tablet): a imagem em cima e as listas embaixo
@@ -172,7 +174,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
             val lista = ArrayList<Cat>()
             if (t != CANAL) lista += Cat("‹  Canais", null, null, VOLTAR)
             lista += todos
-            l.forEach { lista += Cat(it.first, it.first, it.second) }
+            l.forEach { lista += Cat(semPrefixo(it.first), it.first, it.second) }
             if (t == CANAL && filmes + series > 0) lista += Cat(nomeVod(), null, filmes + series, ABRIR_VOD)
             cats.dados = lista
             val atual = m.rep.atual?.takeIf { it.tipo == t && it.fonte == fonte.id }
@@ -182,6 +184,9 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
             carregar(0, focarAtual = true)
         }
     }
+
+    /** "Canais | Globo" vira "Globo": o começo repetido só ocupava lugar. */
+    private fun semPrefixo(n: String) = prefixo.replace(n, "").trim().ifEmpty { n }
 
     private fun nomeVod() = if (series == 0) "Filmes" else if (filmes == 0) "Séries" else "Filmes e séries"
 

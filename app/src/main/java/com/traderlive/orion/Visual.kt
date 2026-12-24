@@ -77,6 +77,9 @@ fun Context.texto(t: CharSequence = "", tam: Float = 15f, cor: Int = Cor.TEXTO, 
 
 fun TextView.umaLinha() = apply { maxLines = 1; ellipsize = TextUtils.TruncateAt.END }
 
+/** Nome comprido desce para a segunda linha em vez de aparecer cortado. */
+fun TextView.ateDuasLinhas() = apply { isSingleLine = false; maxLines = 2; ellipsize = TextUtils.TruncateAt.END; includeFontPadding = false }
+
 fun Context.botao(t: String, principal: Boolean = false, clique: () -> Unit) = texto(t, 15f, Cor.TEXTO, principal).apply {
     gravity = Gravity.CENTER
     setPadding(dp(16), 0, dp(16), 0)
@@ -146,12 +149,20 @@ class ListaView(c: Context) : RecyclerView(c) {
         clipToPadding = false
     }
 
+    /** Altura de cada linha com o espaço dela. Informada, a lista só mostra linhas inteiras. */
+    var passo = 0
+
+    override fun onMeasure(w: Int, h: Int) {
+        val cabe = if (passo > 0) MeasureSpec.getSize(h) / passo else 0
+        super.onMeasure(w, if (cabe > 0) MeasureSpec.makeMeasureSpec(cabe * passo, MeasureSpec.EXACTLY) else h)
+    }
+
     fun focar(pos: Int) {
         val lm = layoutManager as LinearLayoutManager
         val alvo = pos.coerceIn(0, ((adapter?.itemCount ?: 1) - 1).coerceAtLeast(0))
         // Já está na tela: foca na hora, sem tirar a lista do lugar
         lm.findViewByPosition(alvo)?.takeIf { it.top >= 0 && it.bottom <= height && !isLayoutRequested }?.let { it.requestFocus(); return }
-        lm.scrollToPositionWithOffset(alvo, height / 3)
+        lm.scrollToPositionWithOffset(alvo, if (passo > 0) height / 3 / passo * passo else height / 3)
         post { findViewHolderForAdapterPosition(alvo)?.itemView?.requestFocus() ?: requestFocus() }
     }
 
@@ -161,7 +172,7 @@ class ListaView(c: Context) : RecyclerView(c) {
      */
     override fun dispatchKeyEvent(e: KeyEvent?): Boolean {
         if (e == null) return false
-        val passo = when (e.keyCode) {
+        val sentido = when (e.keyCode) {
             KeyEvent.KEYCODE_DPAD_UP -> -1
             KeyEvent.KEYCODE_DPAD_DOWN -> 1
             KeyEvent.KEYCODE_CHANNEL_UP, KeyEvent.KEYCODE_PAGE_UP -> -8
@@ -171,15 +182,17 @@ class ListaView(c: Context) : RecyclerView(c) {
         val atual = posicaoFocada()
         val total = adapter?.itemCount ?: 0
         // No primeiro, para cima sai da lista para os botões do topo
-        if (atual == NO_POSITION || total == 0 || (atual == 0 && passo < 0)) return super.dispatchKeyEvent(e)
+        if (atual == NO_POSITION || total == 0 || (atual == 0 && sentido < 0)) return super.dispatchKeyEvent(e)
         if (e.action != KeyEvent.ACTION_DOWN) return true
-        val alvo = if (atual == total - 1 && passo > 0) 0 else (atual + passo).coerceIn(0, total - 1)
+        val alvo = if (atual == total - 1 && sentido > 0) 0 else (atual + sentido).coerceIn(0, total - 1)
         val lm = layoutManager as LinearLayoutManager
-        if (lm.findViewByPosition(alvo) == null && kotlin.math.abs(alvo - atual) == 1) scrollBy(0, passo * (focusedChild?.height ?: 0))
+        if (lm.findViewByPosition(alvo) == null && kotlin.math.abs(alvo - atual) == 1) scrollBy(0, sentido * if (passo > 0) passo else focusedChild?.height ?: 0)
         val v = lm.findViewByPosition(alvo)
         if (v == null) { focar(alvo); return true }
+        // Conta o espaço embaixo da linha, senão sobra um fiapo da vizinha no alto
+        val fim = v.bottom + if (passo > 0) (v.layoutParams as MarginLayoutParams).bottomMargin else 0
         val fora = when {
-            v.bottom > height - paddingBottom -> v.bottom - (height - paddingBottom)
+            fim > height - paddingBottom -> fim - (height - paddingBottom)
             v.top < paddingTop -> v.top - paddingTop
             else -> 0
         }

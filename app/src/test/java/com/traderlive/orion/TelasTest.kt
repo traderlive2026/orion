@@ -368,7 +368,7 @@ class TelasTest {
 
     @Test fun listaComImagem() {
         val id = preparar()
-        app.banco.substituir(id) { add -> repeat(40) { add(Item(chave = "c$it", nome = "Canal $it", url = "http://127.0.0.1:9/$it", categoria = if (it < 30) "Abertos" else "Outros")) } }
+        app.banco.substituir(id) { add -> repeat(40) { add(Item(chave = "c$it", nome = if (it == 21) "Canal 21 Discovery Channel Full HD Alternativo" else "Canal $it", url = "http://127.0.0.1:9/$it", categoria = if (it < 30) "Canais | Abertos" else "Canais | Documentários e Variedades")) } }
         app.ajustes.simplificado = false
         abrir()
         a.abrirNavegador(); esperar(600); esperar(600)
@@ -376,7 +376,16 @@ class TelasTest {
         fun focada(): String = (a.window.decorView.findFocus() as? LinhaView)?.nome?.text?.toString() ?: a.window.decorView.findFocus().toString()
 
         // Desce além do fim: nunca perde o foco, e do último volta ao primeiro
-        val vistos = (1..45).map { tecla(KeyEvent.KEYCODE_DPAD_DOWN); focada() }
+        // Nenhuma linha aparece pela metade, descendo ou subindo
+        fun inteiras() {
+            var v = a.window.decorView.findFocus().parent as ViewGroup
+            for (k in 0 until v.childCount) v.getChildAt(k).let {
+                if (it.bottom > 0 && it.top < v.height) assertTrue("cortada: ${it.top}..${it.bottom} de ${v.height}", it.top >= 0 && it.bottom <= v.height)
+            }
+        }
+        val vistos = (1..45).map { tecla(KeyEvent.KEYCODE_DPAD_DOWN); esperar(30); inteiras(); focada() }
+        repeat(20) { tecla(KeyEvent.KEYCODE_DPAD_UP); esperar(30); inteiras() }
+        repeat(20) { tecla(KeyEvent.KEYCODE_DPAD_DOWN) }
         assertEquals("do último volta ao primeiro $vistos", "Canal 0", vistos[vistos.indexOf("Canal 29") + 1])
         assertTrue(vistos.toString(), vistos.all { it.startsWith("Canal ") })
 
@@ -409,7 +418,7 @@ class TelasTest {
         tecla(KeyEvent.KEYCODE_DPAD_LEFT); esperar(400)
         assertEquals("Abertos", focada())
         val trilha = (1..6).map { tecla(KeyEvent.KEYCODE_DPAD_DOWN); focada() }
-        assertTrue(trilha.toString(), trilha.all { it in listOf("Todos", "Abertos", "Outros") })
+        assertTrue(trilha.toString(), trilha.all { it in listOf("Todos", "Abertos", "Documentários e Variedades") })
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT); esperar(600)
         assertTrue(focada(), focada().startsWith("Canal "))
         // Trocando de categoria e indo para os canais sem esperar, o foco não pode escapar
