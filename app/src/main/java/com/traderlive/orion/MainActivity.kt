@@ -299,6 +299,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     private var parado = false
+    /** Falso com o app fora da tela. */
+    val naFrente get() = !parado
     override fun onStop() { super.onStop(); parado = true; App.naTela = false; liberado = false; mao.removeCallbacks(verPainel); mao.removeCallbacks(pedirAdulto); rep.parar(); instalarAoSair() }
     override fun onStart() {
         super.onStart()

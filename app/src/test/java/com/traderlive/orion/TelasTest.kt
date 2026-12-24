@@ -380,18 +380,30 @@ class TelasTest {
         assertEquals("do último volta ao primeiro $vistos", "Canal 0", vistos[vistos.indexOf("Canal 29") + 1])
         assertTrue(vistos.toString(), vistos.all { it.startsWith("Canal ") })
 
-        // Primeiro OK: passa na imagem ao lado. Segundo: tela cheia. Na tela cheia, OK volta ao mesmo lugar
-        tecla(KeyEvent.KEYCODE_DPAD_DOWN)
+        // Parou no canal: abre sozinho na imagem ao lado, sem OK. Passando depressa, não abre nenhum
+        esperar(800)
+        val antes = a.rep.atual?.nome
+        repeat(3) { tecla(KeyEvent.KEYCODE_DPAD_DOWN) }
+        shadowOf(Looper.getMainLooper()).idleFor(200, TimeUnit.MILLISECONDS)
+        assertEquals("ainda não parou", antes, a.rep.atual?.nome)
+        esperar(800)
         val escolhido = focada()
-        tecla(KeyEvent.KEYCODE_DPAD_CENTER); esperar(600)
         assertEquals(escolhido, a.rep.atual?.nome)
         assertTrue("continua na lista", achar(Navegador::class.java) != null)
         foto("6b-com-imagem")
+        // OK: tela cheia. OK de novo: volta ao mesmo lugar
         tecla(KeyEvent.KEYCODE_DPAD_CENTER); esperar(600)
         assertTrue("tela cheia", achar(Navegador::class.java) == null)
         tecla(KeyEvent.KEYCODE_DPAD_CENTER); esperar(600)
         assertTrue("a mesma tela", achar(Navegador::class.java) === nav)
         assertEquals(escolhido, focada())
+        // Apertou OK antes de o canal abrir sozinho: vai direto para a tela cheia nele
+        tecla(KeyEvent.KEYCODE_DPAD_DOWN)
+        val direto = focada()
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER); esperar(900)
+        assertTrue(achar(Navegador::class.java) == null)
+        assertEquals(direto, a.rep.atual?.nome)
+        tecla(KeyEvent.KEYCODE_DPAD_CENTER); esperar(600)
 
         // Esquerda vai para as categorias, direita volta para os canais
         tecla(KeyEvent.KEYCODE_DPAD_LEFT); esperar(400)

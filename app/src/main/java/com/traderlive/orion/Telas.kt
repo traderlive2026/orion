@@ -59,6 +59,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
             detalhe.text = listOfNotNull("★".takeIf { i.favorito }, "18+".takeIf { i.adulto }).joinToString("  ")
             marcar(tocando(i))
             cores(isFocused)
+            aoFocar = { f -> if (f && !isInTouchMode) verAoParar(i) }
         }
     }, { i, _ -> abrirItem(i) }, { i, p -> opcoes(i, p) })
 
@@ -125,7 +126,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         dadosCanal.text = if (i == null) "" else m.avisoAtual().ifEmpty {
             listOfNotNull(i.num.takeIf { i.tipo == CANAL && it > 0 }?.toString(), m.rep.detalhes().ifEmpty { "Carregando…" }).joinToString("  ·  ")
         }
-        dica.text = if (i == null) "Aperte OK em um canal para ver aqui" else "OK tela cheia  ·  OK de novo volta aqui"
+        dica.text = if (i == null) "Escolha um canal para ver aqui" else "OK tela cheia  ·  OK de novo volta aqui"
     }
 
     private fun remarcar() {
@@ -254,7 +255,28 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
 
     private fun abrirItem(i: Item) { if (i.adulto) m.comSenha { abrirLiberado(i) } else abrirLiberado(i) }
 
-    /** Primeiro OK passa o canal na imagem ao lado; o segundo abre em tela cheia. */
+    /**
+     * Parou em um canal com as setas: abre na imagem ao lado. A espera evita abrir todos os canais do
+     * caminho. Adulto só abre com OK.
+     */
+    private var porAbrir: Runnable? = null
+    private fun verAoParar(i: Item) {
+        porAbrir?.let { removeCallbacks(it) }
+        if (i.tipo != CANAL || i.adulto) return
+        val r = Runnable {
+            val marcado = itens.dados.getOrNull(itensView.posicaoFocada())
+            if (!isAttachedToWindow || !m.naFrente || marcado?.chave != i.chave || tocando(i)) return@Runnable
+            m.tocar(i, itens.dados)
+            remarcar()
+        }
+        porAbrir = r
+        postDelayed(r, 500)
+    }
+
+    /**
+     * No controle, OK joga o canal na tela inteira. No toque, o primeiro passa o canal na imagem ao lado e
+     * o segundo abre em tela cheia.
+     */
     private fun abrirLiberado(i: Item) {
         if (i.tipo == SERIE && i.chave.startsWith("series:")) {
             vazio.text = "Carregando episódios…"
@@ -271,7 +293,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         }
         val jaEsta = tocando(i)
         if (!jaEsta) m.tocar(i, itens.dados)
-        if (jaEsta || i.tipo != CANAL) m.fecharTudo() else remarcar()
+        if (jaEsta || i.tipo != CANAL || !isInTouchMode) m.fecharTudo() else remarcar()
     }
 
     private fun opcoes(i: Item, pos: Int) {
