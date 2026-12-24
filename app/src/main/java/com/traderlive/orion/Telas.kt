@@ -35,6 +35,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
     private var series = 0
     private val vazio = m.texto(tam = 15f, cor = Cor.SUAVE).apply { gravity = Gravity.CENTER }
     private val favoritos = m.botao("★  Favoritos") { verFavoritos() }
+    private val cameras = m.botao("Câmeras") { m.menuCameras() }
     private val menu = m.botao("Menu") { m.menuPontos() }
 
     /** Com a letra do aparelho aumentada (comum em tablet), as linhas crescem para caber dois andares. */
@@ -92,6 +93,8 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         isClickable = true
         val topo = linha(m).apply { setPadding(dp(18), dp(10), dp(18), dp(8)) }
         topo.addView(favoritos, lp(WRAP_CONTENT, dp(40)))
+        topo.addView(cameras, lp(WRAP_CONTENT, dp(40), esq = dp(10)))
+        botaoCameras()
         topo.addView(View(m), lp(0, 1, 1f))
         topo.addView(menu, lp(WRAP_CONTENT, dp(40)))
         addView(topo, lp(MATCH_PARENT))
@@ -299,6 +302,8 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
     /** Mudou o que pode aparecer (canais adultos): lê tudo de novo. */
     fun recarregar() = trocarTipo(tipo)
 
+    fun botaoCameras() { cameras.visibility = if (m.app.ajustes.menuCameras) VISIBLE else GONE }
+
     private fun abrirItem(i: Item) { if (i.adulto) m.comSenha { abrirLiberado(i) } else abrirLiberado(i) }
 
     /**
@@ -374,7 +379,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
             catsView.hasFocus() && k == KeyEvent.KEYCODE_DPAD_RIGHT ->
                 ir { if (itens.itemCount > 0) itensView.focar(itens.dados.indexOfFirst { tocando(it) }.coerceAtLeast(0)) }
             catsView.hasFocus() && k == KeyEvent.KEYCODE_DPAD_LEFT -> true
-            favoritos.isFocused && k == KeyEvent.KEYCODE_DPAD_DOWN -> ir { focarCategoria() }
+            (favoritos.isFocused || cameras.isFocused) && k == KeyEvent.KEYCODE_DPAD_DOWN -> ir { focarCategoria() }
             menu.isFocused && k == KeyEvent.KEYCODE_DPAD_DOWN -> ir { if (itens.itemCount > 0) itensView.focar(0) else focarCategoria() }
             else -> super.dispatchKeyEvent(e)
         }

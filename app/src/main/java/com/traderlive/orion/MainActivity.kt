@@ -955,20 +955,24 @@ class MainActivity : Activity(), Reprodutor.Tela {
         ops += Opcao("Velocidade da internet", detalhe = "Medir agora") { abrirVelocidade() }
         ops += Opcao("Canais na lista", app.ajustes.filtro.nome, "Sem repetidos, só HD, Full HD ou 4K") { fecharTopo(); menuFiltro() }
         ops += Opcao("Minha região", Regiao.nome(app.ajustes.area), "Globo, Record e outras só do seu lugar") { fecharTopo(); menuRegiao() }
-        ops += Opcao("Câmeras", detalhe = "Ver o DVR Intelbras") { menuCameras() }
+        ops += Opcao("Menu Câmeras", if (app.ajustes.menuCameras) "Ativado" else "Desativado", "Botão ao lado de Favoritos, no modo completo") {
+            app.ajustes.menuCameras = !app.ajustes.menuCameras
+            fecharTopo()
+            navegador?.botaoCameras()
+            menuPontos(POSICAO_FILTRO + 2)
+        }
         ops += Opcao("Atualizar o app", novaVersao?.nome ?: BuildConfig.VERSION_NAME, if (novaVersao != null) "Versão nova disponível" else "Procurar versão nova") { abrirAtualizacao() }
         abrirMenu("Menu", ops, canto = true, foco = foco)
     }
 
-    private fun menuCameras() {
+    fun menuCameras() {
         val dvr = Dvr(this)
-        fecharTopo()
         if (!dvr.cadastrado) return abrirDvr()
         val ops = (1..dvr.cameras).map { n -> Opcao("Câmera $n") { abrirCamera(n) } } + Opcao("Configurar o DVR") { fecharTopo(); abrirDvr() }
         abrirMenu("Câmeras", ops)
     }
 
-    private fun abrirDvr() = abrir(FormularioDvr(this) { fecharTopo(); menuPontos(); menuCameras() },
+    private fun abrirDvr() = abrir(FormularioDvr(this) { fecharTopo(); menuCameras() },
         FrameLayout.LayoutParams(minOf(dp(560), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, Gravity.CENTER).apply { setMargins(0, dp(12), 0, dp(12)) })
 
     /** O canal para enquanto a câmera está na tela. */

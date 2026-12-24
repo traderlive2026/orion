@@ -315,6 +315,11 @@ class Ajustes(ctx: Context) {
         get() = p.getString("area", "") ?: ""
         set(v) = p.edit().putString("area", v).apply()
 
+    /** Mostra o botão "Câmeras" ao lado de "Favoritos". Vem desligado. */
+    var menuCameras: Boolean
+        get() = p.getBoolean("menuCameras", false)
+        set(v) = p.edit().putBoolean("menuCameras", v).apply()
+
     var qualidade: Int
         get() = p.getInt("qualidade", 0)
         set(v) = p.edit().putInt("qualidade", v).apply()

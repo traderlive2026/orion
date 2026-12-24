@@ -481,6 +481,11 @@ class TelasTest {
             while (!v.isClickable) v = v.parent as android.view.View
             return v
         }
+        assertTrue("vem desativado", !app.ajustes.menuCameras)
+        item("Menu Câmeras").performClick(); esperar(300)
+        assertTrue("ativou", app.ajustes.menuCameras)
+        a.fecharTudo(); app.ajustes.simplificado = false; a.abrirNavegador(); esperar(600)
+        foto("28-botao-cameras")
         item("Câmeras").performClick(); esperar(300)
         foto("25-cameras")
         item("Câmera 2").performClick(); esperar(600)
@@ -488,10 +493,12 @@ class TelasTest {
         foto("26-camera-aberta")
         a.voltar(); esperar(300)
         assertTrue("fechou", achar(TelaCameras::class.java) == null)
-        a.menuPontos(); esperar(); item("Câmeras").performClick(); esperar(300)
+        item("Câmeras").performClick(); esperar(300)
         item("Configurar o DVR").performClick(); esperar(300)
         foto("27-dvr")
         app.getSharedPreferences("dvr", 0).edit().clear().commit()
+        app.ajustes.menuCameras = false
+        app.ajustes.simplificado = true
     }
 
     @Test fun listaComImagem() {
