@@ -36,6 +36,7 @@ class FontesTest {
                 val q = u.query.orEmpty()
                 val corpo = when {
                     u.path == "/lista.m3u" -> M3U_TXT
+                    u.path == "/velho/get.php" && "username=eu&password=certa" in q -> M3U_TXT
                     u.path == "/pagina" -> "<html>oi</html>"
                     u.path == "/player_api.php" -> xtream(q)
                     u.path == "/portal.php" && "00%3A1A%3A79" in cab["cookie"].orEmpty() -> portal(q, cab["authorization"])
@@ -111,6 +112,27 @@ class FontesTest {
         assertEquals("$base/series/eu/certa/502.mkv", app.catalogo.transmissao(eps[1]).url)
         val e = assertThrows(ErroLista::class.java) { app.catalogo.atualizar(f.copy(senha = "errada")) }
         assertEquals("Usuário ou senha incorretos.", e.message)
+    }
+
+    @Test fun linkCompleto() {
+        fun ver(t: String) = Link.ler(t)?.let { listOf(it.tipo, it.url, it.usuario, it.senha) }
+        val certo = listOf(XTREAM, "http://srv.com:8080", "ana", "a b")
+        assertEquals(certo, ver("http://srv.com:8080/get.php?username=ana&password=a%20b&type=m3u_plus&output=hls"))
+        assertEquals("com texto em volta", certo, ver("Link (HLS):  http://srv.com:8080/get.php?username=ana&password=a%20b&type=m3u_plus&output=mpegts \n"))
+        assertEquals(certo, ver("http://srv.com:8080/player_api.php?username=ana&password=a%20b"))
+        assertEquals(listOf(M3U, "http://srv.com/x.m3u8", "", ""), ver("http://srv.com/x.m3u8"))
+        assertEquals(listOf(PORTAL, "http://srv.com/c/", "", ""), ver("http://srv.com/c/"))
+        assertEquals(null, ver("http://srv.com:8080"))
+        assertEquals(null, ver("srv.com"))
+        assertEquals(null, ver("http://srv.com/get.php?username=ana"))
+    }
+
+    /** Servidor sem a consulta do Xtream, que só entrega a lista pronta pelo link. */
+    @Test fun xtreamSoComLink() {
+        val f = nova(Fonte(nome = "v", tipo = XTREAM, url = "$base/velho", usuario = "eu", senha = "certa"))
+        assertTrue(app.catalogo.atualizar(f) > 0)
+        val c = app.banco.itens(f.id, CANAL).first()
+        assertTrue(app.catalogo.transmissao(c).url.startsWith("http"))
     }
 
     @Test fun portalMac() {

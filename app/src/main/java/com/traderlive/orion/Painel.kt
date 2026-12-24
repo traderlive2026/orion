@@ -44,12 +44,16 @@ class Painel(private val ctx: Context, private val banco: Banco, base: String, p
 
     private fun enc(s: String) = Rede.enc(s).replace("+", "%20")
 
+    /** Consulta feita com o app fechado: não conta como TV ligada nem mexe em ajustes e ordens. */
+    private var emFundo = false
+
     private fun cab() = mapOf(
         "Authorization" to "Bearer ${p.getString("id", "")}.${p.getString("segredo", "")}",
         "X-App" to BuildConfig.VERSION_NAME,
+        "X-Estado" to enc(p.getString("estado", "").orEmpty()),
+    ) + if (emFundo) mapOf("X-Fundo" to "1") else mapOf(
         "X-Canal" to enc(canal),
         "X-Info" to enc(JSONObject(info.toString()).put("resp", resposta).toString()),
-        "X-Estado" to enc(p.getString("estado", "").orEmpty()),
     )
 
     /** A credencial só acompanha o endereço do próprio painel. */
@@ -116,7 +120,14 @@ class Painel(private val ctx: Context, private val banco: Banco, base: String, p
     }
 
     @Synchronized
-    fun sincronizar(): Novidade {
+    fun sincronizar(fundo: Boolean = false): Novidade {
+        emFundo = fundo
+        try { return trazer(fundo) } finally { emFundo = false }
+    }
+
+    private fun trazer(fundo: Boolean): Novidade {
+        // Quem ainda não foi aceita só se apresenta com o app aberto
+        if (fundo && (!registrada || nome.isEmpty())) return Novidade()
         val j = conversar()
         if (!j.optBoolean("ligado")) return Novidade()
         val pedidas = j.optJSONArray("listas")
@@ -137,6 +148,7 @@ class Painel(private val ctx: Context, private val banco: Banco, base: String, p
         if (total > 0) limparRetiradas((0 until total).map { pedidas!!.getJSONObject(it).getString("versao").substringBefore('.') })
         if (mudou != null || p.getBoolean("avisar", false)) { p.edit().remove("avisar").apply(); runCatching { consultar() } }
 
+        if (fundo) return Novidade(mudou)
         val aj = j.optJSONObject("ajustes")?.takeIf { it.getInt("n") != p.getInt("ajustesN", 0) }
         if (aj != null) p.edit().putInt("ajustesN", aj.getInt("n")).apply()
         val or = j.optJSONObject("ordem")?.takeIf { it.getInt("n") != p.getInt("ordemN", 0) }
@@ -146,8 +158,9 @@ class Painel(private val ctx: Context, private val banco: Banco, base: String, p
 
     /** Baixa uma lista. Se falhar, mantém a que já funcionava e avisa o painel. */
     private fun receber(chave: String, versao: String, f: JSONObject, principal: Boolean): Long? {
-        // Lista com erro: tenta de novo de hora em hora, sem insistir a cada consulta
-        if (System.currentTimeMillis() - p.getLong("falhou$versao", 0) < 3_600_000L) return null
+        // Lista com erro: tenta de novo em 1 minuto, depois 2, 4, 8… até de hora em hora
+        val erros = if (p.getString("falhouLista$chave", "") == versao) p.getInt("falhas$chave", 0) else 0
+        if (erros > 0 && System.currentTimeMillis() - p.getLong("falhou$chave", 0) < espera(erros)) return null
         val todas = listas()
         val antiga = todas[chave]?.let { banco.fonte(it.fonte) }
         val nova = Fonte(antiga?.id ?: 0, f.getString("nome"), f.getInt("tipo"), f.getString("url"), f.optString("usuario"), f.optString("senha"), f.optString("mac"))
@@ -157,11 +170,12 @@ class Painel(private val ctx: Context, private val banco: Banco, base: String, p
         } catch (e: Exception) {
             if (antiga == null) banco.apagar(id) else banco.salvar(antiga)
             val motivo = Catalogo.explicar(e)
-            val ed = p.edit().putLong("falhou$versao", System.currentTimeMillis()).putBoolean("avisar", true)
+            val ed = p.edit().putString("falhouLista$chave", versao).putInt("falhas$chave", erros + 1).putLong("falhou$chave", System.currentTimeMillis()).putBoolean("avisar", true)
             if (principal) ed.putString("estado", "$versao|$motivo") else ed.putString("resposta", "Lista ${nova.nome}: $motivo")
             ed.apply()
             return null
         }
+        p.edit().remove("falhouLista$chave").remove("falhas$chave").remove("falhou$chave").apply()
         todas[chave] = Recebida(id, versao)
         gravar(todas)
         if (principal) p.edit().putString("estado", "$versao|ok").apply()
@@ -179,6 +193,8 @@ class Painel(private val ctx: Context, private val banco: Banco, base: String, p
     }
 
     companion object {
+        fun espera(erros: Int) = minOf(60_000L shl minOf(erros - 1, 6), 3_600_000L) - 10_000L
+
         fun modelo() = "${Build.MANUFACTURER} ${Build.MODEL}"
 
         /** O nome que a pessoa deu ao aparelho, como "Fire TV da Sala". */

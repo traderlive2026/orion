@@ -170,12 +170,39 @@ object ListaM3u {
 
 // ---------------------------------------------------------------- Xtream Codes
 
+private class NaoXtream(m: String) : ErroLista(m)
+
+/** Link recebido por mensagem: descobre o tipo e separa servidor, usuário e senha. */
+object Link {
+    fun ler(texto: String): Fonte? {
+        // Muitas vezes vem com palavras em volta, como "Link (HLS): http://…"
+        val t = Regex("""https?://\S+""", RegexOption.IGNORE_CASE).find(texto)?.value ?: return null
+        val u = runCatching { android.net.Uri.parse(t) }.getOrNull() ?: return null
+        val fim = u.path.orEmpty().lowercase()
+        fun p(n: String) = runCatching { u.getQueryParameter(n) }.getOrNull().orEmpty()
+        return when {
+            fim.endsWith("/get.php") || fim.endsWith("/player_api.php") || fim.endsWith("/xmltv.php") ->
+                if (p("username").isEmpty() || p("password").isEmpty()) null
+                else Fonte(nome = "", tipo = XTREAM, url = Xtream.base(t).removeSuffix("/xmltv.php"), usuario = p("username"), senha = p("password"))
+            fim.endsWith(".m3u") || fim.endsWith(".m3u8") || "m3u" in p("type") -> Fonte(nome = "", tipo = M3U, url = t)
+            fim.endsWith("/c") || fim.endsWith("/c/") || fim.endsWith("/portal.php") -> Fonte(nome = "", tipo = PORTAL, url = t)
+            else -> null
+        }
+    }
+}
+
 class Xtream(private val f: Fonte) {
     private val base = base(f.url)
     private val api = "$base/player_api.php?username=${Rede.enc(f.usuario)}&password=${Rede.enc(f.senha)}"
 
     fun importar(add: (Item) -> Unit) {
-        conferirLogin()
+        try {
+            conferirLogin()
+        } catch (e: NaoXtream) {
+            // Servidor que só entrega a lista pronta, no endereço que as pessoas recebem como link
+            Rede.abrir("$base/get.php?username=${Rede.enc(f.usuario)}&password=${Rede.enc(f.senha)}&type=m3u_plus&output=ts") { ListaM3u.ler(it.bufferedReader(), add) }
+            return
+        }
         bloco("live", CANAL, add)
         // Filmes e séries são opcionais: se o servidor não tiver, os canais continuam valendo
         runCatching { lerBloco("vod", FILME) }.getOrNull()?.forEach(add)
@@ -194,8 +221,10 @@ class Xtream(private val f: Fonte) {
                     } else false
                 }
             }
-        } catch (e: ErroLista) {
+        } catch (e: AcessoNegado) {
             throw e
+        } catch (e: ErroLista) {
+            throw NaoXtream(e.message!!)
         } catch (e: java.net.UnknownHostException) {
             throw e
         } catch (e: java.net.SocketException) {
@@ -203,7 +232,7 @@ class Xtream(private val f: Fonte) {
         } catch (e: java.net.SocketTimeoutException) {
             throw e
         } catch (e: Exception) {
-            throw ErroLista("Esse servidor não respondeu como Xtream Codes.")
+            throw NaoXtream("Esse servidor não respondeu como Xtream Codes.")
         }
         if (auth != "1") throw ErroLista("Usuário ou senha incorretos.")
         if (status.equals("Expired", true)) throw ErroLista("O plano dessa conta está vencido.")
@@ -267,6 +296,7 @@ class Xtream(private val f: Fonte) {
     }
 
     fun transmissao(i: Item): Transmissao {
+        if ("://" in i.url) return ListaM3u.transmissao(i.url)
         val u = "${caminho(f.usuario)}/${caminho(f.senha)}/${i.url}"
         return when (i.tipo) {
             CANAL -> Transmissao("$base/live/$u.ts", reserva = "$base/live/$u.m3u8")

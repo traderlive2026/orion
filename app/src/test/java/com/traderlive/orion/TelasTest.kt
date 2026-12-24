@@ -102,6 +102,32 @@ class TelasTest {
         assertEquals(null, Logos.reduzir("isto não é imagem".toByteArray()))
     }
 
+    @Test fun colarLinkCompleto() {
+        abrir()
+        esperar()
+        val f = achar(Formulario::class.java)!!
+        val campos = ArrayList<android.widget.EditText>()
+        fun ver(v: View) { if (v is android.widget.EditText) campos += v; if (v is ViewGroup) for (k in 0 until v.childCount) ver(v.getChildAt(k)) }
+        ver(f)
+        campos[1].setText("Link: http://srv.com:80/get.php?username=ana&password=1234&type=m3u_plus&output=hls")
+        esperar()
+        assertEquals(listOf("http://srv.com:80", "ana", "1234"), campos.subList(1, 4).map { it.text.toString() })
+        foto("20-link")
+    }
+
+    @Test fun abrirAoLigarATv() {
+        preparar()
+        abrir()
+        val m = RuntimeEnvironment.getApplication()
+        fun abriuSozinho(): Boolean { while (shadowOf(m).nextStartedActivity != null) Unit; Inicio.abrir(m); return shadowOf(m).nextStartedActivity != null }
+        App.naTela = false
+        assertEquals("desligado de fábrica", false, abriuSozinho())
+        app.ajustes.abrirAoLigar = true
+        assertEquals(true, abriuSozinho())
+        App.naTela = true
+        assertEquals("já aberto", false, abriuSozinho())
+    }
+
     @Test fun textosDoRodape() {
         assertEquals("6,2 Mb/s", Reprodutor.velocidade(6_200_000))
         assertEquals("480 kb/s", Reprodutor.velocidade(480_000))

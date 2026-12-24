@@ -238,7 +238,27 @@ class Formulario(private val m: MainActivity, private val antiga: Fonte?) : Fram
         j.addView(ScrollView(m).apply { addView(c); isFocusable = false }, lp(MATCH_PARENT))
         addView(j, LayoutParams(MATCH_PARENT, WRAP_CONTENT))
         mostrar(tipo)
+        url.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            // Só na hora de colar: digitando letra por letra, espera o Salvar
+            override fun afterTextChanged(e: android.text.Editable) { if (e.length - tamanho > 8) reconhecer(e.toString()); tamanho = e.length }
+        })
         post { abas[tipo].requestFocus() }
+    }
+
+    private var tamanho = 0
+
+    /** Link completo colado em qualquer aba: escolhe o tipo e preenche os campos. */
+    private fun reconhecer(t: String) {
+        val f = Link.ler(t) ?: return
+        if (f.tipo == tipo && f.url == t.trim()) return
+        mostrar(f.tipo)
+        if (f.tipo == XTREAM) { usuario.setText(f.usuario); senha.setText(f.senha) }
+        tamanho = Int.MAX_VALUE / 2
+        url.setText(f.url)
+        estado.setTextColor(Cor.SUAVE)
+        estado.text = if (f.tipo == XTREAM) "Link reconhecido. Preenchi o servidor, o usuário e a senha." else "Link reconhecido."
     }
 
     private fun rotulo(t: String) = m.texto(t, 13f, Cor.SUAVE)
@@ -252,7 +272,7 @@ class Formulario(private val m: MainActivity, private val antiga: Fonte?) : Fram
                 addState(intArrayOf(), caixa(if (i == t) Cor.AZUL else Cor.CONTROLE, r))
             }
         }
-        rotUrl.text = when (t) { M3U -> "Endereço da lista"; XTREAM -> "Servidor"; else -> "Endereço do portal" }
+        rotUrl.text = when (t) { M3U -> "Link da lista"; XTREAM -> "Servidor, ou cole aqui o link completo"; else -> "Endereço do portal" }
         url.hint = when (t) { M3U -> "http://exemplo.com/lista.m3u"; XTREAM -> "http://exemplo.com:8080"; else -> "http://exemplo.com/c/" }
         for (v in listOf(usuario, senha, rotUsuario, rotSenha)) v.visibility = if (t == XTREAM) VISIBLE else GONE
         for (v in listOf(mac, rotMac)) v.visibility = if (t == PORTAL) VISIBLE else GONE
@@ -262,6 +282,7 @@ class Formulario(private val m: MainActivity, private val antiga: Fonte?) : Fram
 
     private fun salvar() {
         if (ocupado) return
+        if (usuario.text.isEmpty() || tipo != XTREAM) reconhecer(url.text.toString())
         val f = Fonte(
             antiga?.id ?: 0, nome.text.toString().trim().ifEmpty { "Minha lista" }, tipo, url.text.toString().trim(),
             usuario.text.toString().trim(), senha.text.toString().trim(), mac.text.toString().trim().uppercase(),

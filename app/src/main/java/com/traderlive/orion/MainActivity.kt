@@ -74,6 +74,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         testeVersao(intent)
         montar()
         setContentView(raiz)
+        App.listaNova = false
         carregar(inicio = true)
         // Primeiro o canal; o resto espera o vídeo abrir
         mao.postDelayed(verVersao, 8_000)
@@ -111,6 +112,10 @@ class MainActivity : Activity(), Reprodutor.Tela {
         override fun run() {
             mao.removeCallbacks(this)
             if (!app.painel.disponivel || parado) return
+            if (App.listaNova) {
+                App.listaNova = false
+                if (rep.atual?.fonte == app.ajustes.fonte) carregar(inicio = false) else usarFonte(app.ajustes.fonte)
+            }
             sincronizarPainel()
             mao.postDelayed(this, 30_000L)
         }
@@ -148,6 +153,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
             .put("lista", fonte?.nome.orEmpty()).put("modo", aj.simplificado).put("sf", aj.soFavoritos)
             .put("tempo", aj.tempoInfo).put("qual", aj.qualidade)
             .put("auto", aj.atualizarSozinho && podeSozinho)
+            .put("inicio", if (!aj.abrirAoLigar) "Não" else if (Inicio.liberado(this)) "Sim" else "Falta liberar na TV")
             .put("canais", fila.size).put("num", if (rep.atual?.tipo == CANAL && fila.getOrNull(pos)?.chave == rep.atual?.chave) pos + 1 else 0)
         if (rep.atual != null) {
             val agora = SystemClock.elapsedRealtime()
@@ -288,9 +294,11 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     private var parado = false
-    override fun onStop() { super.onStop(); parado = true; liberado = false; mao.removeCallbacks(verPainel); mao.removeCallbacks(pedirAdulto); rep.parar(); instalarAoSair() }
+    override fun onStop() { super.onStop(); parado = true; App.naTela = false; liberado = false; mao.removeCallbacks(verPainel); mao.removeCallbacks(pedirAdulto); rep.parar(); instalarAoSair() }
     override fun onStart() {
         super.onStart()
+        App.naTela = true
+        if (app.ajustes.abrirAoLigar) Inicio.arrumar(this)
         if (!parado) return
         parado = false
         mao.post(verPainel)
@@ -876,6 +884,13 @@ class MainActivity : Activity(), Reprodutor.Tela {
                     mudarQualidade()
                     refazer(::menuAjustes)
                 },
+                Opcao("Abrir ao ligar a TV", if (!aj.abrirAoLigar) "Não" else if (Inicio.liberado(this)) "Sim" else "Falta liberar", "A TV já liga no Órion") {
+                    if (aj.abrirAoLigar && !Inicio.liberado(this)) { pedirInicio(); return@Opcao }
+                    aj.abrirAoLigar = !aj.abrirAoLigar
+                    Inicio.arrumar(this)
+                    refazer(::menuAjustes)
+                    if (aj.abrirAoLigar && !Inicio.liberado(this)) pedirInicio()
+                },
                 opcaoAdultos(::menuAjustes),
                 Opcao("Senha dos canais adultos", detalhe = "Trocar os 4 números") { trocarSenha() },
                 Opcao("Atualizar sozinho", if (aj.atualizarSozinho) "Ligado" else "Desligado",
@@ -889,6 +904,19 @@ class MainActivity : Activity(), Reprodutor.Tela {
             ),
             foco = foco,
         )
+    }
+
+    private fun pedirInicio() {
+        val fire = Inicio.fireTv(this)
+        abrirMenu("Falta uma liberação", listOfNotNull(
+            Opcao("Abrir a tela de liberar", detalhe = "Procure o Órion e ligue a chave ao lado dele") {
+                fecharTopo()
+                if (!Inicio.pedir(this)) recado("Este aparelho não tem essa tela")
+            }.takeIf { !fire },
+            Opcao(if (fire) "A Fire TV só libera pelo computador" else "Se não achar a tela, use o computador",
+                detalhe = "No Mac, abra a pasta 6 e clique duas vezes em liberar-tv.command") { fecharTopo() },
+            Opcao("Desligar esta opção") { app.ajustes.abrirAoLigar = false; Inicio.arrumar(this); fecharTopo(); refazer(::menuAjustes) },
+        ))
     }
 
     private fun menuListas() = fundo({ app.banco.fontes() }) { fs ->

@@ -41,6 +41,14 @@ async function decifrar(env, blob) {
 }
 const abrir = async (env, blob) => JSON.parse(new TextDecoder().decode(await decifrar(env, blob)));
 
+/** Link completo de Xtream ("…/get.php?username=…&password=…"): separa servidor, usuário e senha. */
+function lerLink(t) {
+  let u;
+  try { u = new URL(t); } catch { return null; }
+  const m = /^(.*)\/(get|player_api|xmltv)\.php$/i.exec(u.pathname), usuario = u.searchParams.get("username"), senha = u.searchParams.get("password");
+  return m && usuario && senha ? { url: u.origin + m[1], usuario, senha } : null;
+}
+
 // ---- limite de tentativas
 async function passou(env, quem, max, janela) {
   const agora = Date.now();
@@ -183,6 +191,21 @@ async function painel(req, env, c, m) {
     return json({ ok: true });
   }
 
+  // Manda a lista para as TVs escolhidas. A versão nova faz baixar de novo quem já tinha a lista, mesmo que tenha dado erro
+  r = /^\/api\/lista\/(\d+)\/enviar$/.exec(c);
+  if (r && m === "POST") {
+    const id = Number(r[1]), b = await req.json();
+    const tvs = Array.isArray(b.tvs) ? [...new Set(b.tvs.map(String))].filter((x) => /^[0-9a-f]{32}$/.test(x)).slice(0, 50) : [];
+    if (!tvs.length) return erro("Escolha pelo menos uma TV.");
+    if (!(await bd.prepare("SELECT id FROM lista WHERE id=?").bind(id).first())) return erro("Lista não encontrada.", 404);
+    await bd.batch([
+      bd.prepare("UPDATE lista SET versao=versao+1 WHERE id=?").bind(id),
+      ...tvs.map((t) => bd.prepare("UPDATE aparelho SET lista=? WHERE id=? AND codigo IS NULL").bind(id, t)),
+      bd.prepare("UPDATE aparelho SET estado=NULL WHERE lista=?").bind(id),
+    ]);
+    return json({ ok: true });
+  }
+
   r = /^\/api\/lista\/(\d+)\/todas$/.exec(c);
   if (r && m === "POST") {
     if (!(await bd.prepare("SELECT id FROM lista WHERE id=?").bind(Number(r[1])).first())) return erro("Lista não encontrada.", 404);
@@ -197,9 +220,12 @@ async function painel(req, env, c, m) {
     if (r[1] && !antiga) return erro("Lista não encontrada.", 404);
     const antes = antiga ? await abrir(env, antiga.dados) : {};
     const s = (k, n) => String(b[k] ?? "").trim().slice(0, n);
-    const tipo = Number(b.tipo), nome = s("nome", 40);
-    const mesmo = antiga && antiga.tipo === tipo;
+    let tipo = Number(b.tipo);
+    const nome = s("nome", 40);
     const d = { url: s("url", 2000), usuario: s("usuario", 200), senha: s("senha", 200), mac: s("mac", 17).toUpperCase() };
+    const link = tipo === 2 || b.arquivo ? null : lerLink(d.url);
+    if (link) { Object.assign(d, link); tipo = 1; }
+    const mesmo = antiga && antiga.tipo === tipo;
     if (![0, 1, 2].includes(tipo)) return erro("Tipo inválido.");
     if (!nome) return erro("Dê um nome à lista.");
     // Campos secretos em branco mantêm o que já estava salvo
@@ -208,7 +234,7 @@ async function painel(req, env, c, m) {
     if (tipo === 0) {
       if (typeof b.arquivo === "string" && b.arquivo) {
         const bytes = txt.encode(b.arquivo);
-        if (bytes.length > LIMITE_ARQUIVO) return erro("Arquivo grande demais (máximo 1,5 MB). Use o link da lista.");
+        if (bytes.length > LIMITE_ARQUIVO) return erro("Esse arquivo passa de 1,5 MB. Cole o link da lista em vez do arquivo: pelo link não há limite de tamanho.");
         if (!b.arquivo.includes("#EXTINF")) return erro("Esse arquivo não parece uma lista M3U.");
         arquivo = await cifrar(env, bytes); d.url = "";
       } else if (!d.url) {
@@ -291,8 +317,10 @@ async function tv(req, env, url) {
     let estado = null;
     { const [v, t] = cab("x-estado").split("|"); if (versao && v === versao) estado = (t || "").slice(0, 200) || null; }
     const app = (req.headers.get("x-app") || "").slice(0, 20);
-    if (agora - (ap.visto || 0) > 50_000 || app !== ap.app || (estado && estado !== ap.estado))
-      await bd.prepare("UPDATE aparelho SET visto=?, app=?, estado=COALESCE(?,estado) WHERE id=?").bind(agora, app, estado, ap.id).run();
+    // Com o app fechado a TV também busca a lista, mas isso não quer dizer que alguém esteja assistindo
+    const fundo = req.headers.has("x-fundo");
+    if ((!fundo && agora - (ap.visto || 0) > 50_000) || app !== ap.app || (estado && estado !== ap.estado))
+      await bd.prepare("UPDATE aparelho SET visto=?, app=?, estado=COALESCE(?,estado) WHERE id=?").bind(fundo ? ap.visto : agora, app, estado, ap.id).run();
     if (req.headers.has("x-canal")) {
       const t = cab("x-canal"), sinal = t[0] === "0" ? 0 : 1, canal = t.slice(1, 81);
       const s = await bd.prepare("SELECT canal,sinal FROM situacao WHERE id=?").bind(ap.id).first();

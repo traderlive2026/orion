@@ -30,6 +30,11 @@ class PainelTest {
         return JSONObject(u.inputStream.bufferedReader().readText())
     }
 
+    @Test fun intervaloDepoisDeErro() {
+        assertEquals(listOf(50_000L, 110_000L, 230_000L), (1..3).map(Painel::espera))
+        assertEquals(3_590_000L, Painel.espera(30))
+    }
+
     @Test fun completo() {
         assumeTrue(base.isNotEmpty())
         val app = RuntimeEnvironment.getApplication() as App
@@ -89,6 +94,26 @@ class PainelTest {
         assertNull(p.sincronizar().fonte)
         assertEquals("Segundo", app.banco.itens(id, CANAL).single().nome)
         assertEquals("Não consegui conectar ao servidor.", estado().getString("estado"))
+
+        // O botão Enviar faz tentar de novo na hora, mesmo dentro do intervalo de espera
+        val versaoComErro = p.sincronizar().let { app.getSharedPreferences("painel", 0).all.filterKeys { k -> k.startsWith("falhas") }.values.single() }
+        assertEquals(1, versaoComErro)
+        api("POST", "/api/lista/$lista/enviar", JSONObject().put("tvs", org.json.JSONArray(listOf(estado().getString("id")))))
+        assertEquals(true, estado().isNull("estado"))
+        p.sincronizar()
+        assertEquals("Não consegui conectar ao servidor.", estado().getString("estado"))
+
+        // Com o app fechado: recebe a lista sem aparecer como ligada nem gastar as ordens
+        api("PUT", "/api/lista/$lista", m3u("Fechado"))
+        api("POST", "$tv/ordem", JSONObject().put("tipo", "canal").put("valor", "7"))
+        p.info = JSONObject().put("nome", "outro")
+        val visto = estado().getLong("visto")
+        p.sincronizar(fundo = true).let { assertEquals(id, it.fonte); assertNull(it.ordem) }
+        assertEquals("Fechado", app.banco.itens(id, CANAL).single().nome)
+        estado().let { assertEquals("ok", it.getString("estado")); assertEquals(visto, it.getLong("visto")); assertEquals(nome, it.getJSONObject("info").getString("nome")) }
+        assertEquals("7", p.sincronizar().ordem!!.getString("valor"))
+        p.info = JSONObject().put("nome", nome)
+        p.sincronizar()
 
         // Voltar para uma lista que já funcionava limpa o erro no painel
         api("PUT", "/api/lista/$lista", m3u("Terceiro"))

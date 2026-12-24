@@ -17,7 +17,15 @@ class App : Application() {
         super.onCreate()
         Letra.iniciar(this)
         Logos.iniciar(this)
+        runCatching { if (enderecoPainel.startsWith("http")) BuscaDeLista.agendar(this) }
         // Abre o banco enquanto a tela é montada
         Thread { runCatching { banco.readableDatabase } }.start()
+    }
+
+    companion object {
+        /** A tela do app está aberta. */
+        @Volatile var naTela = false
+        /** Chegou lista com o app fechado; a tela precisa carregar de novo. */
+        @Volatile var listaNova = false
     }
 }

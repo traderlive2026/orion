@@ -314,6 +314,10 @@ class Ajustes(ctx: Context) {
         get() = p.getBoolean("atualizarSozinho", true)
         set(v) = p.edit().putBoolean("atualizarSozinho", v).apply()
 
+    var abrirAoLigar: Boolean
+        get() = p.getBoolean("abrirAoLigar", false)
+        set(v) = p.edit().putBoolean("abrirAoLigar", v).apply()
+
     /** Versão que o Android não deixou instalar sozinho, para não insistir nela. */
     var versaoRecusada: Int
         get() = p.getInt("versaoRecusada", 0)

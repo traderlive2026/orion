@@ -6,7 +6,7 @@ export const PAGINA = `<!doctype html>
 *{box-sizing:border-box}
 html{background:#0d0f16}
 body{margin:0;min-height:100vh;background:linear-gradient(#2c364d,#0d0f16) fixed;color:var(--txt);font:16px/1.45 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;padding:28px 16px 48px}
-main{max-width:860px;margin:0 auto;display:grid;gap:36px}
+main{max-width:min(1480px,96vw);margin:0 auto;display:grid;gap:36px}
 h1,h2{margin:0;font-weight:650;line-height:1.2}h1{font-size:28px}h2{font-size:20px}
 .cab{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}.cab>div{flex:1 1 200px}.cab p{margin:4px 0 0;color:var(--sua)}
 button{font:inherit;color:var(--txt);background:#ffffff1f;border:0;border-radius:10px;padding:9px 16px;min-height:44px;cursor:pointer}
@@ -17,14 +17,14 @@ input,select{font:inherit;color:var(--txt);background:var(--lat);border:1px soli
 form{display:grid;gap:16px}.linha{display:flex;gap:10px;flex-wrap:wrap}
 .cx{background:var(--jan);border:1px solid var(--lin);border-radius:16px}
 #aps,#ls,#novas{display:grid;gap:12px}
-.tv{padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px 24px;align-items:center}
+.tv{padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,42%);gap:16px 24px;align-items:center}
 .tv .nome{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}.tv .canal{font-size:24px;font-weight:650;line-height:1.25;margin:6px 0 2px;overflow-wrap:anywhere}
 .tv small,.sub{color:var(--sua);font-size:14px;display:block;overflow-wrap:anywhere}small.ruim,.tv .ruim{color:var(--ruim)}
 .tv .acao{display:grid;gap:10px}.tv.off{padding:14px 20px}.tv.off .acao{grid-template-columns:1fr auto}.tv.off .nome{color:#d4d4d9}
 .luz{flex:none;width:11px;height:11px;border-radius:50%;background:#6b6b70}.luz.on{background:#28c840}.luz.mal{background:#ff5f57}
 .grupo{color:var(--sua);font-size:14px;margin:14px 0 0}
 .nova{border:1px solid var(--ouro);border-radius:16px;background:var(--jan);padding:18px 20px;display:grid;gap:14px;margin-bottom:12px}
-.lis{padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.lis>div{flex:1 1 200px;min-width:0}.lis b{font-size:17px}
+.lis{padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}.lis>div{flex:1 1 200px;min-width:0}.lis b{font-size:17px;overflow-wrap:anywhere}.ok{color:#7be08d!important}
 .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
 .nota{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:14px 20px;margin-bottom:12px}.nota span{flex:1 1 220px}
 dialog{color:var(--txt);background:var(--jan);border:1px solid var(--lin);border-radius:18px;padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100vh - 32px);box-shadow:0 24px 70px #000a}dialog::backdrop{background:#000a}
@@ -37,7 +37,7 @@ fieldset label{display:flex;align-items:center;gap:10px;color:var(--txt);font-si
 dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:14px}dt{color:var(--sua)}dd{margin:0;overflow-wrap:anywhere}
 .vazio{color:var(--sua);margin:6px 0}#login{max-width:380px;padding-top:12vh}#login .cx{padding:22px}#login h1{margin-bottom:18px}
 #aviso{position:fixed;inset:auto auto 24px 50%;color:var(--txt);transform:translateX(-50%);background:#000e;border:1px solid var(--lin);border-radius:12px;padding:12px 20px;max-width:90vw;z-index:9;margin:0}
-@media(max-width:620px){.tv{grid-template-columns:minmax(0,1fr)}#aviso{width:88vw}}
+@media(max-width:760px){.tv{grid-template-columns:minmax(0,1fr)}#aviso{width:88vw}}
 [hidden]{display:none!important}
 #codigo{font-size:24px;letter-spacing:3px;text-transform:uppercase}
 </style></head><body>
@@ -65,16 +65,21 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:1
 <div class="linha"><button type="button" id="cApp">Atualizar o app</button><button type="button" id="cRec">Baixar os canais de novo</button></div></div></details>
 <details><summary>Detalhes do aparelho</summary><div><dl id="cDet"></dl></div></details>
 <div class="linha"><button class="p">Salvar</button><button type="button" data-fecha="dCtl">Fechar</button><button type="button" class="x" id="cRem">Remover TV</button></div></form></dialog>
-<dialog id="dLista" aria-labelledby="tLista"><h2 id="tLista"></h2><form id="fLista"><label>Nome<input id="lNome" maxlength="40" placeholder="Ex.: Casa 1" required></label>
+<dialog id="dLista" aria-labelledby="tLista"><h2 id="tLista"></h2><form id="fLista"><label id="cCola">Recebeu um link? Cole aqui e o resto se preenche sozinho<input id="lCola" autocomplete="off" inputmode="url" placeholder="http://servidor.com/get.php?username=…"></label>
+<label>Nome<input id="lNome" maxlength="40" placeholder="Ex.: Casa 1" required></label>
 <label>Tipo<select id="lTipo"><option value="1">Xtream Codes</option><option value="0">M3U / M3U8</option><option value="2">Portal / MAC</option></select></label>
 <label id="cUrl"><span></span><input id="lUrl" autocomplete="off" inputmode="url"></label>
 <label id="cArq">Ou envie o arquivo M3U (até 1,5 MB)<input id="lArq" type="file" accept=".m3u,.m3u8,.txt"></label>
 <label id="cUsu">Usuário<input id="lUsu" autocomplete="off"></label><label id="cSen">Senha da lista<input id="lSen" type="password" autocomplete="new-password"></label>
 <label id="cMac">MAC cadastrado no provedor<input id="lMac" placeholder="00:1A:79:00:00:00" maxlength="17"></label>
-<div class="linha"><button class="p">Salvar</button><button type="button" data-fecha="dLista">Cancelar</button><button type="button" class="x" id="lApa">Apagar lista</button></div></form></dialog>
+<fieldset id="cPara"><legend>Enviar para</legend><div id="lTvs"></div></fieldset>
+<div class="linha"><button class="p" id="lSalvar">Salvar</button><button type="button" data-fecha="dLista">Cancelar</button><button type="button" class="x" id="lApa">Apagar lista</button></div></form></dialog>
+<dialog id="dEnviar" aria-labelledby="tEnviar"><h2 id="tEnviar"></h2><form id="fEnviar"><p class="sub">A TV baixa a lista e troca sozinha. Ninguém precisa mexer nela.</p>
+<fieldset><legend>Para quais TVs?</legend><div id="eTvs"></div></fieldset>
+<div class="linha"><button class="p">Enviar</button><button type="button" data-fecha="dEnviar">Cancelar</button></div></form></dialog>
 <div id="aviso" role="status" popover="manual"></div>
 <script nonce="NONCE">
-const $=i=>document.getElementById(i),TIPOS=["M3U","Xtream Codes","Portal / MAC"];let D=null,editando=null,paraTv=null,ctl=null,tAviso;
+const $=i=>document.getElementById(i),TIPOS=["M3U","Xtream Codes","Portal / MAC"];let D=null,editando=null,paraTv=null,enviando=null,ctl=null,tAviso;
 // Vai para a camada de cima, para não ficar escondido atrás de uma janela aberta
 function aviso(t){const a=$("aviso");a.textContent=t;try{a.hidePopover()}catch{}try{a.showPopover()}catch{}clearTimeout(tAviso);tAviso=setTimeout(()=>{try{a.hidePopover()}catch{}},5000)}
 async function api(m,c,b){let r;try{r=await fetch(c,{method:m,headers:b?{"content-type":"application/json"}:{},body:b&&JSON.stringify(b)})}catch{throw Error("Sem conexão com o painel.")}
@@ -91,6 +96,16 @@ function opcoes(s,v,nova){s.replaceChildren(el("option",{value:"",textContent:"S
 async function carregar(){D=await api("GET","/api/tudo");$("login").hidden=true;$("tudo").hidden=false;desenhar()}
 
 const canalDe=a=>a.canal?(a.info.num?String(a.info.num).padStart(3,"0")+"  ":"")+a.canal:"";
+const chega=T=>T.every(ligada)?"Chega em até 1 minuto.":T.some(ligada)?"As ligadas recebem em até 1 minuto; as outras, sozinhas, quando ligarem.":"A TV recebe sozinha quando ligar.";
+async function enviar(id,tvs){const T=D.aparelhos.filter(a=>tvs.includes(a.id));await api("POST","/api/lista/"+id+"/enviar",{tvs});aviso("Lista enviada. "+chega(T));await carregar()}
+const minhas=()=>D.aparelhos.filter(a=>!deTeste(a));
+const caixas=(c,marca)=>$(c).replaceChildren(...(minhas().length?minhas().map(a=>el("label",{},el("input",{type:"checkbox",value:a.id,checked:marca(a)}),a.nome)):[el("small",{className:"sub",textContent:"Nenhuma TV no painel ainda."})]));
+const marcadas=c=>[...$(c).querySelectorAll("input:checked")].map(x=>x.value);
+function abrirEnviar(l){enviando=l.id;$("tEnviar").textContent="Enviar "+l.nome;const T=minhas();caixas("eTvs",a=>T.length===1||a.lista===l.id);$("dEnviar").showModal()}
+// Link completo de Xtream, com servidor, usuário e senha dentro
+function lerLink(t){const x=/https?:\\/\\/\\S+/i.exec(t);if(!x)return null;let u;try{u=new URL(x[0])}catch{return null}
+const m=/^(.*)\\/(get|player_api|xmltv)\\.php$/i.exec(u.pathname),us=u.searchParams.get("username"),se=u.searchParams.get("password");
+if(m&&us&&se)return{tipo:1,url:u.origin+m[1],usuario:us,senha:se};if(/\\/(c\\/?|portal\\.php)$/i.test(u.pathname))return{tipo:2,url:x[0]};return{tipo:0,url:x[0]}}
 async function trocar(a,v){await api("PUT","/api/aparelho/"+a.id,{nome:a.nome,lista:v});aviso(ligada(a)?"Lista enviada para "+a.nome+". Chega em até 1 minuto.":"Pronto. "+a.nome+" recebe a lista quando ligar.");await carregar()}
 function cartao(a){const i=a.info,on=ligada(a),mal=on&&a.canal&&!a.sinal,erro=a.lista&&a.estado&&a.estado!=="ok",espera=a.lista&&!a.estado,s=el("select");
 s.setAttribute("aria-label","Lista de "+a.nome);opcoes(s,a.lista,true);
@@ -98,7 +113,7 @@ s.onchange=faz(async()=>{const v=s.value;s.blur();if(v==="nova"){s.value=a.lista
 const linha=on?[a.canal&&(a.sinal?null:"Sem sinal, tentando de novo"),i.video,a.canal&&a.sinal&&i.vel,a.canal&&i.desde&&"há "+tempo(D.agora-i.desde)].filter(Boolean).join(" · "):[a.visto?"Desligada há "+tempo(D.agora-a.visto):"Ainda não abriu o app",a.canal&&"último canal: "+a.canal].filter(Boolean).join(" · ");
 return el("article",{className:"cx tv"+(on?"":" off")},el("div",{},el("div",{className:"nome"},el("span",{className:"luz"+(on?mal||erro?" mal":" on":"")}),a.nome),
 on&&el("div",{className:"canal",textContent:canalDe(a)||"Nenhum canal aberto"}),linha&&el("small",{className:mal?"ruim":"",textContent:linha}),
-erro&&el("small",{className:"ruim",textContent:"A lista deu erro: "+a.estado}),espera&&el("small",{textContent:on?"Recebendo a lista…":"A lista entra quando a TV ligar"})),
+erro&&el("small",{className:"ruim",textContent:"A lista deu erro: "+a.estado}),espera&&el("small",{textContent:on?"Enviando a lista para a TV…":"Lista enviada. A TV recebe sozinha quando ligar"}),a.lista&&a.estado==="ok"&&el("small",{className:"ok",textContent:"Lista recebida"})),
 el("div",{className:"acao"},on?el("label",{},"Lista",s):s,el("button",{textContent:"Opções",onclick:()=>controlar(a)})))}
 
 function controlar(a){ctl=a.id;const i=a.info;$("cTit").textContent=a.nome;$("fCtl").querySelectorAll("details").forEach(d=>d.open=false);
@@ -107,7 +122,7 @@ $("cExtras").replaceChildren(...(D.listas.length?D.listas.map(l=>el("label",{},e
 resumo();$("dCtl").showModal()}
 function resumo(){const a=D.aparelhos.find(x=>x.id===ctl);if(!a)return;const i=a.info,on=ligada(a);$("cIr").disabled=!on;$("cCanal").disabled=!on;
 $("cInfo").textContent=[on?canalDe(a)||"Ligada agora":"Desligada. O que você salvar vale quando ela ligar.",i.resp&&"Resposta da TV: "+i.resp].filter(Boolean).join(" · ");
-$("cDet").replaceChildren(...[["Aparelho",[i.nome,i.nome!==a.modelo&&a.modelo].filter(Boolean).join(" · ")||a.modelo],["Órion",a.app&&a.app+(velha(a)?" (tem a "+D.ultima+")":"")],["Atualização",i.nome&&(i.auto?"Atualiza sozinha":"Pede confirmação na TV")],["Android",i.android],["Canais",i.canais],["Internet",i.rede],["Tela",i.tela],["Memória livre",i.mem],["Espaço livre",i.disco],["Travadas neste canal",on?i.trav:null]].filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=="").flatMap(([t,v])=>[el("dt",{textContent:t}),el("dd",{textContent:v})]))}
+$("cDet").replaceChildren(...[["Aparelho",[i.nome,i.nome!==a.modelo&&a.modelo].filter(Boolean).join(" · ")||a.modelo],["Órion",a.app&&a.app+(velha(a)?" (tem a "+D.ultima+")":"")],["Atualização",i.nome&&(i.auto?"Atualiza sozinha":"Pede confirmação na TV")],["Abre ao ligar a TV",i.inicio],["Android",i.android],["Canais",i.canais],["Internet",i.rede],["Tela",i.tela],["Memória livre",i.mem],["Espaço livre",i.disco],["Travadas neste canal",on?i.trav:null]].filter(x=>x[1]!==undefined&&x[1]!==null&&x[1]!=="").flatMap(([t,v])=>[el("dt",{textContent:t}),el("dd",{textContent:v})]))}
 const antiga=()=>{const a=D.aparelhos.find(x=>x.id===ctl);if(a&&!a.info.nome){aviso("Essa TV precisa do Órion 1.5 para isso. Atualize pelo menu dela.");return true}};
 const mandar=(tipo,valor,msg)=>faz(async()=>{if(antiga())return;await api("POST","/api/aparelho/"+ctl+"/ordem",{tipo,valor:valor?.()});aviso(msg)});
 
@@ -124,19 +139,21 @@ $("testes").replaceChildren(...(testes.length?[el("div",{className:"cx nota"},el
 desenharNovas(D.novas.filter(a=>!deTeste(a)));if($("dCtl").open)resumo();
 $("aps").replaceChildren(...on.map(cartao),...(off.length&&on.length?[el("p",{className:"grupo",textContent:"Desligadas"})]:[]),...off.map(cartao),...(T.length?[]:[el("p",{className:"vazio",textContent:"Nenhuma TV ainda. Abra o Órion em uma TV e ela aparece aqui."})]));
 $("ls").replaceChildren(...(D.listas.length?D.listas.map(l=>{const n=T.filter(a=>a.lista===l.id||a.extras.includes(l.id)).map(a=>a.nome);return el("div",{className:"cx lis"},el("div",{},el("b",{textContent:l.nome}),el("small",{className:"sub",textContent:TIPOS[l.tipo]+" · "+(n.length?n.length>3?"em "+n.length+" TVs":"em "+n.join(", "):"nenhuma TV usando")})),
-T.length>1&&n.length<T.length&&el("button",{textContent:"Usar em todas",onclick:faz(async()=>{if(confirm("Colocar a lista "+l.nome+" em todas as "+T.length+" TVs?")){await api("POST","/api/lista/"+l.id+"/todas");aviso("Lista enviada para todas as TVs.");await carregar()}})}),el("button",{textContent:"Editar",onclick:()=>formLista(l)}))}):[el("p",{className:"vazio",textContent:"Nenhuma lista ainda. Toque em Nova lista para cadastrar a primeira."})]))}
+T.length>0&&el("button",{className:"p",textContent:T.length===1?"Enviar para a TV":"Enviar para as TVs",onclick:()=>abrirEnviar(l)}),el("button",{textContent:"Editar",onclick:()=>formLista(l)}))}):[el("p",{className:"vazio",textContent:"Nenhuma lista ainda. Toque em Nova lista para cadastrar a primeira."})]))}
 
 function campos(){const t=+$("lTipo").value,ed=editando&&editando.tipo===t;$("cArq").hidden=t!==0;$("cUsu").hidden=$("cSen").hidden=t!==1;$("cMac").hidden=t!==2;
 $("cUrl").firstElementChild.textContent=["Link da lista","Servidor","Endereço do portal"][t];$("lUrl").placeholder=ed&&t===0?"Em branco mantém a lista atual":["http://exemplo.com/lista.m3u","http://exemplo.com:8080","http://exemplo.com/c/"][t];
 $("lSen").placeholder=ed?"Em branco mantém a atual":""}
-function formLista(l,tv){editando=l||null;paraTv=tv||null;$("fLista").reset();$("tLista").textContent=l?"Editar lista":tv?"Nova lista para "+tv.nome:"Nova lista";$("lApa").hidden=!l;if(l){$("lNome").value=l.nome;$("lTipo").value=l.tipo;$("lUrl").value=l.url||"";$("lUsu").value=l.usuario||"";$("lMac").value=l.mac||""}campos();$("dLista").showModal();$("lNome").focus()}
+function formLista(l,tv){editando=l||null;paraTv=tv||null;$("fLista").reset();$("tLista").textContent=l?"Editar lista":tv?"Nova lista para "+tv.nome:"Nova lista";$("lApa").hidden=!l;if(l){$("lNome").value=l.nome;$("lTipo").value=l.tipo;$("lUrl").value=l.url||"";$("lUsu").value=l.usuario||"";$("lMac").value=l.mac||""}campos();$("cCola").hidden=!!l;$("cPara").hidden=!!l||!minhas().length;const T=minhas();caixas("lTvs",a=>tv?a.id===tv.id:T.length===1);$("lSalvar").textContent=l||!T.length?"Salvar":"Salvar e enviar";$("dLista").showModal();(l?$("lNome"):$("lCola")).focus()}
+$("lCola").oninput=()=>{const x=lerLink($("lCola").value);if(!x)return;$("lTipo").value=x.tipo;campos();$("lUrl").value=x.url;$("lUsu").value=x.usuario||"";$("lSen").value=x.senha||""};
+$("fEnviar").onsubmit=faz(async()=>{const t=marcadas("eTvs");if(!t.length)throw Error("Escolha pelo menos uma TV.");await enviar(enviando,t);$("dEnviar").close()});
 $("lTipo").onchange=campos;$("bLista").onclick=()=>formLista();
 $("bLigar").onclick=()=>{$("fLigar").reset();opcoes($("apLista"),D.listas.length===1?D.listas[0].id:"");$("dLigar").showModal();$("codigo").focus()};
 document.querySelectorAll("[data-fecha]").forEach(b=>b.onclick=()=>$(b.dataset.fecha).close());
 $("fLogin").onsubmit=faz(async()=>{await api("POST","/api/entrar",{senha:$("senha").value});$("senha").value="";await carregar()});
 $("fLigar").onsubmit=faz(async()=>{await api("POST","/api/ligar",{codigo:$("codigo").value,nome:$("apNome").value,lista:$("apLista").value});$("dLigar").close();aviso("TV adicionada.");await carregar()});
-$("fLista").onsubmit=faz(async()=>{const a=$("lArq").files[0],t=+$("lTipo").value,tv=paraTv;const r=await api(editando?"PUT":"POST","/api/lista"+(editando?"/"+editando.id:""),{nome:$("lNome").value,tipo:t,url:$("lUrl").value,usuario:$("lUsu").value,senha:$("lSen").value,mac:$("lMac").value,arquivo:t===0&&a?await a.text():""});$("dLista").close();
-if(tv&&r.id)await trocar(tv,r.id);else{aviso(editando?"Lista salva. As TVs ligadas recebem em até 1 minuto.":"Lista salva. Agora escolha essa lista na TV que quiser.");await carregar()}});
+$("fLista").onsubmit=faz(async()=>{const a=$("lArq").files[0],t=+$("lTipo").value,tvs=editando?[]:marcadas("lTvs");if(a&&a.size>15e5)throw Error("Esse arquivo passa de 1,5 MB. Cole o link da lista em vez do arquivo: pelo link não há limite de tamanho.");const r=await api(editando?"PUT":"POST","/api/lista"+(editando?"/"+editando.id:""),{nome:$("lNome").value,tipo:t,url:$("lUrl").value,usuario:$("lUsu").value,senha:$("lSen").value,mac:$("lMac").value,arquivo:t===0&&a?await a.text():""});$("dLista").close();
+if(tvs.length)await enviar(r.id,tvs);else{aviso(editando?"Lista salva. As TVs que usam ela recebem a mudança sozinhas.":"Lista salva. Use Enviar quando quiser colocar em uma TV.");await carregar()}});
 $("lApa").onclick=faz(async()=>{if(confirm("Apagar a lista "+editando.nome+"?")){await api("DELETE","/api/lista/"+editando.id);$("dLista").close();await carregar()}});
 $("fCtl").onsubmit=faz(async()=>{const a=D.aparelhos.find(x=>x.id===ctl),i=a.info,b={nome:$("cNome").value,lista:$("cLista").value,extras:[...$("cExtras").querySelectorAll("input:checked")].map(x=>+x.value)};
 const j={simplificado:$("cModo").value==="1",soFavoritos:$("cFav").value==="1",tempoInfo:+$("cTempo").value,qualidade:+$("cQual").value};

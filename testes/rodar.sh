@@ -51,4 +51,20 @@ if [ -f dist/Orion.apk ]; then
   adb shell dumpsys meminfo $P | grep -E "TOTAL PSS|TOTAL:" >> $R/resumo.txt
   echo "final: quedas $(adb logcat -d -b crash | grep -c 'FATAL EXCEPTION')  ANR $(adb logcat -d | grep -c 'ANR in com.traderlive')" >> $R/resumo.txt; adb logcat -d -b crash >> $R/quedas.txt
 fi
+
+# Abrir ao ligar a TV: acordar da espera e reiniciar de verdade
+if [ -f dist/Orion.apk ]; then
+  topo() { adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity|mFocusedActivity" | grep -q $P && echo sim || echo nao; }
+  dormir() { adb shell input keyevent KEYCODE_HOME; sleep 4; a=$(topo); adb shell input keyevent 223; sleep 6; adb shell input keyevent 224; sleep 12; echo "$1: antes de dormir=$a, depois de acordar=$(topo)" >> $R/resumo.txt; }
+  adb shell am force-stop $P
+  adb shell "cd /data/data/$P/shared_prefs && sed -i '/abrirAoLigar/d; s#</map>#<boolean name=\"abrirAoLigar\" value=\"true\" /></map>#' ajustes.xml && grep -c abrirAoLigar ajustes.xml" >> $R/resumo.txt
+  adb shell appops set $P SYSTEM_ALERT_WINDOW deny; adb shell am start -n $P/.MainActivity; sleep 8; dormir "sem liberar"
+  adb shell appops set $P SYSTEM_ALERT_WINDOW allow; adb shell am start -n $P/.MainActivity; sleep 8; dormir "liberado"
+  adb exec-out screencap -p > $R/acordou.png
+  adb shell dumpsys activity services $P | grep -E "ServiceRecord|isForeground" | head -4 >> $R/resumo.txt
+  adb shell dumpsys jobscheduler | grep -m2 "$P/.BuscaDeLista" >> $R/resumo.txt
+  adb shell input keyevent KEYCODE_HOME; adb reboot; sleep 20; timeout 200 adb wait-for-device
+  for i in $(seq 1 60); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 4; done
+  for i in $(seq 1 20); do sleep 6; [ "$(topo)" = sim ] && break; done; echo "depois de reiniciar: $(topo)" >> $R/resumo.txt; sleep 5; adb exec-out screencap -p > $R/religou.png
+fi
 cat $R/resumo.txt
