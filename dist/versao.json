@@ -1,7 +1,7 @@
 {
-  "codigo": 15,
-  "nome": "1.8.6",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/7c09fa9d74847a15c0916d96aabad1c5a3afaaa3/dist/Orion.apk",
-  "sha256": "4ad517f011ad506a725a3770e15877d6c0d9aaa2d3cde6266a036f8c45147a93",
-  "novidades": "Opção para o Órion abrir sozinho quando a TV liga. Cole o link completo da lista que o app reconhece. Lista enviada pelo painel chega sozinha."
+  "codigo": 19,
+  "nome": "1.9.0",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/2a875da2722074efcf516e02d4dcde95c78785cc/dist/Orion.apk",
+  "sha256": "f905c93e751533f6872589566762c7585c9d8ede2c078a036d34bc624c12aa11",
+  "novidades": "Tela de canais nova: a imagem aparece ao lado da lista, botão Favoritos no alto e correção do controle no fim da lista. Opção de abrir ao ligar a TV."
 }
