@@ -944,8 +944,8 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     fun menuPontos(foco: Int = 0) {
         val ops = ArrayList<Opcao>()
-        ops += if (simples()) Opcao("Ir para o modo completo", detalhe = "Categorias, filmes e séries") { trocarModo(false) }
-        else Opcao("Voltar ao modo simplificado", detalhe = "Só a lista numerada de canais") { trocarModo(true) }
+        ops += if (simples()) Opcao("Modo completo") { trocarModo(false) }
+        else Opcao("Modo simples") { trocarModo(true) }
         ops += Opcao("Minhas listas", fonte?.nome.orEmpty()) { menuListas() }
         ops += Opcao("Áudio") { menuFaixas(C.TRACK_TYPE_AUDIO) }
         ops += Opcao("Legenda") { menuFaixas(C.TRACK_TYPE_TEXT) }

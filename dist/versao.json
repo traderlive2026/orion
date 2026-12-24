@@ -1,7 +1,7 @@
 {
-  "codigo": 31,
-  "nome": "1.9.12",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/1e8fa2900a0e49e14d227e9f05b784cc067d6412/dist/Orion.apk",
-  "sha256": "2edcf80f55c24fe4c6970904f7a19530884aa6269d99ec04f2b503cb604be7e3",
-  "novidades": "Nova opção no menu: Minha região (só as emissoras do seu estado)"
+  "codigo": 32,
+  "nome": "1.9.13",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/6f8022197295aa6786d604378b1849bbee491eb7/dist/Orion.apk",
+  "sha256": "9181205b4a6d52cdce900a4f79a01c0b134f4ec9e8ba0fe0cf77b983b7bf9929",
+  "novidades": "Minha região agora reconhece RecordTV e mais nomes de afiliadas"
 }
