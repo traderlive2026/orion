@@ -1,0 +1,72 @@
+tab34 Thu Dec 24 19:03:11 UTC 2026
+--------- beginning of main
+tela pronta em 2740 ms
+Cai TS: maior parada depois de queda 100 ms
+HLS H264: abriu em 957 ms, travadas 0, congelou 0, parado 0 ms em 8s, quadros perdidos 23 de 200, guardado 12592 ms, 1280 × 720  ·  H.264
+tela pronta em 735 ms
+Rede falha TS: abriu em 2881 ms, travadas 1, congelou 0, parado 3400 ms em 60s, quadros perdidos 133 de 1548, guardado 6428 ms, 1280 × 720  ·  H.264
+Rede falha TS: 1 travadas no 1o minuto, 0 no 2o
+tela pronta em 1760 ms
+maratona de 20 min: maior parada 0 ms, memória por minuto em MB [35, 75, 78, 75, 40, 79, 38, 77, 78, 55, 78, 72, 77, 71, 75, 78, 75, 77, 66, 71]
+tela pronta em 783 ms
+Rede fraca HLS: abriu em 2843 ms, travadas 0, congelou 0, parado 0 ms em 60s, quadros perdidos 97 de 1689, guardado 9611 ms, 1280 × 720  ·  H.264
+Oscila HLS: abriu em 1961 ms, travadas 0, congelou 0, parado 0 ms em 60s, quadros perdidos 137 de 1653, guardado 10626 ms, 1280 × 720  ·  H.264
+Pessima HLS: congelou 0, tocou 38 s de 60, travadas 2, disse que caiu 0 vezes
+tela pronta em 1270 ms
+Sem extensao: abriu em 703 ms, travadas 0, congelou 0, parado 0 ms em 8s, quadros perdidos 5 de 232, guardado 10159 ms, 1280 × 720  ·  H.264
+Redireciona: abriu em 2581 ms, travadas 0, congelou 0, parado 0 ms em 8s, quadros perdidos 14 de 228, guardado 2382 ms, 1280 × 720  ·  H.264
+tela pronta em 692 ms
+saiu e voltou 4 vezes sem problema
+tela pronta em 1345 ms
+depois de 150 trocas seguidas abriu em 488 ms no canal HLS H264
+troca de canal: [538, 583, 404, 494, 453, 622, 663, 547] ms
+tela pronta em 1176 ms
+4K, opção 1: abriu em 1667 ms em 3840 × 2160  ·  H.264, tela {id=1, width=2560, height=1600, fps=60.000004, alternativeRefreshRates=[], supportedHdrTypes=[]}
+4K, opção 1080: abriu em 1059 ms em 1280 × 720  ·  H.264, tela {id=1, width=2560, height=1600, fps=60.000004, alternativeRefreshRates=[], supportedHdrTypes=[]}
+tela pronta em 1187 ms
+HLS H264: abriu em 2024 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 23 de 565, guardado 20466 ms, 1280 × 720  ·  H.264
+HLS H265: abriu em 671 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 69 de 521, guardado 12250 ms, 1280 × 720  ·  H.265
+TS H264: abriu em 2606 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 67 de 531, guardado 2461 ms, 1280 × 720  ·  H.264
+TS H265: abriu em 2667 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 40 de 564, guardado 2536 ms, 1280 × 720  ·  H.265
+OK (9 tests)
+TotalTime: 1360
+TotalTime: 1433
+TotalTime: 1287
+Total frames rendered: 70
+Janky frames: 69 (98.57%)
+50th percentile: 117ms
+90th percentile: 150ms
+95th percentile: 150ms
+99th percentile: 650ms
+50th gpu percentile: 4950ms
+90th gpu percentile: 4950ms
+95th gpu percentile: 4950ms
+99th gpu percentile: 4950ms
+  Native Heap    18005    17912        0        0    21088    36172    27261     5400
+           Java Heap:    11168                          40208
+         Native Heap:    17912                          21088
+           TOTAL PSS:    61142            TOTAL RSS:   179716      TOTAL SWAP (KB):        0
+data="7"
+arg="--ignore-security-exceptions" mCurArgData="null" mNextArg=17 argwas="--ignore-security-exceptions" nextarg="4000"
+Events injected: 4000
+## Network stats: elapsed time=177368ms (0ms mobile, 0ms wifi, 177368ms not connected)
+quedas: 0  ANR: 0
+nao achei: update install instalar atualizar continue
+atualizou pela tela: ok (    lastUpdateTime=2026-12-24 19:03:11 ->     lastUpdateTime=2026-12-24 19:38:05)
+=== versão final:     versionName=1.9.15
+TotalTime: 1179
+TotalTime: 1119
+TotalTime: 1154
+TotalTime: 1021
+TotalTime: 1118
+Events injected: 5000
+           TOTAL PSS:    54567            TOTAL RSS:   187108      TOTAL SWAP (KB):        0
+final: quedas 0  ANR 0
+aberto: sim
+opção: abrirAoLigar" value="true
+aberto: sim
+sem liberar: na tela antes=nao (mWakefulness=Asleep), depois de acordar=nao
+aberto: sim
+vigia: 1
+liberado: na tela antes=nao (mWakefulness=Asleep), depois de acordar=sim
+depois de reiniciar: nao em 150 s

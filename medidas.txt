@@ -1,0 +1,29 @@
+--------- beginning of main
+12-24 19:03:19.554 I/ORION_TESTE( 2156): tela pronta em 2740 ms
+12-24 19:04:12.105 I/ORION_TESTE( 2156): Cai TS: maior parada depois de queda 100 ms
+12-24 19:04:52.067 I/ORION_TESTE( 2156): HLS H264: abriu em 957 ms, travadas 0, congelou 0, parado 0 ms em 8s, quadros perdidos 23 de 200, guardado 12592 ms, 1280 × 720  ·  H.264
+12-24 19:04:56.192 I/ORION_TESTE( 2156): tela pronta em 735 ms
+12-24 19:05:59.454 I/ORION_TESTE( 2156): Rede falha TS: abriu em 2881 ms, travadas 1, congelou 0, parado 3400 ms em 60s, quadros perdidos 133 de 1548, guardado 6428 ms, 1280 × 720  ·  H.264
+12-24 19:06:59.470 I/ORION_TESTE( 2156): Rede falha TS: 1 travadas no 1o minuto, 0 no 2o
+12-24 19:07:03.540 I/ORION_TESTE( 2156): tela pronta em 1760 ms
+12-24 19:27:54.533 I/ORION_TESTE( 2156): maratona de 20 min: maior parada 0 ms, memória por minuto em MB [35, 75, 78, 75, 40, 79, 38, 77, 78, 55, 78, 72, 77, 71, 75, 78, 75, 77, 66, 71]
+12-24 19:27:57.272 I/ORION_TESTE( 2156): tela pronta em 783 ms
+12-24 19:29:00.176 I/ORION_TESTE( 2156): Rede fraca HLS: abriu em 2843 ms, travadas 0, congelou 0, parado 0 ms em 60s, quadros perdidos 97 de 1689, guardado 9611 ms, 1280 × 720  ·  H.264
+12-24 19:30:02.258 I/ORION_TESTE( 2156): Oscila HLS: abriu em 1961 ms, travadas 0, congelou 0, parado 0 ms em 60s, quadros perdidos 137 de 1653, guardado 10626 ms, 1280 × 720  ·  H.264
+12-24 19:31:09.876 I/ORION_TESTE( 2156): Pessima HLS: congelou 0, tocou 38 s de 60, travadas 2, disse que caiu 0 vezes
+12-24 19:31:14.514 I/ORION_TESTE( 2156): tela pronta em 1270 ms
+12-24 19:31:23.345 I/ORION_TESTE( 2156): Sem extensao: abriu em 703 ms, travadas 0, congelou 0, parado 0 ms em 8s, quadros perdidos 5 de 232, guardado 10159 ms, 1280 × 720  ·  H.264
+12-24 19:31:33.949 I/ORION_TESTE( 2156): Redireciona: abriu em 2581 ms, travadas 0, congelou 0, parado 0 ms em 8s, quadros perdidos 14 de 228, guardado 2382 ms, 1280 × 720  ·  H.264
+12-24 19:31:36.596 I/ORION_TESTE( 2156): tela pronta em 692 ms
+12-24 19:31:54.408 I/ORION_TESTE( 2156): saiu e voltou 4 vezes sem problema
+12-24 19:31:58.736 I/ORION_TESTE( 2156): tela pronta em 1345 ms
+12-24 19:32:16.177 I/ORION_TESTE( 2156): depois de 150 trocas seguidas abriu em 488 ms no canal HLS H264
+12-24 19:32:21.095 I/ORION_TESTE( 2156): troca de canal: [538, 583, 404, 494, 453, 622, 663, 547] ms
+12-24 19:32:24.935 I/ORION_TESTE( 2156): tela pronta em 1176 ms
+12-24 19:32:32.615 I/ORION_TESTE( 2156): 4K, opção 1: abriu em 1667 ms em 3840 × 2160  ·  H.264, tela {id=1, width=2560, height=1600, fps=60.000004, alternativeRefreshRates=[], supportedHdrTypes=[]}
+12-24 19:32:39.696 I/ORION_TESTE( 2156): 4K, opção 1080: abriu em 1059 ms em 1280 × 720  ·  H.264, tela {id=1, width=2560, height=1600, fps=60.000004, alternativeRefreshRates=[], supportedHdrTypes=[]}
+12-24 19:32:42.967 I/ORION_TESTE( 2156): tela pronta em 1187 ms
+12-24 19:33:06.015 I/ORION_TESTE( 2156): HLS H264: abriu em 2024 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 23 de 565, guardado 20466 ms, 1280 × 720  ·  H.264
+12-24 19:33:26.778 I/ORION_TESTE( 2156): HLS H265: abriu em 671 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 69 de 521, guardado 12250 ms, 1280 × 720  ·  H.265
+12-24 19:33:49.416 I/ORION_TESTE( 2156): TS H264: abriu em 2606 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 67 de 531, guardado 2461 ms, 1280 × 720  ·  H.264
+12-24 19:34:12.125 I/ORION_TESTE( 2156): TS H265: abriu em 2667 ms, travadas 0, congelou 0, parado 0 ms em 20s, quadros perdidos 40 de 564, guardado 2536 ms, 1280 × 720  ·  H.265
