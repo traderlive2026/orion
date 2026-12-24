@@ -331,6 +331,8 @@ class Reprodutor(ctx: Context, private val catalogo: Catalogo, private val ajust
     fun aplicarQualidade() {
         val q = ajustes.qualidade
         val b = player.trackSelectionParameters.buildUpon().clearVideoSizeConstraints().setForceHighestSupportedBitrate(q == 1)
+        // Muito aparelho 4K informa tela de 1080p, porque só os menus são 1080p. Na opção 4K, esse limite não vale
+        if (q == 1) b.clearViewportSizeConstraints() else b.setViewportSizeToPhysicalDisplaySize(true)
         if (q > 1) b.setMaxVideoSize(Int.MAX_VALUE, q)
         player.trackSelectionParameters = b.build()
     }

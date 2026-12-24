@@ -168,7 +168,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         aj.soFavoritos = j.getBoolean("soFavoritos")
         aj.tempoInfo = j.getInt("tempoInfo")
         aj.qualidade = j.getInt("qualidade")
-        rep.aplicarQualidade()
+        mudarQualidade()
         if (fonte != null) { fecharTudo(); carregar(inicio = false) }
     }
 
@@ -820,7 +820,36 @@ class MainActivity : Activity(), Reprodutor.Tela {
         if (!simplificado) abrirNavegador() else mostrarFaixa()
     }
 
-    private fun nomeQualidade() = when (app.ajustes.qualidade) { 0 -> "Automática"; 1 -> "Sempre a máxima"; else -> "Até ${app.ajustes.qualidade}p" }
+    private fun mudarQualidade() { rep.aplicarQualidade(); arrumarSaida(rep.player.videoSize.width) }
+
+    // ---- saída em 4K ----
+
+    @Suppress("DEPRECATION")
+    private fun modos4k() = windowManager.defaultDisplay.supportedModes.filter { it.physicalWidth >= 3840 && it.physicalHeight >= 2160 }
+
+    private fun saida4k() = if (modos4k().isNotEmpty()) "Abre na maior resolução do canal. Esta tela aceita 4K"
+        else "Abre na maior resolução do canal. O aparelho informa que esta tela não é 4K"
+
+    /**
+     * Canal 4K com a saída do aparelho em 1080p sairia reduzido: pede para a TV passar para 4K, na velocidade
+     * mais próxima da atual. Depois fica assim até sair do app, para a tela não piscar a cada troca de canal.
+     */
+    @Suppress("DEPRECATION")
+    private fun arrumarSaida(largura: Int) {
+        val at = window.attributes
+        val id = when {
+            app.ajustes.qualidade != 1 -> 0
+            largura < 3200 -> return
+            else -> {
+                val m = windowManager.defaultDisplay.mode
+                if (m.physicalWidth >= 3840) return
+                modos4k().minByOrNull { kotlin.math.abs(it.refreshRate - m.refreshRate) }?.modeId ?: return
+            }
+        }
+        if (at.preferredDisplayModeId != id) { at.preferredDisplayModeId = id; window.attributes = at }
+    }
+
+    private fun nomeQualidade() = when (app.ajustes.qualidade) { 0 -> "Automática"; 1 -> "4K"; else -> "Até ${app.ajustes.qualidade}p" }
 
     private fun nomeTempo(t: Int) = when (t) { 0 -> "Não mostrar"; -1 -> "Sempre"; else -> "$t segundos" }
 
@@ -842,9 +871,9 @@ class MainActivity : Activity(), Reprodutor.Tela {
                     aj.tempoInfo = t[(t.indexOf(aj.tempoInfo) + 1) % t.size]
                     refazer(::menuAjustes)
                 },
-                Opcao("Qualidade do vídeo", nomeQualidade(), "Vale para canais com mais de uma qualidade") {
+                Opcao("Qualidade do vídeo", nomeQualidade(), if (aj.qualidade == 1) saida4k() else "Vale para canais com mais de uma qualidade") {
                     aj.qualidade = when (aj.qualidade) { 0 -> 1; 1 -> 1080; 1080 -> 720; else -> 0 }
-                    rep.aplicarQualidade()
+                    mudarQualidade()
                     refazer(::menuAjustes)
                 },
                 opcaoAdultos(::menuAjustes),
@@ -979,7 +1008,10 @@ class MainActivity : Activity(), Reprodutor.Tela {
         // Canal que demora a abrir: o tempo só começa a contar quando a imagem chega
         if (texto.isNotEmpty() && faixa.visibility == View.VISIBLE) contarInfo()
     }
-    override fun proporcao(largura: Int, altura: Int, pixel: Float) = quadro.setAspectRatio(largura * pixel / altura)
+    override fun proporcao(largura: Int, altura: Int, pixel: Float) {
+        quadro.setAspectRatio(largura * pixel / altura)
+        arrumarSaida(largura)
+    }
     override fun legenda(c: CueGroup) = legendas.setCues(c.cues)
     override fun tocando(sim: Boolean) = Unit
     override fun imagem(sim: Boolean) { cortina.visibility = if (sim) View.GONE else View.VISIBLE }

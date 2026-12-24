@@ -60,7 +60,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0;font-size:1
 <div class="duas"><label>Modo do app<select id="cModo"><option value="1">Simplificado</option><option value="0">Completo</option></select></label>
 <label>Canais do simplificado<select id="cFav"><option value="0">Todos</option><option value="1">Só favoritos</option></select></label>
 <label>Nome do canal na tela<select id="cTempo"><option value="3">3 segundos</option><option value="5">5 segundos</option><option value="10">10 segundos</option><option value="20">20 segundos</option><option value="-1">Sempre</option><option value="0">Não mostrar</option></select></label>
-<label>Qualidade do vídeo<select id="cQual"><option value="0">Automática</option><option value="1">Sempre a máxima</option><option value="1080">Até 1080p</option><option value="720">Até 720p</option></select></label></div>
+<label>Qualidade do vídeo<select id="cQual"><option value="0">Automática</option><option value="1">4K (a máxima do canal)</option><option value="1080">Até 1080p</option><option value="720">Até 720p</option></select></label></div>
 <fieldset><legend>Outras listas nesta TV</legend><div id="cExtras"></div></fieldset>
 <div class="linha"><button type="button" id="cApp">Atualizar o app</button><button type="button" id="cRec">Baixar os canais de novo</button></div></div></details>
 <details><summary>Detalhes do aparelho</summary><div><dl id="cDet"></dl></div></details>

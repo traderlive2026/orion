@@ -37,7 +37,7 @@ class VideoRealTest {
     private val canais = listOf(
         "HLS H264" to "/hls/h264/index.m3u8", "HLS H265" to "/hls/h265/index.m3u8", "TS H264" to "/ts/h264/a.ts", "TS H265" to "/ts/h265/a.ts",
         "Rede fraca HLS" to "/hls/fraca/index.m3u8", "Rede falha TS" to "/ts/h264/b.ts?pausa=4&cada=18", "Cai TS" to "/ts/h264/c.ts?cai=12",
-        "Mudo" to "/mudo.ts", "Nao existe" to "/nada.m3u8", "Pessima HLS" to "/hls/pessima/index.m3u8", "Oscila HLS" to "/hls/oscila/index.m3u8", "Sem extensao" to "/semext/canal", "Redireciona" to "/vai/canal.ts",
+        "Mudo" to "/mudo.ts", "Nao existe" to "/nada.m3u8", "Pessima HLS" to "/hls/pessima/index.m3u8", "Oscila HLS" to "/hls/oscila/index.m3u8", "Sem extensao" to "/semext/canal", "Redireciona" to "/vai/canal.ts", "Quatro K" to "/hls/uhd/index.m3u8",
     ) + List(60) { "Extra $it" to "/hls/h264/index.m3u8?$it" }
 
     @Before fun abrir() {
@@ -84,6 +84,21 @@ class VideoRealTest {
         assertTrue("$n travou ${r.first} vezes", r.first <= maxTravadas)
         assertTrue("$n ficou parado $parado ms", parado <= 3_500 + maxTravadas * 8_000 + 5_000 * (seg / 30))
         assertTrue("$n não andou", r.second != p0)
+    }
+
+    /** Canal com 720p e 4K: a opção 4K abre em 4K mesmo com a tela do emulador em 1080p; "Até 1080p" fica no 720p. */
+    @Test fun a9_quatroK() {
+        try {
+            for ((q, altura) in listOf(1 to 2160, 1080 to 720)) {
+                naTela { app.ajustes.qualidade = q; a.rep.aplicarQualidade() }
+                tocar("Quatro K")
+                val t = abriu(40_000)
+                Thread.sleep(6_000)
+                val h = naTela { a.rep.player.videoSize.height }
+                contar("4K, opção $q: abriu em $t ms em ${naTela { a.rep.detalhes() }}, tela ${naTela { a.windowManager.defaultDisplay.mode }}")
+                if (android.os.Build.VERSION.SDK_INT >= 30) assertEquals("opção $q", altura, h)
+            }
+        } finally { naTela { app.ajustes.qualidade = 0; a.rep.aplicarQualidade() } }
     }
 
     @Test fun a1_formatos() {
