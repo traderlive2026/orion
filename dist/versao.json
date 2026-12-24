@@ -1,7 +1,7 @@
 {
-  "codigo": 33,
-  "nome": "1.9.14",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/6302461b7595ab16d1a47b431bda5a1fecbb0b4c/dist/Orion.apk",
-  "sha256": "5ce16aab44a2640d4d38fa6c05cfd98bc6ded1d1ce4d2735984d3c35b70909a8",
-  "novidades": "Menu Câmeras para o DVR Intelbras; Minha região reconhece mais Record"
+  "codigo": 34,
+  "nome": "1.9.15",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/991129518691ad63887ef5dc01f1c6855f5c3c68/dist/Orion.apk",
+  "sha256": "765f9edd5f8de522ed2265273825582359de62ded5d53c844723cba734f05612",
+  "novidades": "Menu Câmeras: liga o botão Câmeras ao lado de Favoritos"
 }
