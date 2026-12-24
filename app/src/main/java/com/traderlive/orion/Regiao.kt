@@ -25,12 +25,12 @@ object Regiao {
         "PI" to "piaui,teresina,antena 10", "RN" to "rio grande do norte,natal,mossoro,cabugi", "SE" to "sergipe,aracaju",
         "DF" to "distrito federal,brasilia", "GO" to "goias,goiania,anapolis", "MT" to "mato grosso,cuiaba,rondonopolis,centro america",
         "MS" to "mato grosso do sul,campo grande,dourados,corumba,ponta pora,morena",
-        "ES" to "espirito santo,vitoria", "MG" to "minas gerais,minas,belo horizonte,uberlandia,uberaba,juiz de fora,montes claros,divinopolis,varginha,governador valadares,triangulo,zona da mata",
+        "ES" to "espirito santo,vitoria", "MG" to "minas gerais,minas,belo horizonte,uberlandia,uberaba,juiz de fora,montes claros,divinopolis,varginha,governador valadares,record ?tv leste,triangulo,zona da mata",
         "RJ" to "rio de janeiro,rio,niteroi,campos dos goytacazes,resende,cabo frio",
         "SP" to "sao paulo,campinas,santos,sorocaba,ribeirao preto,ribeirao,sao carlos,bauru,rio preto,aracatuba,presidente prudente,itapetininga,sao jose dos campos,vale do paraiba,franca,paulista,litoral,vanguarda,tv tem",
         "PR" to "parana,curitiba,londrina,maringa,cascavel,toledo,ponta grossa,paranavai,foz do iguacu,guarapuava",
         "RS" to "rio grande do sul,porto alegre,caxias do sul,pelotas,santa maria,passo fundo,santa rosa,erechim,uruguaiana,santa cruz do sul,bage,guaiba",
-        "SC" to "santa catarina,florianopolis,joinville,blumenau,chapeco,criciuma,joacaba,itajai,xanxere",
+        "SC" to "santa catarina,florianopolis,floripa,joinville,blumenau,chapeco,criciuma,joacaba,itajai,xanxere",
     )
 
     /** Redes que cobrem vários estados: só valem quando o nome não diz a cidade. */

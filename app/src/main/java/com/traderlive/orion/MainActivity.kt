@@ -90,7 +90,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     /** Assim que a internet volta, tenta o canal na hora, sem esperar a próxima tentativa. */
     private val rede by lazy { getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager }
     private val voltouRede = object : android.net.ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(n: android.net.Network) { mao.postDelayed({ if (!parado && !rep.comSinal) rep.tentarJa() }, 500) }
+        override fun onAvailable(n: android.net.Network) { mao.postDelayed({ if (!parado && !rep.comSinal && pilha.none { it is TelaCameras }) rep.tentarJa() }, 500) }
     }
 
     // TV que fica dias ligada também procura versão nova
@@ -303,7 +303,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
     private var parado = false
     /** Falso com o app fora da tela. */
     val naFrente get() = !parado
-    override fun onStop() { super.onStop(); parado = true; App.naTela = false; liberado = false; mao.removeCallbacks(verPainel); mao.removeCallbacks(pedirAdulto); rep.parar(); instalarAoSair() }
+    override fun onStop() { super.onStop(); if (pilha.lastOrNull() is TelaCameras) fecharTopo(); parado = true; App.naTela = false; liberado = false; mao.removeCallbacks(verPainel); mao.removeCallbacks(pedirAdulto); rep.parar(); instalarAoSair() }
     override fun onStart() {
         super.onStart()
         App.naTela = true
@@ -853,7 +853,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         focos += window.decorView.findFocus()
         (pilha.lastOrNull() as? ViewGroup)?.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         // Um menu aberto por outro toma o lugar dele, em vez de ficar por cima
-        pilha.lastOrNull()?.takeIf { it is MenuView || it is Formulario }?.visibility = View.INVISIBLE
+        pilha.lastOrNull()?.takeIf { it is MenuView || it is Formulario || it is FormularioDvr }?.visibility = View.INVISIBLE
         raiz.isFocusable = false
         pilha += v
         mostrarAviso()
@@ -868,6 +868,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         janelas.removeViewAt(janelas.childCount - 1)
         val saiu = pilha.removeAt(pilha.size - 1)
         if (saiu is TelaVelocidade) { saiu.cancelar(); continuarVideo() }
+        if (saiu is TelaCameras) { saiu.soltar(); continuarVideo() }
         if (saiu is Navegador) { previa(null); raiz.background = null; mao.post { if (pilha.isEmpty()) mostrarInfo() } }
         mostrarAviso()
         val foco = focos.removeAt(focos.size - 1)
@@ -954,8 +955,27 @@ class MainActivity : Activity(), Reprodutor.Tela {
         ops += Opcao("Velocidade da internet", detalhe = "Medir agora") { abrirVelocidade() }
         ops += Opcao("Canais na lista", app.ajustes.filtro.nome, "Sem repetidos, só HD, Full HD ou 4K") { fecharTopo(); menuFiltro() }
         ops += Opcao("Minha região", Regiao.nome(app.ajustes.area), "Globo, Record e outras só do seu lugar") { fecharTopo(); menuRegiao() }
+        ops += Opcao("Câmeras", detalhe = "Ver o DVR Intelbras") { menuCameras() }
         ops += Opcao("Atualizar o app", novaVersao?.nome ?: BuildConfig.VERSION_NAME, if (novaVersao != null) "Versão nova disponível" else "Procurar versão nova") { abrirAtualizacao() }
         abrirMenu("Menu", ops, canto = true, foco = foco)
+    }
+
+    private fun menuCameras() {
+        val dvr = Dvr(this)
+        fecharTopo()
+        if (!dvr.cadastrado) return abrirDvr()
+        val ops = (1..dvr.cameras).map { n -> Opcao("Câmera $n") { abrirCamera(n) } } + Opcao("Configurar o DVR") { fecharTopo(); abrirDvr() }
+        abrirMenu("Câmeras", ops)
+    }
+
+    private fun abrirDvr() = abrir(FormularioDvr(this) { fecharTopo(); menuPontos(); menuCameras() },
+        FrameLayout.LayoutParams(minOf(dp(560), resources.displayMetrics.widthPixels - dp(32)), WRAP_CONTENT, Gravity.CENTER).apply { setMargins(0, dp(12), 0, dp(12)) })
+
+    /** O canal para enquanto a câmera está na tela. */
+    private fun abrirCamera(n: Int) {
+        fecharTopo()
+        pausarVideo()
+        abrir(TelaCameras(this, n), FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
     /** O canal para enquanto mede, senão ele disputa a internet com o medidor. */

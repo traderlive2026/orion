@@ -456,8 +456,42 @@ class TelasTest {
             "RecordTV Franca e Ribeirao FHD", "Record News")
         val l = nomes.mapIndexed { n, s -> Item(chave = s, num = n + 1, nome = s, url = "u") }
         assertEquals(listOf("RecordTV Cidade CE FHD", "Record News"), Regiao.filtrar(l, "CE", Regiao.presentes(l, "CE")).map { it.nome })
+        val resto = listOf("GO FHD", "Itapoan FHD", "Leste FHD", "Litoral Vale do Paraiba FHD", "Manaus FHD", "Minas MG FHD", "NDTV Floripa SC FHD", "Paraiba Correio FHD")
+        for (n in resto) assertTrue(n, Regiao.ler("RecordTV $n")?.second?.let { it.isNotEmpty() && "CE" !in it } == true)
         assertEquals(setOf("BA"), Regiao.ler("RecordTV Cabralia FHD")?.second)
         assertEquals(setOf("PA"), Regiao.ler("RecordTV Belem do Para FHD")?.second)
+    }
+
+    @Test fun camerasDoDvr() {
+        preparar(); abrir()
+        app.getSharedPreferences("dvr", 0).edit().clear().commit()
+        a.menuPontos(); esperar()
+        assertEquals("192.168.1.108" to 554, Dvr.endereco("http://192.168.1.108:554/"))
+        assertEquals("192.168.1.108" to null, Dvr.endereco(" 192.168.1.108 "))
+        Dvr(a).salvar("192.168.1.108", 554, "admin", "se@nha:1#", 8)
+        val u = android.net.Uri.parse(Dvr(a).url(3))
+        assertEquals("admin:se@nha:1#", u.userInfo)
+        assertEquals("192.168.1.108", u.host)
+        assertEquals("3", u.getQueryParameter("channel"))
+        assertEquals("0", u.getQueryParameter("subtype"))
+        val item = fun(t: String): android.view.View {
+            val todas = ArrayList<android.view.View>()
+            a.window.decorView.findViewsWithText(todas, t, android.view.View.FIND_VIEWS_WITH_TEXT)
+            var v = todas.first()
+            while (!v.isClickable) v = v.parent as android.view.View
+            return v
+        }
+        item("Câmeras").performClick(); esperar(300)
+        foto("25-cameras")
+        item("Câmera 2").performClick(); esperar(600)
+        assertTrue("abriu a câmera", achar(TelaCameras::class.java) != null)
+        foto("26-camera-aberta")
+        a.voltar(); esperar(300)
+        assertTrue("fechou", achar(TelaCameras::class.java) == null)
+        a.menuPontos(); esperar(); item("Câmeras").performClick(); esperar(300)
+        item("Configurar o DVR").performClick(); esperar(300)
+        foto("27-dvr")
+        app.getSharedPreferences("dvr", 0).edit().clear().commit()
     }
 
     @Test fun listaComImagem() {
