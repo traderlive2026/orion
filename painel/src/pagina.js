@@ -99,8 +99,10 @@ const canalDe=a=>a.canal?(a.info.num?String(a.info.num).padStart(3,"0")+"  ":"")
 const chega=T=>T.every(ligada)?"Chega em até 1 minuto.":T.some(ligada)?"As ligadas recebem em até 1 minuto; as outras, sozinhas, quando ligarem.":"A TV recebe sozinha quando ligar.";
 async function enviar(id,tvs){const T=D.aparelhos.filter(a=>tvs.includes(a.id));await api("POST","/api/lista/"+id+"/enviar",{tvs});aviso("Lista enviada. "+chega(T));await carregar()}
 const minhas=()=>D.aparelhos.filter(a=>!deTeste(a));
-const caixas=(c,marca)=>$(c).replaceChildren(...(minhas().length?minhas().map(a=>el("label",{},el("input",{type:"checkbox",value:a.id,checked:marca(a)}),a.nome)):[el("small",{className:"sub",textContent:"Nenhuma TV no painel ainda."})]));
-const marcadas=c=>[...$(c).querySelectorAll("input:checked")].map(x=>x.value);
+const caixa1=(a,marca)=>el("label",{},el("input",{type:"checkbox",value:a.id,checked:marca(a)}),a.nome);
+function caixas(c,marca){const T=minhas(),L=T.map(a=>caixa1(a,marca));if(T.length>1){const t=el("input",{type:"checkbox",checked:T.every(marca)});t.dataset.todas="1";const I=L.map(l=>l.querySelector("input")),cada=()=>I;t.onchange=()=>cada().forEach(x=>x.checked=t.checked);L.forEach(l=>l.querySelector("input").onchange=()=>t.checked=cada().every(x=>x.checked));L.unshift(el("label",{},t,el("b",{textContent:"Todas as TVs"})))}
+$(c).replaceChildren(...(L.length?L:[el("small",{className:"sub",textContent:"Nenhuma TV ainda."})]))}
+const marcadas=c=>[...$(c).querySelectorAll("input:checked:not([data-todas])")].map(x=>x.value);
 function abrirEnviar(l){enviando=l.id;$("tEnviar").textContent="Enviar "+l.nome;const T=minhas();caixas("eTvs",a=>T.length===1||a.lista===l.id);$("dEnviar").showModal()}
 // Link completo de Xtream, com servidor, usuário e senha dentro
 function lerLink(t){const x=/https?:\\/\\/\\S+/i.exec(t);if(!x)return null;let u;try{u=new URL(x[0])}catch{return null}
