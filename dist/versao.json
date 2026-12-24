@@ -1,7 +1,7 @@
 {
-  "codigo": 20,
-  "nome": "1.9.1",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/0da5849dac99de944a0401f4eb149e6fd2958aee/dist/Orion.apk",
-  "sha256": "4039b2eb7d3d30a26fd3404829dba05fe10fb2b72211feccfda8c454d9727248",
-  "novidades": "Tela de canais nova: imagem ao lado da lista, botão Favoritos no alto e fim do travamento no fim da lista. Os 3 pontinhos agora só aparecem quando chamados (direita 3 vezes)."
+  "codigo": 21,
+  "nome": "1.9.2",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/7b67394a57831fc45380960d72e2deedbbc9a241/dist/Orion.apk",
+  "sha256": "4f7ea5f685c41802288fd868adda266c6427ca133af1960696c3e6fa4df3b513",
+  "novidades": "Medidor de velocidade da internet no Menu. No rodapé do canal, a velocidade agora aparece em barras."
 }
