@@ -433,6 +433,22 @@ class TelasTest {
         Repetidos.lembrarEm(prefs)
     }
 
+    @Test fun minhaRegiao() {
+        val nomes = listOf("Globo SP FHD", "Globo RPC Cascavel FHD", "Globo TV Verdes Mares HD", "Globo Rede Amazonica Rio Branco",
+            "Globo HD", "GloboNews", "Record News", "Record CE", "Record RBS Pelotas", "SBT SP", "BBB Camera 1", "BBB Camera 2", "Record Fazenda Cam 3", "Globo RBS TV Santa Maria")
+        val l = nomes.mapIndexed { n, s -> Item(chave = s, num = n + 1, nome = s, url = "u") }
+        val tem = Regiao.presentes(l, "CE")
+        assertEquals(setOf("globo", "record"), tem)
+        assertEquals(listOf("Globo TV Verdes Mares HD", "Globo HD", "GloboNews", "Record News", "Record CE",
+            "SBT SP", "BBB Camera 1", "BBB Camera 2", "Record Fazenda Cam 3"), Regiao.filtrar(l, "CE", tem).map { it.nome })
+        assertEquals("a lista não tem SBT do Sul: ele fica", listOf("Globo RPC Cascavel FHD", "Globo HD", "GloboNews", "Record News",
+            "Record RBS Pelotas", "SBT SP", "BBB Camera 1", "BBB Camera 2", "Record Fazenda Cam 3", "Globo RBS TV Santa Maria"),
+            Regiao.filtrar(l, "Sul", Regiao.presentes(l, "Sul")).map { it.nome })
+        assertEquals(setOf("AC"), Regiao.ler("Globo Rede Amazonica Rio Branco")?.second)
+        assertEquals(setOf("MS"), Regiao.ler("SBT Mato Grosso do Sul")?.second)
+        assertEquals(l, Regiao.filtrar(l, "", emptySet()))
+    }
+
     @Test fun listaComImagem() {
         val id = preparar()
         app.banco.substituir(id) { add -> repeat(40) { add(Item(chave = "c$it", nome = if (it == 21) "Canal 21 Discovery Channel Full HD Alternativo" else "Canal $it", url = "http://127.0.0.1:9/$it", categoria = if (it < 30) "Canais | Abertos" else "Canais | Documentários e Variedades")) } }

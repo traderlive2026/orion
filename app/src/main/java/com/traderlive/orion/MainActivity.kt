@@ -339,6 +339,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
 
     /** Lê a lista ativa. Com [inicio], abre direto no último canal não adulto. */
     private fun carregar(inicio: Boolean) {
+        emissoras = null // a lista pode ter mudado
         if (pilha.none { it === navegador }) navegador = null
         val b = app.banco
         val aj = app.ajustes
@@ -497,7 +498,46 @@ class MainActivity : Activity(), Reprodutor.Tela {
     }
 
     /** A lista como deve aparecer, conforme a opção "Canais na lista". */
-    fun juntar(l: List<Item>) = app.ajustes.filtro.aplicar(l, Repetidos.teto(app.ajustes.qualidade))
+    fun juntar(l: List<Item>) = app.ajustes.filtro.aplicar(daRegiao(l), Repetidos.teto(app.ajustes.qualidade))
+
+    fun filtrando() = app.ajustes.filtro != Filtro.TODOS || app.ajustes.area.isNotEmpty()
+
+    /** Lista e área, e as emissoras que essa lista tem lá. Lido uma vez e guardado. */
+    @Volatile private var emissoras: Pair<String, Set<String>>? = null
+
+    private fun daRegiao(l: List<Item>): List<Item> {
+        val area = app.ajustes.area
+        val id = l.firstOrNull()?.fonte ?: return l
+        if (area.isEmpty()) return l
+        val chave = "$id $area"
+        val tem = emissoras?.takeIf { it.first == chave }?.second
+            ?: Regiao.presentes(app.banco.itens(id, CANAL), area).also { emissoras = chave to it }
+        return Regiao.filtrar(l, area, tem)
+    }
+
+    private fun menuRegiao() {
+        val atual = app.ajustes.area
+        fun marca(sim: Boolean) = if (sim) "✓" else ""
+        val ops = mutableListOf(Opcao("Brasil inteiro", marca(atual.isEmpty())) { escolherArea("") })
+        for ((regiao, estados) in Regiao.regioes) ops += Opcao(regiao, marca(atual == regiao || estados.any { it.first == atual })) { fecharTopo(); menuEstados(regiao, estados) }
+        abrirMenu("Minha região", ops)
+    }
+
+    private fun menuEstados(regiao: String, estados: List<Pair<String, String>>) {
+        val atual = app.ajustes.area
+        fun marca(sim: Boolean) = if (sim) "✓" else ""
+        val ops = mutableListOf(Opcao("Toda a região $regiao", marca(atual == regiao)) { escolherArea(regiao) })
+        for ((uf, nome) in estados) ops += Opcao(nome, marca(atual == uf)) { escolherArea(uf) }
+        abrirMenu(regiao, ops)
+    }
+
+    private fun escolherArea(area: String) {
+        app.ajustes.area = area
+        fecharTopo()
+        navegador?.recarregar()
+        carregar(inicio = false)
+        mao.post { menuPontos(POSICAO_FILTRO + 1) }
+    }
 
     private fun menuFiltro(foco: Int = app.ajustes.filtro.ordinal) = abrirMenu("Canais na lista",
         Filtro.values().map { f -> Opcao(f.nome, if (f == app.ajustes.filtro) "✓" else "", f.explica) { escolherFiltro(f) } }, foco = foco)
@@ -913,6 +953,7 @@ class MainActivity : Activity(), Reprodutor.Tela {
         ops += Opcao("Ajustes") { menuAjustes() }
         ops += Opcao("Velocidade da internet", detalhe = "Medir agora") { abrirVelocidade() }
         ops += Opcao("Canais na lista", app.ajustes.filtro.nome, "Sem repetidos, só HD, Full HD ou 4K") { fecharTopo(); menuFiltro() }
+        ops += Opcao("Minha região", Regiao.nome(app.ajustes.area), "Globo, Record e outras só do seu lugar") { fecharTopo(); menuRegiao() }
         ops += Opcao("Atualizar o app", novaVersao?.nome ?: BuildConfig.VERSION_NAME, if (novaVersao != null) "Versão nova disponível" else "Procurar versão nova") { abrirAtualizacao() }
         abrirMenu("Menu", ops, canto = true, foco = foco)
     }

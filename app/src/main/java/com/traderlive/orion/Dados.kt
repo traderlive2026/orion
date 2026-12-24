@@ -310,6 +310,11 @@ class Ajustes(ctx: Context) {
         get() = Filtro.values().getOrElse(p.getInt("filtro", if (p.getBoolean("semRepetidos", false)) 1 else 0)) { Filtro.TODOS }
         set(v) = p.edit().putInt("filtro", v.ordinal).apply()
 
+    /** "Minha região": "" = Brasil inteiro, a sigla do estado ou o nome da região (ver [Regiao]). */
+    var area: String
+        get() = p.getString("area", "") ?: ""
+        set(v) = p.edit().putString("area", v).apply()
+
     var qualidade: Int
         get() = p.getInt("qualidade", 0)
         set(v) = p.edit().putInt("qualidade", v).apply()

@@ -199,7 +199,7 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         val sem = !m.app.ajustes.mostrarAdultos
         m.fundo({
             // Sem repetidos, os números ao lado das categorias contam o que vai aparecer
-            val juntos = m.app.ajustes.filtro != Filtro.TODOS && t == CANAL
+            val juntos = m.filtrando() && t == CANAL
             var total = -1
             val l = b.categorias(fonte.id, t, sem).let { cs ->
                 if (!juntos) cs else {
