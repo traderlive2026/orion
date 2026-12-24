@@ -1,7 +1,7 @@
 {
-  "codigo": 21,
-  "nome": "1.9.2",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/7b67394a57831fc45380960d72e2deedbbc9a241/dist/Orion.apk",
-  "sha256": "4f7ea5f685c41802288fd868adda266c6427ca133af1960696c3e6fa4df3b513",
-  "novidades": "Medidor de velocidade da internet no Menu. No rodapé do canal, a velocidade agora aparece em barras."
+  "codigo": 22,
+  "nome": "1.9.3",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/29eae7c86e451d70af48b5d4bdd58759fdd62b1e/dist/Orion.apk",
+  "sha256": "471e43f8380820e5654a675c681e098ba594e8b2989d97d09d32e92a352a2c10",
+  "novidades": "Rodapé do canal com VU de aparelho de som (NET é a internet, BUF o vídeo guardado) e correção do controle na tela de canais."
 }
