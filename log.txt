@@ -1,0 +1,400 @@
+12-24 19:30:56.351 13721 13721 D AndroidRuntime: Shutting down VM
+12-24 19:30:56.575  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:56.653  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:56.678 13758 13758 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:30:56.679 13758 13758 D AndroidRuntime: CheckJNI is OFF
+12-24 19:30:56.733 13758 13758 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:30:56.746 13758 13758 D AndroidRuntime: Shutting down VM
+12-24 19:30:56.957  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:57.043  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:57.055 13795 13795 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:30:57.056 13795 13795 D AndroidRuntime: CheckJNI is OFF
+12-24 19:30:57.092 13795 13795 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:30:57.110 13795 13795 D AndroidRuntime: Shutting down VM
+12-24 19:30:57.354  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:57.401  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:57.467 13836 13836 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:30:57.470 13836 13836 D AndroidRuntime: CheckJNI is OFF
+12-24 19:30:57.537 13836 13836 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:30:57.540 13836 13836 D AndroidRuntime: Shutting down VM
+12-24 19:30:57.712  1596 12727 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:57.842  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:57.858 13870 13870 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:30:57.860 13870 13870 D AndroidRuntime: CheckJNI is OFF
+12-24 19:30:57.906 13870 13870 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:30:57.923 13870 13870 D AndroidRuntime: Shutting down VM
+12-24 19:30:58.194  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:58.222  1596 12862 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:58.285 13906 13906 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:30:58.286 13906 13906 D AndroidRuntime: CheckJNI is OFF
+12-24 19:30:58.364 13906 13906 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:30:58.373 13906 13906 D AndroidRuntime: Shutting down VM
+12-24 19:30:58.514  1596  1607 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:58.675  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:58.702 13958 13958 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:30:58.703 13958 13958 D AndroidRuntime: CheckJNI is OFF
+12-24 19:30:58.753 13958 13958 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:30:58.853 13958 13958 D AndroidRuntime: Shutting down VM
+12-24 19:30:59.118  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:59.120  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:59.259 13997 13997 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:30:59.261 13997 13997 D AndroidRuntime: CheckJNI is OFF
+12-24 19:30:59.316 13997 13997 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:30:59.322 13997 13997 D AndroidRuntime: Shutting down VM
+12-24 19:30:59.576  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:59.626  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:30:59.753 14038 14038 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:30:59.763 14038 14038 D AndroidRuntime: CheckJNI is OFF
+12-24 19:30:59.825 14038 14038 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:30:59.842 14038 14038 D AndroidRuntime: Shutting down VM
+12-24 19:31:00.033  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:00.148  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:00.268 14079 14079 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:00.271 14079 14079 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:00.312 14079 14079 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:00.319 14079 14079 D AndroidRuntime: Shutting down VM
+12-24 19:31:00.543  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:00.619  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:00.677 14120 14120 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:00.679 14120 14120 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:00.751 14120 14120 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:00.756 14120 14120 D AndroidRuntime: Shutting down VM
+12-24 19:31:00.904  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:01.056  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:01.062 14159 14159 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:01.063 14159 14159 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:01.100 14159 14159 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:01.148 14159 14159 D AndroidRuntime: Shutting down VM
+12-24 19:31:01.410  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:01.412  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:01.519 14189 14189 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:01.520 14189 14189 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:01.564 14189 14189 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:01.574 14189 14189 D AndroidRuntime: Shutting down VM
+12-24 19:31:01.883  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:01.890  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:02.100 14245 14245 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:02.101 14245 14245 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:02.149 14245 14245 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:02.167 14245 14245 D AndroidRuntime: Shutting down VM
+12-24 19:31:02.384  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:02.475  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:02.580 14292 14292 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:02.581 14292 14292 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:02.655 14292 14292 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:02.664 14292 14292 D AndroidRuntime: Shutting down VM
+12-24 19:31:02.845  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:02.966  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:02.987 14333 14333 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:02.990 14333 14333 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:03.042 14333 14333 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:03.051 14333 14333 D AndroidRuntime: Shutting down VM
+12-24 19:31:03.285  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:03.349  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:03.395 14368 14368 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:03.396 14368 14368 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:03.459 14368 14368 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:03.474 14368 14368 D AndroidRuntime: Shutting down VM
+12-24 19:31:03.592  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:03.775  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:03.787 14405 14405 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:03.789 14405 14405 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:03.821 14405 14405 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:03.864 14405 14405 D AndroidRuntime: Shutting down VM
+12-24 19:31:04.067  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:04.127  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:04.202 14440 14440 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:04.204 14440 14440 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:04.260 14440 14440 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:04.267 14440 14440 D AndroidRuntime: Shutting down VM
+12-24 19:31:04.490  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:04.567  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:04.603 14477 14477 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:04.605 14477 14477 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:04.669 14477 14477 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:04.677 14477 14477 D AndroidRuntime: Shutting down VM
+12-24 19:31:04.854  1596 12727 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:04.978  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:04.988 14512 14512 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:04.993 14512 14512 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:05.087 14512 14512 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:05.092 14512 14512 D AndroidRuntime: Shutting down VM
+12-24 19:31:05.301  1596  1800 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:05.397  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:05.413 14553 14553 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:05.414 14553 14553 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:05.452 14553 14553 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:05.459 14553 14553 D AndroidRuntime: Shutting down VM
+12-24 19:31:05.697  1596 12727 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:05.764  1596  1607 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:05.787 14590 14590 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:05.788 14590 14590 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:05.814 14590 14590 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:05.826 14590 14590 D AndroidRuntime: Shutting down VM
+12-24 19:31:05.989  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:06.126  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:06.151 14609 14609 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:06.153 14609 14609 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:06.203 14609 14609 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:06.216 14609 14609 D AndroidRuntime: Shutting down VM
+12-24 19:31:06.458  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:06.515  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:06.634 14646 14646 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:06.635 14646 14646 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:06.674 14646 14646 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:06.682 14646 14646 D AndroidRuntime: Shutting down VM
+12-24 19:31:06.891  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:06.981  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:07.003 14691 14691 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:07.006 14691 14691 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:07.042 14691 14691 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:07.086 14691 14691 D AndroidRuntime: Shutting down VM
+12-24 19:31:07.283  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:07.350  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:07.425 14726 14726 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:07.426 14726 14726 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:07.467 14726 14726 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:07.496 14726 14726 D AndroidRuntime: Shutting down VM
+12-24 19:31:07.747  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:07.790  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:07.838 14767 14767 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:07.839 14767 14767 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:07.900 14767 14767 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:07.916 14767 14767 D AndroidRuntime: Shutting down VM
+12-24 19:31:08.075  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:08.215  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:08.235 14806 14806 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:08.236 14806 14806 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:08.278 14806 14806 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:08.291 14806 14806 D AndroidRuntime: Shutting down VM
+12-24 19:31:08.573  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:08.584  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:08.663 14842 14842 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:08.665 14842 14842 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:08.716 14842 14842 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-24 19:31:08.722 14842 14842 D AndroidRuntime: Shutting down VM
+12-24 19:31:08.981  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:09.023  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:10.168 14949 14949 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-24 19:31:10.169 14949 14949 D AndroidRuntime: CheckJNI is OFF
+12-24 19:31:10.271 14949 14949 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+12-24 19:31:10.326  1596 12727 I ActivityManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.traderlive.orion/.MainActivity} from uid 0 on display 0
+12-24 19:31:12.116  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:12.324  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:13.164  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:13.499  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:18.065  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:18.572  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:19.344  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:19.520  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:20.147  1596 12861 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:20.154  1596  1607 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:20.739  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:20.744  1596  1607 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:20.746  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:21.302  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:22.156  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:22.689  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:24.393  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:24.398  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:24.407  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:25.211  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:25.747  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:25.750  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:25.753  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:26.910  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:27.831  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:27.953  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:28.291  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:28.368  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:28.369  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:28.676  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:30.938  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:30.946  1596 12861 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:32.221  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:32.267  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:32.798  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:32.801  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:33.243  1596 12727 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:33.265  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:35.338  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:35.826  1596  1607 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:36.777  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:36.786  1596 12861 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:39.416  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:39.419  1596  1607 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:41.460  1596 12861 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:41.478  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:41.837  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:41.948  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:42.300  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:42.633  1596 12861 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:43.201  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:43.579  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:44.939  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:44.970  1596 12861 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:49.867  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:49.873  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:49.878  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:50.192  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:50.486  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:51.332  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:52.161  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:52.164  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:52.652  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:52.867  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:56.943  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:56.976  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:57.022  1596 12861 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:57.205  1596 12861 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:57.546  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:57.575  1596 12861 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:58.067  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:58.095  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:58.198  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:31:58.241  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:01.357  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:01.664  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:07.118  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:07.121  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:07.867  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:07.870  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:07.873  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:08.156  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:08.200  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:08.314  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:09.522  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:09.789  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:10.214  1596 12861 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:10.611  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:11.970  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:12.239  1596  1607 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:13.252  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:13.259  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:16.489  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:16.613  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:18.995  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:19.002  1596 12862 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:19.010  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:19.329  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:19.976  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:20.033  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:20.041  1596 12727 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:20.063  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:20.123  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:20.714  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:20.730  1596 12861 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:21.219  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:22.069  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:22.072  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:23.569  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:23.573  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:24.441  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:24.454  1596 12862 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:24.457  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:24.530  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:25.011  1596  1607 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:25.013  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:32.195  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:32.200  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:32.785  1596  1800 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:32.791  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:32.811  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:32.861  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:32.865  1596 12727 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:32.929  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:33.734  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:34.227  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:35.266  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:35.268  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:36.136  1596 12727 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:36.142  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:37.361  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:37.482  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:38.468  1596  1607 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:38.474  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:44.712  1596 12861 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:44.761  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:46.436  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:46.438  1596 12862 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:47.676  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:47.679  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:49.164  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:49.187  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:53.641  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:54.023  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:58.036  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:58.039  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:59.758  1596  1800 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:32:59.759  1596 12862 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:01.432  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:01.434  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:01.436  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:01.468  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:02.291  1596 12861 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:02.353  1596 12861 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:03.197  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:03.552  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:04.200  1596 12861 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:04.205  1596  1731 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:04.698  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:04.968  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:05.535  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:05.538  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:05.745  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:05.869  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:06.156  1596 12861 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:06.591  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:07.316  1596  1608 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:07.344  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:10.413  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:10.416  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:10.559  1596  1607 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:10.608  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:12.824  1596  1607 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:12.829  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:12.966  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:13.097  1596  2327 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:13.189  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:13.578  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:17.035  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:17.046  1596 12861 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:17.597  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:18.013  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:19.097  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:19.142  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:20.382  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:20.463  1596 12726 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:24.780  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:24.784  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:25.586  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:25.851  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:26.491  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:26.498  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:28.975  1596  2057 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:28.978  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:29.644  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:29.647  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:33.312  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:33.315  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:33.318  1596  2327 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:33.382  1596 12727 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:34.687  1596  1799 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:35.092  1596  1799 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:35.147  1596 12862 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:35.259  1596 12862 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:36.614  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:36.689  1596  1798 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:36.758  1596  1801 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:37.206  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:37.753  1596  1798 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:37.824  1596  1801 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:40.070  1596  1607 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:40.071  1596  1800 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:40.597  1596  1731 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:40.601  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:40.604  1596 12726 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:40.608  1596  2057 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:40.912  1596  1607 D WifiService: releaseWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:41.016  1596  1608 D WifiService: acquireWifiLockLocked: WifiLock{ExoPlayer:WifiLockManager type=3 binder=android.os.BinderProxy@56c1146}
+12-24 19:33:41.221 14949 14949 I AndroidRuntime: VM exiting with result code 0.

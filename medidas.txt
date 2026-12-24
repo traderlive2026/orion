@@ -1,0 +1,14 @@
+--------- beginning of main
+--------- beginning of system
+12-24 19:03:59.975 I/ORION_TESTE( 2724): tela pronta em 2357 ms
+12-24 19:04:50.452 I/ORION_TESTE( 2724): Cai TS: maior parada depois de queda 100 ms
+12-24 19:05:29.833 I/ORION_TESTE( 2724): HLS H264: abriu em 465 ms, travadas 0, congelou 0, parado 100 ms em 8s, quadros perdidos 18 de 141, guardado 12910 ms, 1280 × 720  ·  H.264
+12-24 19:05:31.327 I/ORION_TESTE( 2724): tela pronta em 1311 ms
+12-24 19:06:34.165 I/ORION_TESTE( 2724): Rede falha TS: abriu em 2658 ms, travadas 0, congelou 0, parado 3500 ms em 60s, quadros perdidos 20 de 309, guardado 6820 ms, 1280 × 720  ·  H.264
+12-24 19:07:34.167 I/ORION_TESTE( 2724): Rede falha TS: 0 travadas no 1o minuto, 0 no 2o
+12-24 19:07:37.233 I/ORION_TESTE( 2724): tela pronta em 1560 ms
+12-24 19:27:27.709 I/ORION_TESTE( 2724): maratona de 20 min: maior parada 2300 ms, memória por minuto em MB [78, 74, 80, 78, 77, 77, 75, 81, 78, 77, 78, 75, 82, 77, 77, 77, 75, 82, 78, 77]
+12-24 19:27:30.198 I/ORION_TESTE( 2724): tela pronta em 1200 ms
+12-24 19:28:32.949 I/ORION_TESTE( 2724): Rede fraca HLS: abriu em 2700 ms, travadas 0, congelou 0, parado 6300 ms em 60s, quadros perdidos 15 de 262, guardado 8507 ms, 1280 × 720  ·  H.264
+12-24 19:29:35.469 I/ORION_TESTE( 2724): Oscila HLS: abriu em 2237 ms, travadas 0, congelou 0, parado 5400 ms em 60s, quadros perdidos 22 de 411, guardado 11882 ms, 1280 × 720  ·  H.264
+--------- beginning of crash

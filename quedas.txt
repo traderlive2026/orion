@@ -1,0 +1,44 @@
+12-24 19:30:17.486  2724 12718 F libc    : Fatal signal 11 (SIGSEGV), code 2, fault addr 0x2d6d5c00 in tid 12718 (le.h264.decoder)
+12-24 19:30:17.588  1294  1294 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-24 19:30:17.588  1294  1294 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86/generic_x86:6.0/MASTER/4174734:userdebug/test-keys'
+12-24 19:30:17.588  1294  1294 F DEBUG   : Revision: '0'
+12-24 19:30:17.588  1294  1294 F DEBUG   : ABI: 'x86'
+12-24 19:30:17.588  1294  1294 F DEBUG   : pid: 2724, tid: 12718, name: le.h264.decoder  >>> com.traderlive.orion <<<
+12-24 19:30:17.588  1294  1294 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x2d6d5c00
+12-24 19:30:17.590  1294  1294 F DEBUG   :     eax 00000000  ebx 9ce39e98  ecx 5878ab00  edx 2d6d5c00
+12-24 19:30:17.590  1294  1294 F DEBUG   :     esi 9a98d111  edi 00000280
+12-24 19:30:17.590  1294  1294 F DEBUG   :     xcs 00000073  xds 0000007b  xes 0000007b  xfs 00000067  xss 0000007b
+12-24 19:30:17.590  1294  1294 F DEBUG   :     eip 9cdf762e  ebp 9a98d110  esp 97873710  flags 00210246
+12-24 19:30:17.592  1294  1294 F DEBUG   : 
+12-24 19:30:17.592  1294  1294 F DEBUG   : backtrace:
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #00 pc 0004862e  /system/lib/libstagefright_soft_avcdec.so (ih264d_fmt_conv_420sp_to_420p+472)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #01 pc 000488bc  /system/lib/libstagefright_soft_avcdec.so (ih264d_format_convert+332)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #02 pc 000101fc  /system/lib/libstagefright_soft_avcdec.so (ih264d_recon_deblk_slice+1165)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #03 pc 000103c2  /system/lib/libstagefright_soft_avcdec.so (ih264d_recon_deblk_thread+84)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #04 pc 00080aa3  /system/lib/libc.so (__pthread_start(void*)+56)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #05 pc 00021952  /system/lib/libc.so (__start_thread+25)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #06 pc 000170b6  /system/lib/libc.so (__bionic_clone+70)
+12-24 19:30:17.768  1294  1294 F DEBUG   : 
+12-24 19:30:17.768  1294  1294 F DEBUG   : Tombstone written to: /data/tombstones/tombstone_00
+12-24 19:30:17.486  2724 12718 F libc    : Fatal signal 11 (SIGSEGV), code 2, fault addr 0x2d6d5c00 in tid 12718 (le.h264.decoder)
+12-24 19:30:17.588  1294  1294 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+12-24 19:30:17.588  1294  1294 F DEBUG   : Build fingerprint: 'Android/sdk_phone_x86/generic_x86:6.0/MASTER/4174734:userdebug/test-keys'
+12-24 19:30:17.588  1294  1294 F DEBUG   : Revision: '0'
+12-24 19:30:17.588  1294  1294 F DEBUG   : ABI: 'x86'
+12-24 19:30:17.588  1294  1294 F DEBUG   : pid: 2724, tid: 12718, name: le.h264.decoder  >>> com.traderlive.orion <<<
+12-24 19:30:17.588  1294  1294 F DEBUG   : signal 11 (SIGSEGV), code 2 (SEGV_ACCERR), fault addr 0x2d6d5c00
+12-24 19:30:17.590  1294  1294 F DEBUG   :     eax 00000000  ebx 9ce39e98  ecx 5878ab00  edx 2d6d5c00
+12-24 19:30:17.590  1294  1294 F DEBUG   :     esi 9a98d111  edi 00000280
+12-24 19:30:17.590  1294  1294 F DEBUG   :     xcs 00000073  xds 0000007b  xes 0000007b  xfs 00000067  xss 0000007b
+12-24 19:30:17.590  1294  1294 F DEBUG   :     eip 9cdf762e  ebp 9a98d110  esp 97873710  flags 00210246
+12-24 19:30:17.592  1294  1294 F DEBUG   : 
+12-24 19:30:17.592  1294  1294 F DEBUG   : backtrace:
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #00 pc 0004862e  /system/lib/libstagefright_soft_avcdec.so (ih264d_fmt_conv_420sp_to_420p+472)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #01 pc 000488bc  /system/lib/libstagefright_soft_avcdec.so (ih264d_format_convert+332)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #02 pc 000101fc  /system/lib/libstagefright_soft_avcdec.so (ih264d_recon_deblk_slice+1165)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #03 pc 000103c2  /system/lib/libstagefright_soft_avcdec.so (ih264d_recon_deblk_thread+84)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #04 pc 00080aa3  /system/lib/libc.so (__pthread_start(void*)+56)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #05 pc 00021952  /system/lib/libc.so (__start_thread+25)
+12-24 19:30:17.592  1294  1294 F DEBUG   :     #06 pc 000170b6  /system/lib/libc.so (__bionic_clone+70)
+12-24 19:30:17.768  1294  1294 F DEBUG   : 
+12-24 19:30:17.768  1294  1294 F DEBUG   : Tombstone written to: /data/tombstones/tombstone_00
