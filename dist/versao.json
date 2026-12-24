@@ -1,7 +1,7 @@
 {
-  "codigo": 14,
-  "nome": "1.8.5",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/8ca164134fd38f3d64da9d96ba68e171e7b56423/dist/Orion.apk",
-  "sha256": "c7ea5a9d2333697dc9a01b1a9422a4c9f84b958d27d2e7766204854c175e4026",
-  "novidades": "Nova opção 4K em Ajustes, Qualidade do vídeo: abre o canal na maior resolução que ele tiver."
+  "codigo": 15,
+  "nome": "1.8.6",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/7c09fa9d74847a15c0916d96aabad1c5a3afaaa3/dist/Orion.apk",
+  "sha256": "4ad517f011ad506a725a3770e15877d6c0d9aaa2d3cde6266a036f8c45147a93",
+  "novidades": "Opção para o Órion abrir sozinho quando a TV liga. Cole o link completo da lista que o app reconhece. Lista enviada pelo painel chega sozinha."
 }
