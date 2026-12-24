@@ -19,31 +19,31 @@ object Regiao {
     private val cidades = mapOf(
         "AC" to "acre,rio branco", "AP" to "amapa,macapa", "AM" to "amazonas,manaus", "PA" to "para,belem,santarem,maraba,tapajos,liberal",
         "RO" to "rondonia,porto velho,ji parana", "RR" to "roraima,boa vista", "TO" to "tocantins,palmas,araguaina",
-        "AL" to "alagoas,maceio,arapiraca", "BA" to "bahia,salvador,feira de santana,vitoria da conquista,itabuna,juazeiro,santa cruz,subae",
+        "AL" to "alagoas,maceio,arapiraca", "BA" to "bahia,salvador,feira de santana,vitoria da conquista,itabuna,cabralia,itapoan,juazeiro,santa cruz,subae",
         "CE" to "ceara,fortaleza,cariri,sobral,verdes mares", "MA" to "maranhao,sao luis,imperatriz,mirante",
-        "PB" to "paraiba,joao pessoa,campina grande,cabo branco", "PE" to "pernambuco,recife,caruaru,petrolina,asa branca,grande rio,nordeste",
-        "PI" to "piaui,teresina", "RN" to "rio grande do norte,natal,mossoro,cabugi", "SE" to "sergipe,aracaju",
+        "PB" to "paraiba,joao pessoa,campina grande,cabo branco,correio", "PE" to "pernambuco,recife,caruaru,petrolina,asa branca,guararapes,grande rio,nordeste",
+        "PI" to "piaui,teresina,antena 10", "RN" to "rio grande do norte,natal,mossoro,cabugi", "SE" to "sergipe,aracaju",
         "DF" to "distrito federal,brasilia", "GO" to "goias,goiania,anapolis", "MT" to "mato grosso,cuiaba,rondonopolis,centro america",
         "MS" to "mato grosso do sul,campo grande,dourados,corumba,ponta pora,morena",
-        "ES" to "espirito santo,vitoria", "MG" to "minas gerais,minas,belo horizonte,uberlandia,uberaba,juiz de fora,montes claros,divinopolis,varginha,governador valadares",
+        "ES" to "espirito santo,vitoria", "MG" to "minas gerais,minas,belo horizonte,uberlandia,uberaba,juiz de fora,montes claros,divinopolis,varginha,governador valadares,triangulo,zona da mata",
         "RJ" to "rio de janeiro,rio,niteroi,campos dos goytacazes,resende,cabo frio",
-        "SP" to "sao paulo,campinas,santos,sorocaba,ribeirao preto,ribeirao,sao carlos,bauru,rio preto,aracatuba,presidente prudente,itapetininga,sao jose dos campos,vale do paraiba,vanguarda,tv tem",
-        "PR" to "parana,curitiba,londrina,maringa,cascavel,ponta grossa,paranavai,foz do iguacu,guarapuava",
-        "RS" to "rio grande do sul,porto alegre,caxias do sul,pelotas,santa maria,passo fundo,santa rosa,erechim,uruguaiana,santa cruz do sul,bage",
-        "SC" to "santa catarina,florianopolis,joinville,blumenau,chapeco,criciuma,joacaba",
+        "SP" to "sao paulo,campinas,santos,sorocaba,ribeirao preto,ribeirao,sao carlos,bauru,rio preto,aracatuba,presidente prudente,itapetininga,sao jose dos campos,vale do paraiba,franca,paulista,litoral,vanguarda,tv tem",
+        "PR" to "parana,curitiba,londrina,maringa,cascavel,toledo,ponta grossa,paranavai,foz do iguacu,guarapuava",
+        "RS" to "rio grande do sul,porto alegre,caxias do sul,pelotas,santa maria,passo fundo,santa rosa,erechim,uruguaiana,santa cruz do sul,bage,guaiba",
+        "SC" to "santa catarina,florianopolis,joinville,blumenau,chapeco,criciuma,joacaba,itajai,xanxere",
     )
 
     /** Redes que cobrem vários estados: só valem quando o nome não diz a cidade. */
     private val redes = mapOf(
         "rede amazonica" to listOf("AM", "AC", "AP", "RO", "RR"), "anhanguera" to listOf("GO", "TO"), "eptv" to listOf("SP", "MG"),
-        "rbs" to listOf("RS"), "nsc" to listOf("SC"), "rpc" to listOf("PR"),
+        "rbs" to listOf("RS"), "nsc" to listOf("SC"), "rpc" to listOf("PR"), "ric" to listOf("PR", "SC"),
     )
 
     private fun palavra(p: String) = Regex("(?<![a-z0-9])$p(?![a-z0-9])")
     // Os nomes compridos primeiro: "rio branco" não é "rio", "mato grosso do sul" não é "mato grosso"
     private val lugares = cidades.flatMap { (uf, l) -> l.split(',').map { it to uf } }.sortedByDescending { it.first.length }.map { palavra(it.first) to it.second }
     private val grupos = redes.map { palavra(it.key) to it.value }
-    private val emissora = Regex("^\\W*(?:tv |rede )?(globo|record|sbt|band|redetv)(?![a-z0-9])")
+    private val emissora = Regex("^\\W*(?:tv |rede )?(globo|record|sbt|band|redetv)(?: ?tv)?(?![a-z0-9])")
     private val outroCanal = palavra("(?:news|sports?|camera|cam|bbb|fazenda|reality|kids|play|internacional)")
     private val sigla = Regex("(?<![\\p{L}\\p{N}])(AC|AL|AM|AP|BA|CE|DF|ES|GO|MA|MG|MS|MT|PA|PB|PE|PI|PR|RJ|RN|RO|RR|RS|SC|SE|SP|TO)(?![\\p{L}\\p{N}])")
     private val acentos = Regex("\\p{M}")

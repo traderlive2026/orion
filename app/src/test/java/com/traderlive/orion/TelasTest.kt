@@ -449,6 +449,17 @@ class TelasTest {
         assertEquals(l, Regiao.filtrar(l, "", emptySet()))
     }
 
+    /** Nomes como vieram na lista dele: "RecordTV" tudo junto. */
+    @Test fun regiaoComRecordTvJunto() {
+        val nomes = listOf("RecordTV SP FHD", "RecordTV SP INTERIOR FHD", "RecordTV RJ FHD", "RecordTV RJ INTERIOR FHD",
+            "RecordTV Belem do Para FHD", "RecordTV Brasilia DF FHD", "RecordTV Cabralia FHD", "RecordTV Cidade CE FHD",
+            "RecordTV Franca e Ribeirao FHD", "Record News")
+        val l = nomes.mapIndexed { n, s -> Item(chave = s, num = n + 1, nome = s, url = "u") }
+        assertEquals(listOf("RecordTV Cidade CE FHD", "Record News"), Regiao.filtrar(l, "CE", Regiao.presentes(l, "CE")).map { it.nome })
+        assertEquals(setOf("BA"), Regiao.ler("RecordTV Cabralia FHD")?.second)
+        assertEquals(setOf("PA"), Regiao.ler("RecordTV Belem do Para FHD")?.second)
+    }
+
     @Test fun listaComImagem() {
         val id = preparar()
         app.banco.substituir(id) { add -> repeat(40) { add(Item(chave = "c$it", nome = if (it == 21) "Canal 21 Discovery Channel Full HD Alternativo" else "Canal $it", url = "http://127.0.0.1:9/$it", categoria = if (it < 30) "Canais | Abertos" else "Canais | Documentários e Variedades")) } }
