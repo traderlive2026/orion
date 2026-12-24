@@ -359,8 +359,8 @@ class TelasTest {
         // Esquerda vai para as categorias, direita volta para os canais
         tecla(KeyEvent.KEYCODE_DPAD_LEFT); esperar(400)
         assertEquals("Abertos", focada())
-        repeat(6) { tecla(KeyEvent.KEYCODE_DPAD_DOWN) }
-        assertTrue(focada(), focada() in listOf("Todos", "Abertos", "Outros"))
+        val trilha = (1..6).map { tecla(KeyEvent.KEYCODE_DPAD_DOWN); focada() }
+        assertTrue(trilha.toString(), trilha.all { it in listOf("Todos", "Abertos", "Outros") })
         tecla(KeyEvent.KEYCODE_DPAD_RIGHT); esperar(600)
         assertTrue(focada(), focada().startsWith("Canal "))
         tecla(KeyEvent.KEYCODE_BACK)
