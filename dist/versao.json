@@ -1,7 +1,7 @@
 {
-  "codigo": 24,
-  "nome": "1.9.5",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/bdb919d3562d27ee9ab6e77b660e8c296bf7f608/dist/Orion.apk",
-  "sha256": "ae4c69769b5cdacb97a39c2d16281893568334e22683388ad439649b8dc4eff1",
-  "novidades": "Na lista completa o canal marcado já abre na imagem ao lado; OK joga na tela inteira."
+  "codigo": 25,
+  "nome": "1.9.6",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/21b354a4c00823c5b05bf97df3a3256d473d2d4f/dist/Orion.apk",
+  "sha256": "d7457dd60d48bffb0132bc9a78574b7ae19d4ae7f3a653382297c3a74626b3b1",
+  "novidades": "Telinha maior, informações do canal centralizadas e sem a frase de ajuda."
 }
