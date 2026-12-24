@@ -453,7 +453,7 @@ class TelasTest {
             val barras = Velocimetro(a)
             barras.measure(View.MeasureSpec.makeMeasureSpec(760, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(180, View.MeasureSpec.EXACTLY))
             barras.layout(0, 0, 760, 180)
-            barras.mostrar(8_400_000L, 9_000L)
+            barras.mostrar(8_400_000L, 18_000L)
             val bmp = Bitmap.createBitmap(760, 180, Bitmap.Config.ARGB_8888)
             barras.draw(Canvas(bmp).apply { drawColor(0xFF101014.toInt()) })
             File("build/telas").apply { mkdirs() }.resolve("19-barras.png").outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
