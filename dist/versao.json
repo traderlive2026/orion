@@ -1,7 +1,7 @@
 {
-  "codigo": 22,
-  "nome": "1.9.3",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/29eae7c86e451d70af48b5d4bdd58759fdd62b1e/dist/Orion.apk",
-  "sha256": "471e43f8380820e5654a675c681e098ba594e8b2989d97d09d32e92a352a2c10",
-  "novidades": "Rodapé do canal com VU de aparelho de som (NET é a internet, BUF o vídeo guardado) e correção do controle na tela de canais."
+  "codigo": 23,
+  "nome": "1.9.4",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/e3c213cab70b291d53a2bca3d77d6dd34b51986e/dist/Orion.apk",
+  "sha256": "5da2ff4c2276920411bf0c8dfa11a5cee2d1c6f3b110cfa17b5729b5450a8b59",
+  "novidades": "Menu > Canais repetidos: junta SD, HD e FHD em um só. Tela de canais sem o nome da lista no alto."
 }
