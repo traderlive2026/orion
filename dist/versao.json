@@ -1,7 +1,7 @@
 {
-  "codigo": 19,
-  "nome": "1.9.0",
-  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/2a875da2722074efcf516e02d4dcde95c78785cc/dist/Orion.apk",
-  "sha256": "f905c93e751533f6872589566762c7585c9d8ede2c078a036d34bc624c12aa11",
-  "novidades": "Tela de canais nova: a imagem aparece ao lado da lista, botão Favoritos no alto e correção do controle no fim da lista. Opção de abrir ao ligar a TV."
+  "codigo": 20,
+  "nome": "1.9.1",
+  "apk": "https://raw.githubusercontent.com/traderlive2026/orion/0da5849dac99de944a0401f4eb149e6fd2958aee/dist/Orion.apk",
+  "sha256": "4039b2eb7d3d30a26fd3404829dba05fe10fb2b72211feccfda8c454d9727248",
+  "novidades": "Tela de canais nova: imagem ao lado da lista, botão Favoritos no alto e fim do travamento no fim da lista. Os 3 pontinhos agora só aparecem quando chamados (direita 3 vezes)."
 }
