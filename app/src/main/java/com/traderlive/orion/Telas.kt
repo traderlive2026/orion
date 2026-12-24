@@ -70,9 +70,8 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
     private val janelaVideo = object : View(m) {
         override fun onMeasure(w: Int, h: Int) = MeasureSpec.getSize(w).let { setMeasuredDimension(it, it * 9 / 16) }
     }
-    private val nomeCanal = m.texto(tam = 19f, forte = true).umaLinha()
-    private val dadosCanal = m.texto(tam = 13f, cor = Cor.SUAVE)
-    private val dica = m.texto(tam = 13f, cor = Cor.SUAVE)
+    private val nomeCanal = m.texto(tam = 20f, forte = true).umaLinha().apply { gravity = Gravity.CENTER_HORIZONTAL }
+    private val dadosCanal = m.texto(tam = 14f, cor = Cor.SUAVE).apply { gravity = Gravity.CENTER_HORIZONTAL }
 
     init {
         orientation = VERTICAL
@@ -96,11 +95,10 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
 
         val lado = coluna(m)
         lado.addView(janelaVideo, lp(MATCH_PARENT, WRAP_CONTENT))
-        lado.addView(nomeCanal, lp(topo = dp(10)))
-        lado.addView(dadosCanal, lp(topo = dp(3)))
-        lado.addView(dica, lp(topo = dp(10)))
+        lado.addView(nomeCanal, lp(MATCH_PARENT, topo = dp(12)))
+        lado.addView(dadosCanal, lp(MATCH_PARENT, topo = dp(4)))
         if (deitada) {
-            corpo.addView(listas, lp(0, MATCH_PARENT, 1.55f))
+            corpo.addView(listas, lp(0, MATCH_PARENT, 1.18f))
             corpo.addView(lado, lp(0, MATCH_PARENT, 1f, esq = dp(12)))
         } else {
             // Em pé (tablet): a imagem em cima e as listas embaixo
@@ -126,7 +124,6 @@ class Navegador(private val m: MainActivity, val fonte: Fonte) : LinearLayout(m)
         dadosCanal.text = if (i == null) "" else m.avisoAtual().ifEmpty {
             listOfNotNull(i.num.takeIf { i.tipo == CANAL && it > 0 }?.toString(), m.rep.detalhes().ifEmpty { "Carregando…" }).joinToString("  ·  ")
         }
-        dica.text = if (i == null) "Escolha um canal para ver aqui" else "OK tela cheia  ·  OK de novo volta aqui"
     }
 
     private fun remarcar() {
