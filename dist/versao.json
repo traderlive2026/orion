@@ -1,7 +1,7 @@
 {
-  "codigo": 42,
-  "nome": "1.9.23",
+  "codigo": 44,
+  "nome": "1.9.25",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "2dde8dcb7784d55c2aa1cc0cf6ac7b8e8eba0608cfa5b1167a0c30d316a97141",
-  "novidades": "Várias câmeras juntas no OK, resolução das câmeras, tema preto ou cinza, menus mais rápidos e estreitos"
+  "sha256": "772317ae7cba6861191ac7788d5f4628c9a8c28b43ed667ff5c135b6f74c75f2",
+  "novidades": "Câmeras juntas corrigidas, troca de modo mais rápida e lista que gira com o dedo no tablet"
 }
