@@ -1,7 +1,7 @@
 {
-  "codigo": 35,
-  "nome": "1.9.16",
+  "codigo": 36,
+  "nome": "1.9.17",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "aae1e5634bd70b1ada3191ecb5470705691e7a813502290adf8bfcf44406f549",
-  "novidades": "Câmeras por link (.m3u8 ou rtsp) com usuário e senha, de qualquer rede"
+  "sha256": "d9892863a8af00dd28ac66b4490f61e8d497f1464f91431dc8d4c4425d291237",
+  "novidades": "Câmeras enviadas pelo painel, e aviso claro quando o link da lista está errado"
 }
