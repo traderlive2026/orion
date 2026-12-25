@@ -1,7 +1,7 @@
 {
-  "codigo": 40,
-  "nome": "1.9.21",
+  "codigo": 41,
+  "nome": "1.9.22",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "b9d263d361f8a168f928b4af712b27f5bafc439166dbf86006438b5747c3f054",
-  "novidades": "Prioridade para o chip de vídeo da TV; o rodapé mostra qual decodificador está em uso"
+  "sha256": "660928ea125b1f079f655c6bf8f27548439ed5badb7dc067b9e2ae4213ea0536",
+  "novidades": "Visual novo com fundo preto, Menu organizado por assunto, Brilho dos menus, cantos e ajuste à tela"
 }
