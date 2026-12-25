@@ -1,7 +1,7 @@
 {
-  "codigo": 38,
-  "nome": "1.9.19",
+  "codigo": 39,
+  "nome": "1.9.20",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "6025f2e679143e63b01ba2f9a4f16dc1858da656976fb6e98bd68954ef42b296",
-  "novidades": "Câmeras abrem e trocam rápido, com o rodapé dos canais e anti-trava reforçado"
+  "sha256": "4b615c935ec2938a69344eaac4a8187005aa86bf59ee9b652313614f01d853ec",
+  "novidades": "Botão Câmeras abre direto na câmera, configurações no Menu e rodapé no tempo escolhido nos Ajustes"
 }
