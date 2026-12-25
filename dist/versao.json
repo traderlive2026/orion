@@ -1,7 +1,7 @@
 {
-  "codigo": 39,
-  "nome": "1.9.20",
+  "codigo": 40,
+  "nome": "1.9.21",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "4b615c935ec2938a69344eaac4a8187005aa86bf59ee9b652313614f01d853ec",
-  "novidades": "Botão Câmeras abre direto na câmera, configurações no Menu e rodapé no tempo escolhido nos Ajustes"
+  "sha256": "b9d263d361f8a168f928b4af712b27f5bafc439166dbf86006438b5747c3f054",
+  "novidades": "Prioridade para o chip de vídeo da TV; o rodapé mostra qual decodificador está em uso"
 }
