@@ -1,7 +1,7 @@
 {
-  "codigo": 37,
-  "nome": "1.9.18",
+  "codigo": 38,
+  "nome": "1.9.19",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "360d33e77e9852ee0bef2740c0442c48ff6eae5e7d8157b67d5cded74a17ac66",
-  "novidades": "Câmeras em tela cheia, com 25 segundos de vídeo guardado para não travar e gráfico da internet"
+  "sha256": "6025f2e679143e63b01ba2f9a4f16dc1858da656976fb6e98bd68954ef42b296",
+  "novidades": "Câmeras abrem e trocam rápido, com o rodapé dos canais e anti-trava reforçado"
 }
