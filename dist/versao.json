@@ -1,7 +1,7 @@
 {
-  "codigo": 45,
-  "nome": "1.9.26",
+  "codigo": 47,
+  "nome": "1.9.28",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "cdc8912bddeda89a8d09963a6948eace0a810c4cd4ec769c81eb256739b14c00",
-  "novidades": "Ligação direta com a loja, só para as câmeras: Menu, Câmeras, Ligação direta com a loja"
+  "sha256": "cce842b281488bd489b1c2a03fa0150b9df29aa92cdbec3c34e5cfe74635695b",
+  "novidades": "O controle não para mais ao sair do menu, as câmeras respeitam o Ajustar à tela e a lista do painel chega na hora"
 }
