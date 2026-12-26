@@ -1,7 +1,7 @@
 {
-  "codigo": 44,
-  "nome": "1.9.25",
+  "codigo": 45,
+  "nome": "1.9.26",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "772317ae7cba6861191ac7788d5f4628c9a8c28b43ed667ff5c135b6f74c75f2",
-  "novidades": "Câmeras juntas corrigidas, troca de modo mais rápida e lista que gira com o dedo no tablet"
+  "sha256": "cdc8912bddeda89a8d09963a6948eace0a810c4cd4ec769c81eb256739b14c00",
+  "novidades": "Ligação direta com a loja, só para as câmeras: Menu, Câmeras, Ligação direta com a loja"
 }
