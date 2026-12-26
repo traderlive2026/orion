@@ -1,7 +1,7 @@
 {
-  "codigo": 47,
-  "nome": "1.9.28",
+  "codigo": 48,
+  "nome": "1.9.29",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "cce842b281488bd489b1c2a03fa0150b9df29aa92cdbec3c34e5cfe74635695b",
-  "novidades": "O controle não para mais ao sair do menu, as câmeras respeitam o Ajustar à tela e a lista do painel chega na hora"
+  "sha256": "4e2fdbf5b4ed600012dae51ba1e280c34a5c63de5ddebf247fb865b9f6b27bf2",
+  "novidades": "A TV troca na hora para a última lista enviada pelo painel"
 }
