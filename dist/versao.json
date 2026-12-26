@@ -1,7 +1,7 @@
 {
-  "codigo": 48,
-  "nome": "1.9.29",
+  "codigo": 49,
+  "nome": "1.9.30",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "4e2fdbf5b4ed600012dae51ba1e280c34a5c63de5ddebf247fb865b9f6b27bf2",
-  "novidades": "A TV troca na hora para a última lista enviada pelo painel"
+  "sha256": "079069858b1cd6d3ea8cf1b0debd4040e34ca0e2338974fd914ad12b05b0ae54",
+  "novidades": "Visual em vidro, logos com cor, câmeras juntas corrigidas, tipo de ligação da câmera e Realce de imagem"
 }
