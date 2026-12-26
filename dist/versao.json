@@ -1,7 +1,7 @@
 {
-  "codigo": 52,
-  "nome": "1.9.33",
+  "codigo": 53,
+  "nome": "1.9.34",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "f730ac047d35d1aece3dbf856b6c64604f1270a7d8cad8e09f6222abb0bf6d8f",
-  "novidades": "Ícone novo, logos dos canais muito mais rápidas e, no filme, seta para cima duas vezes volta para as capas"
+  "sha256": "1c3c81ec25c156bca29d46c056f9dcbaa14eb4a1fc7b0d23325fa0e6aa329e74",
+  "novidades": "No celular e no tablet em pé, as câmeras ficam no meio da tela, sem esticar, e dois toques mostram todas"
 }
