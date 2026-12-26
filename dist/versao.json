@@ -1,7 +1,7 @@
 {
-  "codigo": 53,
-  "nome": "1.9.34",
+  "codigo": 55,
+  "nome": "1.9.36",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "1c3c81ec25c156bca29d46c056f9dcbaa14eb4a1fc7b0d23325fa0e6aa329e74",
-  "novidades": "No celular e no tablet em pé, as câmeras ficam no meio da tela, sem esticar, e dois toques mostram todas"
+  "sha256": "5329dd909e7d44adbc01a898fcbadbac88a570c96b7245cffe35c9fe7ac7e1df",
+  "novidades": "O Órion agora precisa ser liberado no painel. Séries e filmes relacionados com o aparelho em pé, e capinhas muito mais rápidas"
 }
