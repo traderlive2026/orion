@@ -1,7 +1,7 @@
 {
-  "codigo": 51,
-  "nome": "1.9.32",
+  "codigo": 52,
+  "nome": "1.9.33",
   "apk": "https://raw.githubusercontent.com/traderlive2026/orion/main/dist/Orion.apk",
-  "sha256": "080a2b1b825782856e7c27cd28a29f5eefe7d67eca71c7835e039b30571af1c0",
-  "novidades": "Filmes com categorias ao lado e volta com um OK, logos oficiais em cores, 3 temas de vidro e câmeras direto pelo Tailscale"
+  "sha256": "f730ac047d35d1aece3dbf856b6c64604f1270a7d8cad8e09f6222abb0bf6d8f",
+  "novidades": "Ícone novo, logos dos canais muito mais rápidas e, no filme, seta para cima duas vezes volta para as capas"
 }
